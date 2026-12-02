@@ -1,6 +1,7 @@
-package com.thanhdnv.saa.ui.home
+package com.thanhdnv.saa.ui.shell
 
 import com.thanhdnv.saa.auth.AuthSessionState
+import com.thanhdnv.saa.ui.home.FakeSessionAuthRepository
 import com.thanhdnv.saa.ui.navigation.AppRootViewModel
 import com.thanhdnv.saa.ui.navigation.RootUiState
 import kotlinx.coroutines.CompletableDeferred
@@ -17,15 +18,15 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class HomeViewModelTest {
+class SignedInShellViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val repository = FakeSessionAuthRepository(AuthSessionState.SignedIn(EMAIL))
-    private lateinit var viewModel: HomeViewModel
+    private lateinit var viewModel: SignedInShellViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
-        viewModel = HomeViewModel(repository)
+        viewModel = SignedInShellViewModel(repository)
     }
 
     @After
@@ -36,7 +37,7 @@ class HomeViewModelTest {
         viewModel.onLogoutClick()
         advanceUntilIdle()
 
-        assertEquals(HomeUiState(showLogoutConfirm = true), viewModel.uiState.value)
+        assertEquals(SignedInShellUiState(showLogoutConfirm = true), viewModel.uiState.value)
         assertEquals(0, repository.signOutCalls)
     }
 
@@ -46,7 +47,7 @@ class HomeViewModelTest {
         viewModel.onLogoutCancel()
         advanceUntilIdle()
 
-        assertEquals(HomeUiState(), viewModel.uiState.value)
+        assertEquals(SignedInShellUiState(), viewModel.uiState.value)
         assertEquals(0, repository.signOutCalls)
         assertEquals(AuthSessionState.SignedIn(EMAIL), repository.sessionState.value)
     }
@@ -60,7 +61,7 @@ class HomeViewModelTest {
         viewModel.onLogoutConfirm()
         advanceUntilIdle()
 
-        assertEquals(HomeUiState(isLoggingOut = true), viewModel.uiState.value)
+        assertEquals(SignedInShellUiState(isLoggingOut = true), viewModel.uiState.value)
         viewModel.onLogoutConfirm()
         viewModel.onLogoutClick() // the Logout button is ignored while signing out
         inFlight.complete(Unit)
@@ -68,8 +69,8 @@ class HomeViewModelTest {
 
         assertEquals(1, repository.signOutCalls)
         assertEquals(AuthSessionState.SignedOut, repository.sessionState.value)
-        // Clean for the next session: this ViewModel outlives Home (Activity scope).
-        assertEquals(HomeUiState(), viewModel.uiState.value)
+        // Clean for the next session: this ViewModel outlives the shell (Activity scope).
+        assertEquals(SignedInShellUiState(), viewModel.uiState.value)
     }
 
     @Test
@@ -88,7 +89,7 @@ class HomeViewModelTest {
         assertEquals(1, repository.acknowledgeCalls)
         assertEquals(0, repository.signOutCalls)
         assertEquals(AuthSessionState.SignedOut, repository.sessionState.value)
-        assertEquals(HomeUiState(), viewModel.uiState.value)
+        assertEquals(SignedInShellUiState(), viewModel.uiState.value)
     }
 
     @Test
@@ -102,7 +103,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `offline foreground stays on home silently`() = runTest(dispatcher) {
+    fun `offline foreground stays in the shell silently`() = runTest(dispatcher) {
         val root = AppRootViewModel(repository)
         repository.validationOutcome = null // offline: the repository swallows the network error
 
@@ -110,19 +111,19 @@ class HomeViewModelTest {
         advanceUntilIdle()
 
         assertEquals(1, repository.validateCalls)
-        assertEquals(RootUiState.Home(EMAIL, showSessionExpired = false), root.uiState.value)
-        assertEquals(HomeUiState(), viewModel.uiState.value)
+        assertEquals(RootUiState.SignedIn(EMAIL, showSessionExpired = false), root.uiState.value)
+        assertEquals(SignedInShellUiState(), viewModel.uiState.value)
     }
 
     @Test
-    fun `foreground that finds the session rejected raises the expired dialog over home`() = runTest(dispatcher) {
+    fun `foreground that finds the session rejected raises the expired dialog over the shell`() = runTest(dispatcher) {
         val root = AppRootViewModel(repository)
         repository.validationOutcome = AuthSessionState.Rejected(EMAIL)
 
         viewModel.onStarted()
         advanceUntilIdle()
 
-        assertEquals(RootUiState.Home(EMAIL, showSessionExpired = true), root.uiState.value)
+        assertEquals(RootUiState.SignedIn(EMAIL, showSessionExpired = true), root.uiState.value)
         assertEquals(0, repository.acknowledgeCalls) // nothing is cleared until the user taps OK
     }
 

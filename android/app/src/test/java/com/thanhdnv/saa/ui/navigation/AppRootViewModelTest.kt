@@ -43,22 +43,22 @@ class AppRootViewModelTest {
     }
 
     @Test
-    fun `signed in shows home without the expired dialog`() {
+    fun `signed in shows the signed-in shell without the expired dialog`() {
         repository.sessionState.value = AuthSessionState.SignedIn(EMAIL)
 
-        assertEquals(RootUiState.Home(EMAIL, showSessionExpired = false), viewModel.uiState.value)
+        assertEquals(RootUiState.SignedIn(EMAIL, showSessionExpired = false), viewModel.uiState.value)
         assertTrue(viewModel.isReady)
     }
 
     @Test
-    fun `rejected session keeps home underneath the expired dialog`() {
+    fun `rejected session keeps the signed-in shell underneath the expired dialog`() {
         repository.sessionState.value = AuthSessionState.Rejected(EMAIL)
 
-        assertEquals(RootUiState.Home(EMAIL, showSessionExpired = true), viewModel.uiState.value)
+        assertEquals(RootUiState.SignedIn(EMAIL, showSessionExpired = true), viewModel.uiState.value)
     }
 
     @Test
-    fun `root follows the session from login to home to expired and back to login`() {
+    fun `root follows the session from login to the shell to expired and back to login`() {
         val seen = mutableListOf(viewModel.uiState.value)
         listOf(
             AuthSessionState.SignedOut,
@@ -74,8 +74,8 @@ class AppRootViewModelTest {
             listOf(
                 RootUiState.Loading,
                 RootUiState.Login,
-                RootUiState.Home(EMAIL, showSessionExpired = false),
-                RootUiState.Home(EMAIL, showSessionExpired = true),
+                RootUiState.SignedIn(EMAIL, showSessionExpired = false),
+                RootUiState.SignedIn(EMAIL, showSessionExpired = true),
                 RootUiState.Login,
             ),
             seen,
@@ -83,11 +83,11 @@ class AppRootViewModelTest {
     }
 
     @Test
-    fun `relaunch with a stored session starts on home, offline included`() {
+    fun `relaunch with a stored session starts in the signed-in shell, offline included`() {
         // The repository reports a stored session as SignedIn even when the refresh failed offline (phase 05).
         val relaunched = AppRootViewModel(FakeSessionAuthRepository(AuthSessionState.SignedIn(EMAIL)))
 
-        assertEquals(RootUiState.Home(EMAIL, showSessionExpired = false), relaunched.uiState.value)
+        assertEquals(RootUiState.SignedIn(EMAIL, showSessionExpired = false), relaunched.uiState.value)
         assertTrue(relaunched.isReady)
     }
 
@@ -95,7 +95,7 @@ class AppRootViewModelTest {
     fun `relaunch with a still-unacknowledged rejection shows the expired dialog again`() {
         val relaunched = AppRootViewModel(FakeSessionAuthRepository(AuthSessionState.Rejected(EMAIL)))
 
-        assertEquals(RootUiState.Home(EMAIL, showSessionExpired = true), relaunched.uiState.value)
+        assertEquals(RootUiState.SignedIn(EMAIL, showSessionExpired = true), relaunched.uiState.value)
     }
 
     private companion object {
