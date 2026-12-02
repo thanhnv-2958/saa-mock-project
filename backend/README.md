@@ -23,9 +23,29 @@ reaches Home, so an authorization layer is needed before the app holds real data
 ```bash
 supabase start                       # start the stack; prints local URLs and keys
 supabase status                      # show local URLs and keys again
-supabase db reset                    # recreate the DB and re-apply supabase/migrations
-supabase test db                     # pgTAP tests in supabase/tests/database; none yet, so it exits 1 (NOTESTS)
+supabase db reset                    # recreate the DB, re-apply supabase/migrations, then load supabase/seed.sql
+supabase test db                     # 48 pgTAP tests in supabase/tests/database (event_rls 23, awards_rls 25)
 supabase stop                        # stop the stack (data is kept)
 ```
 
 After editing `supabase/config.jsonc` or `.env`, run `supabase stop && supabase start`.
+
+## Data tables
+
+Home reads two tables in the `public` schema. Migrations in `supabase/migrations/` create them; their rows come
+from `supabase/seed.sql`. Neither table is written by the app.
+
+| Table | Feature | Columns | Rows |
+|---|---|---|---|
+| `event` | F003 | `id` uuid, `start_time` timestamptz, `venue_*`, `livestream_note_*` | Exactly one (unique index `event_single_row`): SAA 2025, 2026-12-26 00:00 +07 |
+| `awards` | F004 | `id` uuid, `sort_order` int (unique), `image_key`, `name_*`, `description_*` | Six awards, in `sort_order` |
+
+- Text columns come in three languages: `_vn` is NOT NULL, `_en` and `_ja` may be null (the app falls back to VN).
+  EN and JA seed text is a draft; `grep "pending native review" supabase/seed.sql` lists every row awaiting review.
+- Read-only access, two layers: RLS is on with a single `SELECT` policy for `authenticated` (no write policy), and the
+  grants are `revoke all` then `grant select` for `anon` and `authenticated`. `anon` has the grant but no policy, so it
+  reads 0 rows. Writes through the API fail.
+- `seed.sql` is loaded only by `supabase db reset`, after the migrations. `supabase db push` to another project does not
+  load it, so the tables would be empty there and Home would show its load-error popup.
+- Tests: `supabase/tests/database/event_rls.test.sql` and `awards_rls.test.sql` check the columns, policies, grants,
+  blocked writes, the single `event` row and the seed content.
