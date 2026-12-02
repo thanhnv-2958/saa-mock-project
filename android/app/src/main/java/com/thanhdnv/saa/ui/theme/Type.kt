@@ -15,9 +15,10 @@ private val Montserrat = FontFamily(
 )
 
 /**
- * Design text styles of [Login 8HGlvYGJWq], mapped onto the M3 roles:
- * bodyMedium = description (Light 14/20, +0.25), labelLarge = button/language/error (Medium 14/20),
- * bodySmall = footer copyright (Regular 12/16).
+ * Design text styles, mapped onto the M3 roles. Login [8HGlvYGJWq]: bodyMedium = description (Light 14/20, +0.25),
+ * labelLarge = button/language/error (Medium 14/20), bodySmall = footer copyright / tab labels / section eyebrow (Regular 12/16).
+ * Home [OuH1BUTYT0]: bodyLarge = livestream line (Regular 14/20, +0.25), titleMedium = countdown labels and event values
+ * (Regular 18/24, +0.5), titleLarge = section titles (Medium 22/28), headlineSmall = FAB divider "/" (Regular 24/32).
  */
 internal val SaaTypography = Typography(
     bodyMedium = TextStyle(
@@ -39,6 +40,34 @@ internal val SaaTypography = Typography(
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
+        letterSpacing = 0.sp,
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = Montserrat,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.25.sp,
+    ),
+    titleMedium = TextStyle(
+        fontFamily = Montserrat,
+        fontWeight = FontWeight.Normal,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.5.sp,
+    ),
+    titleLarge = TextStyle(
+        fontFamily = Montserrat,
+        fontWeight = FontWeight.Medium,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = 0.sp,
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = Montserrat,
+        fontWeight = FontWeight.Normal,
+        fontSize = 24.sp,
+        lineHeight = 32.sp,
         letterSpacing = 0.sp,
     ),
 )

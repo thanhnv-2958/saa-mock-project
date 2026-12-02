@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR002_Home, JA. Key names mirror values/strings_home.xml (frozen contract). Brand labels live in strings_home_brand.xml and are not translated. -->
+<resources>
+    <!-- JA draft: pending native review -->
+    <string name="home_event_time">日時: %1$s</string>
+    <string name="home_event_venue">会場: %1$s</string>
+    <string name="home_root_further_body">「Root Further」は単なる名前ではなく、Sun* の一人ひとりが目指す精神です。あらゆる状況を深く見つめ、絶えず創造し、自分自身が決めてきた限界を越えて広がり続けること。色彩理論になぞらえれば、赤・黄・青の三原色だけで、一人ひとりの無限の創造力がほぼ無限の色を生み出し、そのひと色ひと色が飛躍と限りない創造性を表しています。</string>
+
+    <!-- JA draft: pending native review -->
+    <string name="home_awards_eyebrow">Sun* Annual Awards 2025</string>
+    <string name="home_awards_title">アワード体系</string>
+    <string name="home_award_detail">詳細</string>
+    <string name="home_award_detail_a11y">%1$s の詳細</string>
+    <string name="home_awards_empty">アワードはまだありません</string>
+
+    <!-- JA draft: pending native review -->
+    <string name="home_kudos_eyebrow">称賛ムーブメント</string>
+    <string name="home_kudos_title">Sun* Kudos</string>
+    <string name="home_kudos_new_label">SAA 2025 の新企画</string>
+    <string name="home_kudos_body">同僚への称賛と感謝を伝える取り組みが、すべての Sunner を対象に初めて行われます。2025年11月に開始予定で、Sun* の仲間が運営委員会の公開するシステム上で、同僚への称賛や感謝の言葉を共有することを推奨しています。これらは、Heads 評議会が受賞者を選ぶ際の参考資料になります。</string>
+    <string name="home_kudos_detail">詳細</string>
+
+    <!-- JA draft: pending native review -->
+    <!-- Load states -->
+    <string name="home_reload_hint">下に引いて再読み込み</string>
+    <string name="home_load_error_message">データを読み込めませんでした。もう一度お試しください。</string>
+    <string name="home_load_error_close">閉じる</string>
+    <string name="home_load_error_retry">再試行</string>
+    <string name="home_coming_soon_snackbar">近日公開</string>
+
+    <!-- JA draft: pending native review -->
+    <!-- Accessibility -->
+    <string name="a11y_home_search">検索</string>
+    <string name="a11y_home_notifications">通知</string>
+    <string name="a11y_home_fab_pen">称賛を書く</string>
+    <string name="a11y_home_fab_kudos">Sun* Kudos を開く</string>
+    <string name="a11y_home_loading">読み込み中</string>
+</resources>

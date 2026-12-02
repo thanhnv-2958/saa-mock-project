@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR002_Home. VN = default locale, copied verbatim from the design ([iOS] Home OuH1BUTYT0) and clarifications.md.
+     Key names are a frozen contract (plans/261202-1026-home-screen/integration-contract.md section 2): never rename or remove.
+     Translations live in values-en / values-ja (phase 06). -->
+<resources>
+    <string name="home_event_time">Thời gian: %1$s</string>
+    <string name="home_event_venue">Địa điểm: %1$s</string>
+    <string name="home_root_further_body">Không đơn thuần là một cái tên, “Root Further” chính là tinh thần mà mỗi người Sun* đang hướng tới: luôn nhìn nhận sâu sắc trong mọi bối cảnh và không ngừng sáng tạo, mở rộng bản thân để vượt qua những giới hạn mà chính mình đã từng đặt ra. Mượn hình ảnh ẩn dụ của lý thuyết phối màu, chỉ từ ba màu cơ bản: đỏ, vàng và lam, sức sáng tạo vô tận của mỗi cá nhân có thể tạo ra số lượng màu sắc gần như vô hạn, với mỗi gam màu đều đại diện cho sự bứt phá và sáng tạo không giới hạn.</string>
+
+    <string name="home_awards_eyebrow">Sun* Annual Awards 2025</string>
+    <string name="home_awards_title">Hệ thống giải thưởng</string>
+    <string name="home_award_detail">Chi tiết</string>
+    <string name="home_award_detail_a11y">Chi tiết %1$s</string>
+    <string name="home_awards_empty">Chưa có giải thưởng</string>
+
+    <string name="home_kudos_eyebrow">Phong trào ghi nhận</string>
+    <string name="home_kudos_title">Sun* Kudos</string>
+    <string name="home_kudos_new_label">ĐIỂM MỚI CỦA SAA 2025</string>
+    <string name="home_kudos_body">Hoạt động ghi nhận và cảm ơn đồng nghiệp - lần đầu tiên được diễn ra dành cho tất cả Sunner. Hoạt động sẽ được triển khai vào tháng 11/2025, khuyến khích người Sun* chia sẻ những lời ghi nhận, cảm ơn đồng nghiệp trên hệ thống do BTC công bố. Đây sẽ là chất liệu để Hội đồng Heads tham khảo trong quá trình lựa chọn người đạt giải.</string>
+    <string name="home_kudos_detail">Chi tiết</string>
+
+    <!-- Load states (clarifications 2026-12-02) -->
+    <string name="home_reload_hint">Kéo xuống để tải lại</string>
+    <string name="home_load_error_message">Không tải được dữ liệu. Vui lòng thử lại.</string>
+    <string name="home_load_error_close">Đóng</string>
+    <string name="home_load_error_retry">Thử lại</string>
+    <string name="home_coming_soon_snackbar">Sắp ra mắt</string>
+
+    <!-- Accessibility (drafted by the agent: the design has no copy for these) -->
+    <string name="a11y_home_search">Tìm kiếm</string>
+    <string name="a11y_home_notifications">Thông báo</string>
+    <string name="a11y_home_fab_pen">Viết lời ghi nhận</string>
+    <string name="a11y_home_fab_kudos">Mở Sun* Kudos</string>
+    <string name="a11y_home_loading">Đang tải</string>
+</resources>

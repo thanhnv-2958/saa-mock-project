@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR002_Home, EN. Key names mirror values/strings_home.xml (frozen contract). Brand labels live in strings_home_brand.xml and are not translated. -->
+<resources>
+    <!-- EN draft: pending native review -->
+    <string name="home_event_time">Time: %1$s</string>
+    <string name="home_event_venue">Venue: %1$s</string>
+    <string name="home_root_further_body">More than just a name, “Root Further” is the spirit every Sun* member strives for: to look deeply in every context and to keep creating and stretching ourselves beyond the limits we once set. Borrowing the metaphor of color theory, from just three primary colors — red, yellow and blue — each person’s boundless creativity can produce a nearly infinite number of colors, and every shade stands for a breakthrough and limitless creativity.</string>
+
+    <!-- EN draft: pending native review -->
+    <string name="home_awards_eyebrow">Sun* Annual Awards 2025</string>
+    <string name="home_awards_title">Award System</string>
+    <string name="home_award_detail">Details</string>
+    <string name="home_award_detail_a11y">%1$s details</string>
+    <string name="home_awards_empty">No awards yet</string>
+
+    <!-- EN draft: pending native review -->
+    <string name="home_kudos_eyebrow">Recognition movement</string>
+    <string name="home_kudos_title">Sun* Kudos</string>
+    <string name="home_kudos_new_label">NEW IN SAA 2025</string>
+    <string name="home_kudos_body">A program to recognize and thank colleagues, held for the first time for all Sunners. It will roll out in November 2025 and encourages Sun* people to share words of recognition and thanks for their colleagues on the system announced by the organizing committee. These will serve as input for the Heads Council when choosing the award winners.</string>
+    <string name="home_kudos_detail">Details</string>
+
+    <!-- EN draft: pending native review -->
+    <!-- Load states -->
+    <string name="home_reload_hint">Pull down to reload</string>
+    <string name="home_load_error_message">Couldn’t load data. Please try again.</string>
+    <string name="home_load_error_close">Close</string>
+    <string name="home_load_error_retry">Retry</string>
+    <string name="home_coming_soon_snackbar">Coming soon</string>
+
+    <!-- EN draft: pending native review -->
+    <!-- Accessibility -->
+    <string name="a11y_home_search">Search</string>
+    <string name="a11y_home_notifications">Notifications</string>
+    <string name="a11y_home_fab_pen">Write a kudos</string>
+    <string name="a11y_home_fab_kudos">Open Sun* Kudos</string>
+    <string name="a11y_home_loading">Loading</string>
+</resources>

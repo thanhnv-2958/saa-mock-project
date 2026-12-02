@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MoMorph mm_media_icon 6885:9026 (arrow icon, 24x24), white (tinted in code) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M8.999,18.31 L6.189,15.5 L12.559,9.12 H7.609 V5.69 H18.809 V16.89 H15.389 V11.94 L8.999,18.31Z" />
+</vector>
