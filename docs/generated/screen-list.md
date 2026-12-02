@@ -1,8 +1,8 @@
 # Screen List
 
 **Project**: SAA Mock Project — ứng dụng Android (Kotlin + Jetpack Compose) cùng backend Supabase chạy local
-**Generated**: 2026-12-01
-**Analysis Scope**: Màn hình Login (MoMorph [iOS] Login 8HGlvYGJWq) và Home tạm, đăng ký lúc promote từ bản nháp spec; chưa có code.
+**Generated**: 2026-12-02
+**Analysis Scope**: Màn Login (MoMorph [iOS] Login 8HGlvYGJWq), màn Home SAA 2025 (MoMorph [iOS] Home OuH1BUTYT0, thay Home tạm) và màn Profile tạm; đăng ký lúc promote từ bản nháp spec (cả ba màn đã có code trên nhánh `feat/home-saa`).
 
 **Code Format**: All codes MUST follow `SCR###_NameSlug` format (e.g., SCR001_LoginForm, SCR002_Dashboard) | `SCR###/REG###` for region-scoped references within a composite screen
 
@@ -15,7 +15,8 @@
 | Code | Name | Type | Components | Data Displayed |
 |------|------|------|------------|----------------|
 | SCR001_Login | Login | composite | TBD (draft) | TBD (draft) |
-| SCR002_Home | Home tạm | atomic | TBD (draft) | TBD (draft) |
+| SCR002_Home | Home | composite | TBD (draft) | TBD (draft) |
+| SCR003_Profile | Profile | composite | TBD (draft) | TBD (draft) |
 
 ---
 
@@ -29,7 +30,8 @@
 
 ### Related Screens
 
-- SCR002_Home: Home tạm (navigation, sau khi đăng nhập thành công)
+- SCR002_Home: Home (navigation, sau khi đăng nhập thành công)
+- SCR003_Profile: Profile tạm (navigation, đăng xuất hoặc phiên hết hạn ở Profile thì về Login)
 
 ### Regions
 
@@ -41,12 +43,41 @@
 
 ## SCR002_Home
 
-**Feature:** F001 — Sunner Authentication
+**Feature:** F003 — Home Event Overview (khung màn); F002 — Display Language Selection (vùng REG001); F004 — Award Catalog (vùng REG002)
 **Route:** home (nav route trong app Android)
-**Description:** Home tạm hiển thị email tài khoản đang đăng nhập và nút Logout; sẽ được thay khi có thiết kế Home.
-**States:** success (hiện email), confirm-logout dialog, session-expired dialog
-**Type**: atomic
+**Description:** Home SAA 2025 cho Sunner đã đăng nhập (MoMorph [iOS] Home OuH1BUTYT0, cuộn dọc, kéo để làm mới): header (logo SAA, ô chọn ngôn ngữ, tìm kiếm, chuông), hero ROOT FURTHER với đếm ngược DAYS/HOURS/MINUTES, thời gian, địa điểm, ghi chú tường thuật lấy từ bảng `event`, đoạn chủ đề Root Further, khối Awards, khối Sun* Kudos, nút nổi, thanh tab dưới (SAA 2025, Awards, Kudos, Profile). Đích chưa có hiện snackbar "Sắp ra mắt"; lỗi tải dùng một popup chung có Đóng và Thử lại. Thay cho Home tạm (email + Logout đã chuyển sang SCR003_Profile).
+**States:** loading, refreshing, error-popup, error-dismissed, refresh-error-popup, empty, success (loaded), countdown-zero, session-rejected, coming-soon, awards-region (theo F004: loading, empty, error)
+**Type**: composite
 
 ### Related Screens
 
-- SCR001_Login: Login (navigation, sau khi đăng xuất hoặc phiên hết hạn)
+- SCR001_Login: Login (navigation, đăng nhập thành công thì vào Home; phiên bị từ chối thì về Login sau khi bấm OK)
+- SCR003_Profile: Profile tạm (navigation, tab Profile mở Profile; tab SAA 2025 hoặc Back ở Profile thì về Home)
+
+### Regions
+
+| Code | Label | Owner | Independence Signals |
+|------|-------|-------|---------------------|
+| REG001 | Ô chọn ngôn ngữ ở header (cờ + mã + mũi tên) | F002_DisplayLanguage | distinct business workflow (chọn và lưu ngôn ngữ hiển thị, DataStore); dùng lại đúng `LanguageSelector` của Login |
+| REG002 | Khối Awards (header "Hệ thống giải thưởng" + danh sách thẻ giải cuộn ngang) | F004_AwardCatalog | distinct data source (bảng `awards` + RLS chỉ đọc); trạng thái tải/rỗng riêng; kiểm thử độc lập với đếm ngược và khung Home |
+
+---
+
+## SCR003_Profile
+
+**Feature:** F001 — Sunner Authentication (khung màn); F002 — Display Language Selection (vùng REG001)
+**Route:** profile (nav route trong app Android)
+**Description:** Profile tạm mở bằng tab Profile: email của tài khoản đang đăng nhập và nút Logout (hộp thoại xác nhận đăng xuất, hộp thoại phiên hết hạn); dùng chung header (logo SAA, ô chọn ngôn ngữ, tìm kiếm, chuông) và thanh tab dưới với Home, tab Profile đang chọn; không có nút nổi. Sẽ được thay khi có thiết kế Profile.
+**States:** default, confirm-logout, logging-out, session-rejected, coming-soon, error (mất mạng khi đăng xuất, không báo lỗi), success
+**Type**: composite
+
+### Related Screens
+
+- SCR002_Home: Home (navigation, tab SAA 2025 hoặc Back hệ thống thì về Home)
+- SCR001_Login: Login (navigation, sau khi xác nhận đăng xuất hoặc phiên hết hạn)
+
+### Regions
+
+| Code | Label | Owner | Independence Signals |
+|------|-------|-------|---------------------|
+| REG001 | Ô chọn ngôn ngữ ở header dùng chung với Home (cờ + mã + mũi tên) | F002_DisplayLanguage | distinct business workflow (chọn và lưu ngôn ngữ hiển thị, DataStore); không cần xác thực |

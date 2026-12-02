@@ -34,7 +34,7 @@ ANDROID_SERIAL=<serial> scripts/e2e/run-e2e-on-device.sh --only RevokedSessionJo
 2. **Cài** app debug và APK test bằng `installDebug` / `installDebugAndroidTest` (`install -r`, giữ dữ liệu app).
 3. **Đưa ngôn ngữ app về mặc định (VN)** cho lần chạy: file DataStore được chép sang một bên trong thư mục của app
    và trả lại nguyên vẹn khi kết thúc.
-4. **Chạy nhóm một tiến trình** (E1–E4) bằng một lệnh `am instrument -e annotation …E2E -e notAnnotation …E2EJourneyStep`.
+4. **Chạy nhóm một tiến trình** (E1–E5) bằng một lệnh `am instrument -e annotation …E2E -e notAnnotation …E2EJourneyStep`.
 5. **Chạy các hành trình** (J1–J3): mỗi bước là một lần `am instrument -e class <Journey>#stepN` (khởi động lạnh),
    giữa các bước script `force-stop` app và làm thao tác phía máy tính (bật/tắt máy bay, gỡ/đặt lại `adb reverse`).
 6. **Kiểm sau khi chạy**: `auth.sessions` trở về giá trị ban đầu, app không còn lưu phiên nào. Chụp **V1**: màn Login
@@ -42,8 +42,10 @@ ANDROID_SERIAL=<serial> scripts/e2e/run-e2e-on-device.sh --only RevokedSessionJo
 7. **Trả máy về như cũ** (kể cả khi lỗi giữa chừng): chế độ máy bay, `adb reverse tcp:54321`, `stay_on_while_plugged_in`,
    ngôn ngữ app. Nếu máy mất kết nối USB, script đợi tối đa 60 giây rồi ghi rõ những gì cần trả lại bằng tay.
 
-`am instrument` luôn trả mã 0 kể cả khi test hỏng, nên script đọc kết quả trong output: phải có `OK (n tests)` với n ≥ 1
-và không có `FAILURES!!!`, `INSTRUMENTATION_FAILED` hay `Process crashed`. Script trả 0 khi mọi thứ đạt, 1 khi có test
+`am instrument` luôn trả mã 0 kể cả khi test hỏng, nên script đọc kết quả trong output: phải có đúng dòng
+`OK (n tests)` với n là số test đã ghim trong script (`pinned_tests`, F-1) và không có `FAILURES!!!`,
+`INSTRUMENTATION_FAILED` hay `Process crashed`. Script cũng đếm `@Test` (và `@E2EJourneyStep`) trong source và dừng ngay
+nếu khác số đã ghim: thêm hay bớt test thì phải sửa cả hai chỗ. Script trả 0 khi mọi thứ đạt, 1 khi có test
 hoặc hậu điều kiện hỏng, 2 khi dừng ở bước kiểm trước.
 
 Kết quả từng lần chạy nằm ở `android/app/build/e2e/<thời điểm>/` (gitignore): output đã che tài khoản, log cài đặt,
@@ -54,13 +56,17 @@ Kết quả từng lần chạy nằm ở `android/app/build/e2e/<thời điểm
 
 | ID | Test | Kiểm điều gì | AC |
 |---|---|---|---|
-| E1 | `SignInE2ETest` | LOGIN → bảng chọn tài khoản; trong lúc bảng chọn đang mở, nút có spinner và bấm thêm không đổi gì; chọn tài khoản → Home đúng email; `GET /user` bằng token đã lưu = 200 | 2, 3, 5 |
+| E1 | `SignInE2ETest` | LOGIN → bảng chọn tài khoản; trong lúc bảng chọn đang mở, nút có spinner và bấm thêm không đổi gì; chọn tài khoản → Home; tab Profile hiện đúng email; `GET /user` bằng token đã lưu = 200 | 2, 3, 5 |
 | E2 | `SignInE2ETest` | Back trên bảng chọn → Login trở lại bình thường, không dòng lỗi, không spinner | 4 |
 | E3 | `SignInE2ETest` | Chế độ máy bay → LOGIN hiện dòng lỗi mạng, bảng chọn không mở | 4 |
-| E4 | `LogoutE2ETest` | Đăng xuất → Huỷ giữ phiên (server vẫn nhận); xác nhận → Login, token cũ bị từ chối (403); Back trên Home hay Login đều rời app | 8 |
-| J1 | `OfflineColdStartJourney` | Phiên bị thu hồi khi app không biết; mở lạnh lúc offline → Home, không hộp thoại 12 giây; online lại → hộp thoại → OK → Login | 6, 7 |
-| J2 | `RevokedSessionJourney` | Thu hồi khi app ở nền → về foreground hiện hộp thoại một nút OK, Home đúng tài khoản vẫn nằm dưới; Back/chạm ngoài không đóng; bị kill rồi mở lại vẫn hiện; OK → Login, phiên lưu bị xoá | 7, 8 |
-| J3 | `LanguageJourney` | Chọn EN trên Login → đăng nhập → khởi động lạnh vẫn EN ở Home, hộp thoại đăng xuất, hộp thoại hết hạn, Login | 9 |
+| E4 | `LogoutE2ETest` | Home: Back rời app, mở lại vẫn Home. Profile → Đăng xuất → Huỷ giữ phiên (server vẫn nhận); xác nhận → Login, token cũ bị từ chối (403); Back trên Login rời app | 8 |
+| E5 | `HomeContentE2ETest` | Home VN: tên địa điểm, `26/12/2026`, bộ đếm có số, giải đầu "Top Talent", vuốt ngang tới "MVP (Most Valuable Person)". Đổi EN ngay trên header: ngày `Dec 26, 2026` và mô tả giải tiếng Anh, không tải lại. Kéo xuống làm mới: thẻ giải vẫn trên màn. Profile → Back: dữ liệu và vị trí cuộn còn nguyên, không tải lại | 1–5 |
+| J1 | `OfflineColdStartJourney` | Phiên bị thu hồi khi app không biết; mở lạnh lúc offline → Home với popup lỗi tải dữ liệu, không có hộp thoại hết hạn; online lại → hộp thoại hết hạn hiện trên Home → OK → Login | 6, 7 |
+| J2 | `RevokedSessionJourney` | Thu hồi khi app ở nền, đang ở tab Profile → về foreground hiện hộp thoại một nút OK, Profile đúng tài khoản vẫn nằm dưới; Back/chạm ngoài không đóng; bị kill rồi mở lại vào Home và vẫn hiện; OK → Login, phiên lưu bị xoá | 7, 8 |
+| J3 | `LanguageJourney` | Chọn EN trên Login → đăng nhập → khởi động lạnh vẫn EN ở Home; hộp thoại đăng xuất và hộp thoại hết hạn (trên Profile) đều EN; Login EN | 9 |
+
+Sau khi đăng nhập app mở ở tab Home. Email và nút Đăng xuất nằm ở tab Profile; mọi test cần đăng xuất đều đi qua
+`openProfile(account)` trước.
 
 Thu hồi phiên không dùng khoá bí mật nào: test đọc phiên qua đúng các lớp lưu trữ của app (Keystore + prefs) rồi gọi
 `POST /auth/v1/logout?scope=local` bằng chính access token đó và publishable key của app.
@@ -73,6 +79,8 @@ Thu hồi phiên không dùng khoá bí mật nào: test đọc phiên qua đún
 - **Tài khoản không bao giờ được in ra.** UI Automator ghi mọi selector vào logcat, nên dòng tài khoản được tìm bằng
   `textContains("@")` rồi so trong code và chạm theo toạ độ; lệnh `am instrument` được đưa qua stdin vì `adbd` ghi
   dòng lệnh shell vào logcat; thông báo lỗi chỉ ghi `<account>`.
+- **Tab bar không có toạ độ với UI Automator.** Các tab dưới đáy là node Compose, `uiautomator dump` báo `[0,0][0,0]`:
+  test chọn tab qua semantics (`Role.Tab` + nhãn), không qua toạ độ.
 - **Không retry trong test.** Chờ bằng `pollUntil` (250 ms một lần); chỉ được ngủ trong các khoảng "vắng mặt" 12 giây
   (3 giây ở E3).
 - Muốn chạy một bước hành trình riêng (`--only Journey#stepN`) thì nhớ: bước đó cố ý để lại phiên cho bước sau, nên
@@ -88,3 +96,6 @@ Thu hồi phiên không dùng khoá bí mật nào: test đọc phiên qua đún
 
 Bằng chứng TDD (mỗi test E2E đỏ dưới một đột biến rồi được trả lại, có kiểm shasum) nằm trong
 `plans/261130-2228-login-screen/evidence/mutations/` (`mutation-log.md` và các file `M*.patch`, `D*.patch`).
+
+Bằng chứng của phase 08 (Home, Profile, đăng xuất): `plans/261202-1026-home-screen/evidence/mutation-log.md`
+(các đột biến M1–M9, mỗi dòng có lỗi thực tế và kết quả khôi phục) và `evidence/run-logs/` (log từng lần chạy).
