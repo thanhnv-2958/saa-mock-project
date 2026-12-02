@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Saa" parent="android:Theme.Material.NoActionBar" />
+
+    <!--
+      Launch theme of MainActivity. installSplashScreen() keeps it up until the stored language and session are
+      read, so the first frame is already Login in the saved language, or Home.
+    -->
+    <style name="Theme.Saa.Starting" parent="Theme.SplashScreen">
+        <!-- Design token Details/Background (#00101A), the Login background. -->
+        <item name="windowSplashScreenBackground">#00101A</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_saa_logo_inset</item>
+        <item name="postSplashScreenTheme">@style/Theme.Saa</item>
+    </style>
+</resources>

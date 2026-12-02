@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- JA draft: pending native review -->
+    <!-- SCR001_Login -->
+    <string name="login_description">SAA 2025 であなたの旅を始めましょう。\nログインして探索しましょう！</string>
+    <string name="login_copyright">著作権は Sun* に帰属します © 2025</string>
+    <string name="login_error_network">ネットワークに接続できません。接続を確認して、もう一度お試しください。</string>
+    <string name="login_error_generic">ログインに失敗しました。もう一度お試しください。</string>
+
+    <!-- JA draft: pending native review -->
+    <!-- Accessibility (follow the selected language) -->
+    <string name="a11y_app_logo">Sun* Annual Awards のロゴ</string>
+    <string name="a11y_language_selector">言語を選択、現在の言語: %1$s</string>
+    <string name="a11y_language_option_vn">ベトナム語</string>
+    <string name="a11y_language_option_en">英語</string>
+    <string name="a11y_language_option_ja">日本語</string>
+    <string name="a11y_login_in_progress">ログイン中</string>
+    <string name="a11y_home_signed_in_email">%1$s でログイン中</string>
+
+    <!-- JA draft: pending native review -->
+    <!-- SCR002_Home (temporary) -->
+    <string name="home_logout">ログアウト</string>
+    <string name="logout_confirm_message">ログアウトしますか？</string>
+    <string name="logout_confirm_ok">ログアウト</string>
+    <string name="logout_confirm_cancel">キャンセル</string>
+    <string name="session_expired_message">セッションの有効期限が切れました。もう一度ログインしてください。</string>
+    <string name="session_expired_ok">OK</string>
+</resources>

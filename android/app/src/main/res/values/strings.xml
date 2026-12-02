@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VN = default locale. Key names are a frozen contract: add keys and translate in values-en/values-ja, never rename or remove. -->
+<resources>
+    <string name="app_name" translatable="false">SAA</string>
+
+    <!-- SCR001_Login -->
+    <string name="login_description">Bắt đầu hành trình của bạn cùng SAA 2025.\nĐăng nhập để khám phá!</string>
+    <string name="login_copyright">Bản quyền thuộc về Sun* © 2025</string>
+    <string name="login_error_network">Không có kết nối mạng. Vui lòng kiểm tra mạng và thử lại.</string>
+    <string name="login_error_generic">Đăng nhập không thành công. Vui lòng thử lại.</string>
+
+    <!-- Accessibility (follow the selected language) -->
+    <string name="a11y_app_logo">Logo Sun* Annual Awards</string>
+    <string name="a11y_language_selector">Chọn ngôn ngữ, hiện tại: %1$s</string>
+    <string name="a11y_language_option_vn">Tiếng Việt</string>
+    <string name="a11y_language_option_en">Tiếng Anh</string>
+    <string name="a11y_language_option_ja">Tiếng Nhật</string>
+    <string name="a11y_login_in_progress">Đang đăng nhập</string>
+    <string name="a11y_home_signed_in_email">Đang đăng nhập bằng %1$s</string>
+
+    <!-- SCR002_Home (temporary) -->
+    <string name="home_logout">Đăng xuất</string>
+    <string name="logout_confirm_message">Bạn có muốn đăng xuất không?</string>
+    <string name="logout_confirm_ok">Đăng xuất</string>
+    <string name="logout_confirm_cancel">Huỷ</string>
+    <string name="session_expired_message">Phiên đăng nhập của bạn đã hết hạn. Vui lòng đăng nhập lại.</string>
+    <string name="session_expired_ok">OK</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vietnam flag, node 6885:8976 / MM_MEDIA_IC VN Flag (20x15 flag centred in a 24x24 box). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:translateX="-273"
+        android:translateY="-68.5">
+        <path
+            android:fillColor="#E31D1C"
+            android:pathData="M275,73H295V88H275V73Z" />
+        <path
+            android:fillColor="#FFD221"
+            android:pathData="M285.04,82.988L281.82,85.0349L282.9,81.4517L280.604,79.1107L283.77,79.0415L285.17,75.5041L286.447,79.0882L289.605,79.1434L287.231,81.5273L288.34,84.9361L285.04,82.988Z" />
+    </group>
+</vector>

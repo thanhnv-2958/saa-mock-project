@@ -1,0 +1,13 @@
+# Copy to local.properties (gitignored) and fill in. Never commit local.properties.
+# Missing or blank values still build; sign-in simply fails until they are set.
+
+# Android SDK location (Android Studio writes this automatically)
+sdk.dir=/Users/<you>/Library/Android/sdk
+
+# Google Cloud OAuth *Web application* client ID (the one registered in Supabase Auth -> Google provider)
+GOOGLE_WEB_CLIENT_ID=
+
+# Local Supabase (`supabase start`). 10.0.2.2 reaches the host machine from the Android emulator.
+SUPABASE_URL=http://10.0.2.2:54321
+# Publishable (anon) key printed by `supabase status`
+SUPABASE_PUBLISHABLE_KEY=

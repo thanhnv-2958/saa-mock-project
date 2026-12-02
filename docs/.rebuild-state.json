@@ -1,0 +1,11 @@
+{
+  "primary_lang": "vi",
+  "last_rebuild_sha": "",
+  "last_feature_spec_run_sha": "89bddd0b3252a17baf111a5b1d1d1e946f60b09a",
+  "fcode_index_sha": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "doc_shas": {},
+  "screen_spec_shas": {
+    "SCR001": "52bb4aaecf2569d7420c8c8f694884b1f34e9036acc29f9e659cb3a55a7c03df",
+    "SCR002": "8358ea82853b3f8cefb3815f7ea23ffea46ffeade6cc7f2bcd5b9109c25cdfdb"
+  }
+}

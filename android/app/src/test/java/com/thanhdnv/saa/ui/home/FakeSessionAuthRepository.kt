@@ -1,0 +1,47 @@
+package com.thanhdnv.saa.ui.home
+
+import com.thanhdnv.saa.auth.AuthRepository
+import com.thanhdnv.saa.auth.AuthSessionState
+import com.thanhdnv.saa.auth.SignInResult
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
+
+/**
+ * Session-side [AuthRepository] for Home and root tests. Sign-out and acknowledgement end the session like the real
+ * repository; [validationOutcome] stands in for the server answer (null = offline/timeout: nothing changes).
+ */
+internal class FakeSessionAuthRepository(initial: AuthSessionState) : AuthRepository {
+    override val sessionState = MutableStateFlow(initial)
+
+    var validationOutcome: AuthSessionState? = null
+
+    /** When set, sign-out and acknowledgement stay in flight until it completes. */
+    var inFlight: CompletableDeferred<Unit>? = null
+
+    var validateCalls = 0
+        private set
+    var signOutCalls = 0
+        private set
+    var acknowledgeCalls = 0
+        private set
+
+    override suspend fun signInWithGoogle(idToken: String, rawNonce: String): SignInResult =
+        throw UnsupportedOperationException("Sign-in is not part of Home")
+
+    override suspend fun validateSession() {
+        validateCalls++
+        validationOutcome?.let { sessionState.value = it }
+    }
+
+    override suspend fun signOut() {
+        signOutCalls++
+        inFlight?.await()
+        sessionState.value = AuthSessionState.SignedOut
+    }
+
+    override suspend fun acknowledgeSessionRejection() {
+        acknowledgeCalls++
+        inFlight?.await()
+        sessionState.value = AuthSessionState.SignedOut
+    }
+}

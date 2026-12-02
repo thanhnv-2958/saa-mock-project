@@ -1,0 +1,90 @@
+# Bộ test E2E trên máy thật (Samsung A22)
+
+Bộ test này chạy app debug thật, tài khoản Google thật và Supabase local trên **một** máy được ghim bằng
+`ANDROID_SERIAL`. Nó nằm trong `androidTest` (gói `com.thanhdnv.saa.e2e`) nhưng bị loại khỏi lần chạy instrumented
+thường nhờ annotation `@E2E` và dòng `notAnnotation` trong `android/app/build.gradle.kts`. Chỉ chạy qua script:
+
+```bash
+cd android
+ANDROID_SERIAL=<serial> scripts/e2e/run-e2e-on-device.sh                       # cả bộ
+ANDROID_SERIAL=<serial> scripts/e2e/run-e2e-on-device.sh --only LogoutE2ETest  # một lớp
+ANDROID_SERIAL=<serial> scripts/e2e/run-e2e-on-device.sh --only RevokedSessionJourney
+```
+
+> **Không bao giờ** chạy bộ này bằng `connected*`: lệnh đó gỡ app (xoá dữ liệu) trên **mọi** máy đang cắm,
+> kể cả điện thoại cá nhân. Lần chạy instrumented thường cũng phải ghim máy ảo:
+> `ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest`.
+
+## 1. Chuẩn bị (một lần)
+
+| Cần có | Ghi chú |
+|---|---|
+| Supabase local đang chạy | `cd backend && supabase start`; script kiểm `GET 127.0.0.1:54321/auth/v1/health` = 200 |
+| `docker` trên PATH | Script tự thêm `/Applications/OrbStack.app/Contents/MacOS/xbin` để đếm `auth.sessions` |
+| Máy đã đăng nhập sẵn tài khoản Google dùng để test | Settings → Accounts. Nếu consent screen ở *Testing*, tài khoản phải nằm trong Test users |
+| `E2E_GOOGLE_ACCOUNT=<email>` trong `android/local.properties` | File đã gitignore. Có thể truyền qua biến môi trường cùng tên |
+| `SUPABASE_URL=http://127.0.0.1:54321` trong `local.properties` | App trên máy thật đi tới Supabase qua `adb reverse` (script tự đặt) |
+| Máy cắm USB, đã mở khoá, màn hình sáng | Script dừng ngay nếu máy khoá hoặc tắt màn hình |
+| App debug **đã đăng xuất** | Mỗi lần chạy bắt đầu và kết thúc ở trạng thái đăng xuất; đang đăng nhập thì script dừng, không xoá dữ liệu app |
+
+## 2. Script làm gì
+
+1. **Kiểm trước khi chạm vào máy**: máy có mặt, đã mở khoá, tài khoản có trên máy (chỉ đếm, không in), Supabase khoẻ,
+   app đã đăng xuất. Ghi lại số `auth.sessions` ban đầu, chế độ máy bay, `stay_on_while_plugged_in`.
+2. **Cài** app debug và APK test bằng `installDebug` / `installDebugAndroidTest` (`install -r`, giữ dữ liệu app).
+3. **Đưa ngôn ngữ app về mặc định (VN)** cho lần chạy: file DataStore được chép sang một bên trong thư mục của app
+   và trả lại nguyên vẹn khi kết thúc.
+4. **Chạy nhóm một tiến trình** (E1–E4) bằng một lệnh `am instrument -e annotation …E2E -e notAnnotation …E2EJourneyStep`.
+5. **Chạy các hành trình** (J1–J3): mỗi bước là một lần `am instrument -e class <Journey>#stepN` (khởi động lạnh),
+   giữa các bước script `force-stop` app và làm thao tác phía máy tính (bật/tắt máy bay, gỡ/đặt lại `adb reverse`).
+6. **Kiểm sau khi chạy**: `auth.sessions` trở về giá trị ban đầu, app không còn lưu phiên nào. Chụp **V1**: màn Login
+   tiếng Việt sau khi chạy, để so với khung MoMorph bằng mắt (không so điểm ảnh).
+7. **Trả máy về như cũ** (kể cả khi lỗi giữa chừng): chế độ máy bay, `adb reverse tcp:54321`, `stay_on_while_plugged_in`,
+   ngôn ngữ app. Nếu máy mất kết nối USB, script đợi tối đa 60 giây rồi ghi rõ những gì cần trả lại bằng tay.
+
+`am instrument` luôn trả mã 0 kể cả khi test hỏng, nên script đọc kết quả trong output: phải có `OK (n tests)` với n ≥ 1
+và không có `FAILURES!!!`, `INSTRUMENTATION_FAILED` hay `Process crashed`. Script trả 0 khi mọi thứ đạt, 1 khi có test
+hoặc hậu điều kiện hỏng, 2 khi dừng ở bước kiểm trước.
+
+Kết quả từng lần chạy nằm ở `android/app/build/e2e/<thời điểm>/` (gitignore): output đã che tài khoản, log cài đặt,
+ảnh V1, và khi có test hỏng thì ảnh chụp màn hình + cây giao diện trong `failures/` (có thể thấy tài khoản, nên không
+đưa ra ngoài `build/`).
+
+## 3. Các kịch bản
+
+| ID | Test | Kiểm điều gì | AC |
+|---|---|---|---|
+| E1 | `SignInE2ETest` | LOGIN → bảng chọn tài khoản; trong lúc bảng chọn đang mở, nút có spinner và bấm thêm không đổi gì; chọn tài khoản → Home đúng email; `GET /user` bằng token đã lưu = 200 | 2, 3, 5 |
+| E2 | `SignInE2ETest` | Back trên bảng chọn → Login trở lại bình thường, không dòng lỗi, không spinner | 4 |
+| E3 | `SignInE2ETest` | Chế độ máy bay → LOGIN hiện dòng lỗi mạng, bảng chọn không mở | 4 |
+| E4 | `LogoutE2ETest` | Đăng xuất → Huỷ giữ phiên (server vẫn nhận); xác nhận → Login, token cũ bị từ chối (403); Back trên Home hay Login đều rời app | 8 |
+| J1 | `OfflineColdStartJourney` | Phiên bị thu hồi khi app không biết; mở lạnh lúc offline → Home, không hộp thoại 12 giây; online lại → hộp thoại → OK → Login | 6, 7 |
+| J2 | `RevokedSessionJourney` | Thu hồi khi app ở nền → về foreground hiện hộp thoại một nút OK, Home đúng tài khoản vẫn nằm dưới; Back/chạm ngoài không đóng; bị kill rồi mở lại vẫn hiện; OK → Login, phiên lưu bị xoá | 7, 8 |
+| J3 | `LanguageJourney` | Chọn EN trên Login → đăng nhập → khởi động lạnh vẫn EN ở Home, hộp thoại đăng xuất, hộp thoại hết hạn, Login | 9 |
+
+Thu hồi phiên không dùng khoá bí mật nào: test đọc phiên qua đúng các lớp lưu trữ của app (Keystore + prefs) rồi gọi
+`POST /auth/v1/logout?scope=local` bằng chính access token đó và publishable key của app.
+
+## 4. Những điều cần biết khi sửa test
+
+- **Compose test chỉ đọc màn hình đang RESUMED.** Bảng chọn tài khoản của Google Play services làm app tạm dừng, nên
+  lúc bảng chọn mở thì mọi truy vấn Compose đều trả rỗng. `CoveredLoginScreen` đọc (và bấm) thẳng cây semantics của
+  Login đang bị che; các chỗ khác chờ bảng chọn đóng rồi mới đọc.
+- **Tài khoản không bao giờ được in ra.** UI Automator ghi mọi selector vào logcat, nên dòng tài khoản được tìm bằng
+  `textContains("@")` rồi so trong code và chạm theo toạ độ; lệnh `am instrument` được đưa qua stdin vì `adbd` ghi
+  dòng lệnh shell vào logcat; thông báo lỗi chỉ ghi `<account>`.
+- **Không retry trong test.** Chờ bằng `pollUntil` (250 ms một lần); chỉ được ngủ trong các khoảng "vắng mặt" 12 giây
+  (3 giây ở E3).
+- Muốn chạy một bước hành trình riêng (`--only Journey#stepN`) thì nhớ: bước đó cố ý để lại phiên cho bước sau, nên
+  hậu điều kiện sẽ báo hỏng và lần chạy sau sẽ dừng ở bước kiểm. Hãy chạy cả hành trình.
+
+## 5. Sự cố đã gặp
+
+| Hiện tượng | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| `adb: device not found` giữa chừng, adbd ghi `UsbFfs: connection terminated` | Kết nối USB bị reset | Cắm lại cho chắc; script đợi máy quay lại rồi trả trạng thái. Nếu app còn giữ phiên: mở app, bấm OK/Đăng xuất |
+| Thỉnh thoảng E1/J* hỏng "Home email not shown", logcat có `[28404] Failed to retrieve an ID token` | Lỗi phía Google Play services khi lấy ID token (1 lần / khoảng 16 lần đăng nhập khi đo) | Không phải lỗi app (app hiện đúng dòng lỗi chung). Chạy lại cả bộ; ghi nhận nếu lặp lại |
+| Script dừng: "the app is signed in" | Lần trước kết thúc giữa chừng | Mở app, đăng xuất (hoặc bấm OK trên hộp thoại hết hạn) rồi chạy lại |
+
+Bằng chứng TDD (mỗi test E2E đỏ dưới một đột biến rồi được trả lại, có kiểm shasum) nằm trong
+`plans/261130-2228-login-screen/evidence/mutations/` (`mutation-log.md` và các file `M*.patch`, `D*.patch`).

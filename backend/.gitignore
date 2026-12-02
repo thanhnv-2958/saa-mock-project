@@ -1,0 +1,8 @@
+# Local secrets: real Google OAuth values live only here (see .env.example).
+.env
+.env.*
+!.env.example
+
+# Supabase CLI runtime state
+supabase/.temp
+supabase/.branches

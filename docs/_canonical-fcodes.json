@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-12-01T02:43:53Z",
+  "plan": "261130-2228-login-screen",
+  "features": [
+    {
+      "fcode": "F001",
+      "name": "Sunner Authentication",
+      "slug": "F001_SunnerAuthentication",
+      "priority": "P0",
+      "type": "mixed",
+      "related": {
+        "screens": [
+          "SCR001_Login",
+          "SCR002_Home"
+        ],
+        "user_stories": [],
+        "routes": [],
+        "models": [],
+        "bl": [],
+        "perms": []
+      }
+    },
+    {
+      "fcode": "F002",
+      "name": "Display Language Selection",
+      "slug": "F002_DisplayLanguage",
+      "priority": "P1",
+      "type": "ui",
+      "related": {
+        "screens": [
+          "SCR001/REG001"
+        ],
+        "user_stories": [],
+        "routes": [],
+        "models": [],
+        "bl": [],
+        "perms": []
+      }
+    }
+  ]
+}
