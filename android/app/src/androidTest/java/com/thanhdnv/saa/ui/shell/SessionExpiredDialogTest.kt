@@ -1,4 +1,4 @@
-package com.thanhdnv.saa.ui.home
+package com.thanhdnv.saa.ui.shell
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

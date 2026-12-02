@@ -1,4 +1,4 @@
-package com.thanhdnv.saa.ui.home
+package com.thanhdnv.saa.ui.shell
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By

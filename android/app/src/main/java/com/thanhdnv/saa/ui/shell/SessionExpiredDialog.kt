@@ -1,4 +1,4 @@
-package com.thanhdnv.saa.ui.home
+package com.thanhdnv.saa.ui.shell
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -9,8 +9,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.thanhdnv.saa.R
 
 /**
- * Session expired or revoked (SCR002 E04). Only [onOk] closes it: Back and taps outside are consumed by the dialog
- * window and do nothing, so the user cannot stay on Home with a rejected session.
+ * Session expired or revoked (SCR003 E04, shown over Home or Profile). Only [onOk] closes it: Back and taps outside
+ * are consumed by the dialog window and do nothing, so the user cannot stay signed in with a rejected session.
  */
 @Composable
 fun SessionExpiredDialog(onOk: () -> Unit) {

@@ -1,4 +1,4 @@
-package com.thanhdnv.saa.ui.home
+package com.thanhdnv.saa.ui.shell
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -7,27 +7,66 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thanhdnv.saa.SaaApplication
 import com.thanhdnv.saa.auth.AuthRepository
+import com.thanhdnv.saa.auth.AuthSessionState
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Home-local UI state. The email and the session-expired dialog come from the root state (single source: the
- * session); this only tracks the logout confirmation and an in-flight sign-out.
+ * The body the signed-in shell shows (F001 SM-002). Only these two are screens; the other bottom tabs only show
+ * "Coming soon", so the UI-only `BottomTab` maps onto this in the shell route.
  */
-data class HomeUiState(val showLogoutConfirm: Boolean = false, val isLoggingOut: Boolean = false)
+enum class SelectedTab { Home, Profile }
 
 /**
- * Logout with confirmation, the session-expired OK, and the server check on every foreground. The repository calls
- * never throw except for cancellation (phase 05 contract), so no error UI exists here: offline validation is silent.
+ * Shell-local UI state. The email and the session-expired dialog come from the root state (single source: the
+ * session); this tracks the selected tab, the logout confirmation and an in-flight sign-out.
  */
-class HomeViewModel(private val authRepository: AuthRepository) : ViewModel() {
-    private val _uiState = MutableStateFlow(HomeUiState())
-    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+data class SignedInShellUiState(
+    val selectedTab: SelectedTab = SelectedTab.Home,
+    val showLogoutConfirm: Boolean = false,
+    val isLoggingOut: Boolean = false,
+)
+
+/**
+ * The signed-in shell shared by Home and Profile: selected tab and Back, logout with confirmation, the session-expired
+ * OK, and the server check on every foreground. The repository calls never throw except for cancellation, so no error
+ * UI exists here: offline validation is silent. A 401 during a Home data load goes through the same
+ * [AuthRepository.validateSession] (called by the Home loader); the root then shows the expired dialog over the
+ * current tab only if the session became Rejected.
+ */
+class SignedInShellViewModel(private val authRepository: AuthRepository) : ViewModel() {
+    private val _uiState = MutableStateFlow(SignedInShellUiState())
+    val uiState: StateFlow<SignedInShellUiState> = _uiState.asStateFlow()
+
+    init {
+        // The tab is never persisted: every session starts on Home (DEC-004). This ViewModel is Activity-scoped and
+        // outlives a session, so reset on each entry into and exit from the shell; the exit reset means the next
+        // entry is already on Home when the root swaps the shell in. SignedIn <-> Rejected stays inside the shell, so
+        // the expired dialog shows over the tab the user is on.
+        viewModelScope.launch {
+            authRepository.sessionState
+                .map { it is AuthSessionState.SignedIn || it is AuthSessionState.Rejected }
+                .distinctUntilChanged()
+                .drop(1) // the state this ViewModel was created in, which the default tab already matches
+                .collect { _uiState.update { it.copy(selectedTab = SelectedTab.Home) } }
+        }
+    }
+
+    /** Tab switches never touch the session: the server check runs on foreground only ([onStarted]). */
+    fun onTabSelected(tab: SelectedTab) {
+        _uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    /** System Back on Profile (DEC-010). On Home the shell leaves Back unhandled, so the app exits. */
+    fun onBackFromProfile() = onTabSelected(SelectedTab.Home)
 
     fun onLogoutClick() {
         if (_uiState.value.isLoggingOut) return
@@ -42,24 +81,27 @@ class HomeViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
     fun onSessionExpiredOk() = endSession { authRepository.acknowledgeSessionRejection() }
 
-    /** Called on every lifecycle START of Home: catches a session revoked while the app was away. */
+    /**
+     * Called once per lifecycle START of the shell (first show, and each return to the foreground), whichever tab is
+     * open: catches a session revoked while the app was away.
+     */
     fun onStarted() {
         viewModelScope.launch { authRepository.validateSession() }
     }
 
     /**
      * Runs a session-ending call once; repeats are ignored while it is in flight. It finishes even if this ViewModel
-     * is cleared meanwhile (e.g. Back right after confirming), so a confirmed logout never stays half done. Afterwards
-     * the state resets: the root has moved to Login, and this ViewModel (Activity-scoped) serves the next session.
+     * is cleared meanwhile (e.g. Back right after confirming), so a confirmed logout never stays half done. The tab
+     * stays put while the call runs (no flash of Home behind a Profile logout); the session ending resets it.
      */
     private fun endSession(action: suspend () -> Unit) {
         if (_uiState.value.isLoggingOut) return
-        _uiState.value = HomeUiState(isLoggingOut = true)
+        _uiState.update { it.copy(showLogoutConfirm = false, isLoggingOut = true) }
         viewModelScope.launch {
             try {
                 withContext(NonCancellable) { action() }
             } finally {
-                _uiState.value = HomeUiState()
+                _uiState.update { it.copy(showLogoutConfirm = false, isLoggingOut = false) }
             }
         }
     }
@@ -68,7 +110,7 @@ class HomeViewModel(private val authRepository: AuthRepository) : ViewModel() {
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as SaaApplication
-                HomeViewModel(app.container.authRepository)
+                SignedInShellViewModel(app.container.authRepository)
             }
         }
     }

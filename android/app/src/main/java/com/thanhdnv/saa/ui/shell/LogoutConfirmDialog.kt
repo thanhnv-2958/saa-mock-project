@@ -1,4 +1,4 @@
-package com.thanhdnv.saa.ui.home
+package com.thanhdnv.saa.ui.shell
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.thanhdnv.saa.R
 
-/** Logout confirmation (SCR002 E03). Back, a tap outside and Cancel all mean "stay": they call [onDismiss]. */
+/** Logout confirmation (SCR003 E03). Back, a tap outside and Cancel all mean "stay": they call [onDismiss]. */
 @Composable
 fun LogoutConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(

@@ -13,15 +13,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-/** The single root the app shows. Login and Home are never stacked, so Back from either leaves the app. */
+/** The single root the app shows. Login and the signed-in shell are never stacked: Back from either leaves the app. */
 sealed interface RootUiState {
     /** The stored session has not been read yet; the splash stays up meanwhile (phase 07). */
     data object Loading : RootUiState
 
     data object Login : RootUiState
 
-    /** @param showSessionExpired the server rejected the session: Home stays underneath until the user taps OK. */
-    data class Home(val email: String, val showSessionExpired: Boolean) : RootUiState
+    /** @param showSessionExpired the server rejected the session: the shell stays underneath until the user taps OK. */
+    data class SignedIn(val email: String, val showSessionExpired: Boolean) : RootUiState
 }
 
 /** Route guard: maps the auth session to the root screen. Holds no state of its own. */
@@ -46,6 +46,6 @@ class AppRootViewModel(authRepository: AuthRepository) : ViewModel() {
 private fun toRootUiState(session: AuthSessionState): RootUiState = when (session) {
     AuthSessionState.Loading -> RootUiState.Loading
     AuthSessionState.SignedOut -> RootUiState.Login
-    is AuthSessionState.SignedIn -> RootUiState.Home(session.email, showSessionExpired = false)
-    is AuthSessionState.Rejected -> RootUiState.Home(session.email, showSessionExpired = true)
+    is AuthSessionState.SignedIn -> RootUiState.SignedIn(session.email, showSessionExpired = false)
+    is AuthSessionState.Rejected -> RootUiState.SignedIn(session.email, showSessionExpired = true)
 }
