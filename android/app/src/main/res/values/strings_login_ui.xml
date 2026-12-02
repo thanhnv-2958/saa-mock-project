@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fixed brand text of the Login screen: identical in every language (design: [iOS] Login 8HGlvYGJWq). -->
+<resources>
+    <string name="login_button_label" translatable="false">LOGIN With Google</string>
+    <string name="login_brand_root_further" translatable="false">ROOT FURTHER</string>
+</resources>

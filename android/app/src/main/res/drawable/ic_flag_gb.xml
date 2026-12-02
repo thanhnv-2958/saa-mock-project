@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- United Kingdom flag: TEMPORARY standard vector for EN (designer asset pending). Same 20x15 size as the VN flag. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:translateX="2"
+        android:translateY="4.5">
+        <clip-path android:pathData="M0,0H20V15H0Z" />
+        <path
+            android:fillColor="#012169"
+            android:pathData="M0,0H20V15H0Z" />
+        <path
+            android:pathData="M0,0L20,15M20,0L0,15"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="3" />
+        <path
+            android:pathData="M0,0L20,15M20,0L0,15"
+            android:strokeColor="#C8102E"
+            android:strokeWidth="1" />
+        <path
+            android:pathData="M10,0V15M0,7.5H20"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="5" />
+        <path
+            android:pathData="M10,0V15M0,7.5H20"
+            android:strokeColor="#C8102E"
+            android:strokeWidth="3" />
+    </group>
+</vector>

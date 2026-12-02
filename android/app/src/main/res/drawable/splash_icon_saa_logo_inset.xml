@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash icon: the SAA logo (Track A asset, unchanged) inset so it fits the circle the system masks the icon with
+  (about 2/3 of the icon box). Side insets keep the logo's 400:376 aspect once the box is stretched square.
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/login_logo_saa"
+    android:insetLeft="28%"
+    android:insetRight="28%"
+    android:insetTop="29.5%"
+    android:insetBottom="29.5%" />

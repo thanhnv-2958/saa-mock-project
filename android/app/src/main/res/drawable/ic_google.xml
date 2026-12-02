@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google "G" mark, node 6885:8969 / mm_media_icon. Source coordinates are button-absolute, hence the group offset. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:translateX="-250"
+        android:translateY="-634">
+        <path
+            android:fillColor="#4285F4"
+            android:pathData="M270.824,646.207C270.824,645.596 270.775,644.98 270.669,644.379H262.18V647.844H267.041C266.84,648.962 266.191,649.951 265.242,650.579V652.828H268.142C269.846,651.26 270.824,648.946 270.824,646.207Z" />
+        <path
+            android:fillColor="#34A853"
+            android:pathData="M262.18,655.001C264.607,655.001 266.654,654.204 268.146,652.828L265.246,650.579C264.439,651.128 263.397,651.439 262.183,651.439C259.835,651.439 257.844,649.855 257.13,647.725H254.137V650.043C255.665,653.083 258.777,655.001 262.18,655.001Z" />
+        <path
+            android:fillColor="#FBBC04"
+            android:pathData="M257.127,647.725C256.75,646.607 256.75,645.397 257.127,644.279V641.961H254.137C252.861,644.504 252.861,647.5 254.137,650.043L257.127,647.725Z" />
+        <path
+            android:fillColor="#EA4335"
+            android:pathData="M262.18,640.562C263.463,640.542 264.703,641.025 265.632,641.912L268.202,639.342C266.575,637.814 264.415,636.974 262.18,637.001C258.777,637.001 255.665,638.919 254.137,641.961L257.127,644.279C257.838,642.146 259.832,640.562 262.18,640.562Z" />
+    </group>
+</vector>
