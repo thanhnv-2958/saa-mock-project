@@ -69,6 +69,11 @@ class GoTrueTestClient(private val context: Context) {
         assertEquals("GET /user after the revocation answered $user", 403, user.status)
     }
 
+    /** Ends the session [accessToken] on the server, as the app's sign-out would. Best effort: an answer of "gone" is fine. */
+    fun endSessionOnServer(accessToken: String) {
+        runCatching { call("POST", "/logout?scope=local", accessToken) }
+    }
+
     private fun call(method: String, path: String, accessToken: String?): GoTrueAnswer {
         val connection = URL(authUrl + path).openConnection() as HttpURLConnection
         try {

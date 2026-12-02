@@ -23,8 +23,9 @@ class SignInE2ETest {
     private val account = E2EConfig.googleAccount
 
     /**
-     * E1 (AC 2, 3, 5): any Google account signs in. While the picker is up the sign-in is in flight: the spinner shows
-     * in the button and another LOGIN click changes nothing (BR-003). That Login is read under the picker.
+     * E1 (AC 2, 3, 5): any Google account signs in to Home. While the picker is up the sign-in is in flight: the spinner
+     * shows in the button and another LOGIN click changes nothing (BR-003). That Login is read under the picker. The
+     * account's email is on the Profile tab, not Home.
      */
     @Test
     fun deviceAccount_signsIn_toHome_withASessionTheServerAccepts() {
@@ -43,7 +44,8 @@ class SignInE2ETest {
         )
 
         app.picker.chooseAccount(account)
-        assertTrue("Home email not shown", app.awaitHomeAfterAccountTap(account))
+        assertTrue("Home not shown after sign-in", app.awaitHomeAfterAccountTap())
+        app.openProfile(account)
         val session = checkNotNull(app.goTrue.storedSession()) { "No session stored after sign-in" }
         val user = app.goTrue.getUser(session.accessToken)
         assertEquals("GET /user with the stored token answered $user", 200, user.status)

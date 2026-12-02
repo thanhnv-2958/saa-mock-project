@@ -11,7 +11,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** E4 (AC 8): logout asks first and ends the session on the server; Back never crosses Login and Home. */
+/**
+ * E4 (AC 8): logout lives on the Profile tab, asks first and ends the session on the server; Back on Home leaves the
+ * app and Back on Login leaves it too.
+ */
 @E2E
 @RunWith(AndroidJUnit4::class)
 class LogoutE2ETest {
@@ -22,7 +25,7 @@ class LogoutE2ETest {
     private val account = E2EConfig.googleAccount
 
     @Test
-    fun logoutAsksFirst_cancelKeeps_confirmEnds_andBackLeavesTheAppFromHomeAndLogin() {
+    fun logoutFromProfile_asksFirst_cancelKeeps_confirmEnds_andBackLeavesTheAppFromHomeAndLogin() {
         app.launchSignedOut()
         app.signIn(account)
 
@@ -30,17 +33,18 @@ class LogoutE2ETest {
         app.pressBack()
         val leftFromHome = app.awaitLeft()
         app.foreground()
-        if (!screens.awaitHome(account)) {
+        if (!screens.awaitHome()) {
             fail(if (screens.isLoginShown()) "Login after Back" else "Home not shown after relaunch")
         }
         assertTrue("Back on Home did not leave the app", leftFromHome)
 
-        // Logout -> Cancel: Home stays and the server still accepts the session.
+        // Profile -> Logout -> Cancel: Profile stays and the server still accepts the session.
+        app.openProfile(account)
         screens.tapLogout()
         assertTrue("logout confirmation not shown", screens.awaitLogoutConfirm())
         screens.tapLogoutCancel()
         assertTrue("Login after Cancel", holdsFor(E2EConfig.ABSENCE_WINDOW_MS) { !screens.isLoginShown() })
-        assertTrue("Home gone after Cancel", screens.isHomeShown(account))
+        assertTrue("Profile not shown after Cancel", screens.isProfileShown(account))
         val token = checkNotNull(app.goTrue.storedSession()) { "Session gone after Cancel" }.accessToken
         val afterCancel = app.goTrue.getUser(token)
         assertEquals("GET /user after Cancel answered $afterCancel", 200, afterCancel.status)

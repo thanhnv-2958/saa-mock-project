@@ -89,19 +89,31 @@ class SaaAppDriver : TestRule {
     /** True once no activity of the app is resumed: Back or Home took the user out of it. */
     fun awaitLeft(): Boolean = pollUntil(E2EConfig.SCREEN_TIMEOUT_MS) { !isInFront() }
 
-    /** Login -> picker -> the account (-> consent, first time only) -> Home with that exact email. */
+    /** Login -> picker -> the account (-> consent, first time only) -> the signed-in shell on Home. */
     fun signIn(account: String) {
         screens.tapLogin()
         assertTrue("picker not opened", picker.awaitOpen())
         picker.chooseAccount(account)
-        assertTrue("Home email not shown", awaitHomeAfterAccountTap(account))
+        assertTrue("Home not shown after sign-in", awaitHomeAfterAccountTap())
     }
 
-    fun awaitHomeAfterAccountTap(account: String): Boolean =
+    fun awaitHomeAfterAccountTap(): Boolean =
         pollUntil(E2EConfig.HOME_AFTER_ACCOUNT_TAP_TIMEOUT_MS) {
             picker.acceptConsentIfShown()
-            screens.isHomeShown(account)
+            screens.isHomeShown()
         }
+
+    /** Home -> the Profile tab, as a user taps it: returns once Profile shows the signed-in [account]. */
+    fun openProfile(account: String) {
+        screens.tapProfileTab()
+        check(screens.awaitProfile(account)) { "Profile not shown; on screen: ${screens.describeScreen()}" }
+    }
+
+    /** Back from Profile lands on Home, the tab the shell opens on, with Home's copy back on screen. */
+    fun backFromProfileToHome() {
+        pressBack()
+        check(screens.awaitHome()) { "Home not shown after Back from Profile" }
+    }
 
     /** The app's own pre-check (validated internet on the active network), the one the Login button uses. */
     fun isOnline(): Boolean = app.container.connectivityChecker.isOnline()
@@ -161,9 +173,14 @@ class SaaAppDriver : TestRule {
         }
     }
 
-    /** Signed out at the end of every test (Q2), whatever state the test left: expired dialog, Home, or Login. */
+    /**
+     * Signed out at the end of every test (Q2), whatever state the test left: expired dialog, Home, or Login. The
+     * server session is ended too, even when the app's own sign-out did not get there (a failed test), so no run
+     * leaves a session behind in auth.sessions.
+     */
     private fun endSession() = runBlocking {
         val repository = app.container.authRepository
+        val leftover = runCatching { goTrue.storedSession()?.accessToken }.getOrNull()
         val state = withTimeoutOrNull(E2EConfig.SCREEN_TIMEOUT_MS) {
             repository.sessionState.first { it != AuthSessionState.Loading }
         }
@@ -172,6 +189,7 @@ class SaaAppDriver : TestRule {
             is AuthSessionState.SignedIn -> repository.signOut()
             else -> Unit
         }
+        leftover?.let(goTrue::endSessionOnServer)
     }
 
     private fun activitiesInStageOnMain(stage: Stage): Collection<Activity> =

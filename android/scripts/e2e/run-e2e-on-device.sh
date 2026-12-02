@@ -25,6 +25,31 @@ if [ "${1:-}" = "--only" ]; then ONLY="${2:?--only needs a test class, Class#met
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 export PATH="$ANDROID_HOME/platform-tools:$PATH:/Applications/OrbStack.app/Contents/MacOS/xbin"
 
+# F-1: the pinned test counts. An OK line with any other count is a FAIL, and each class's @Test (or @E2EJourneyStep)
+# count in source must match, so a test added or dropped without bumping the pin stops the run before it touches the device.
+pinned_tests() {
+  case "$1" in
+    SignInE2ETest) echo 3 ;;
+    LogoutE2ETest) echo 1 ;;
+    HomeContentE2ETest) echo 4 ;;
+    OfflineColdStartJourney) echo 3 ;; # journey steps, one am instrument each
+    RevokedSessionJourney) echo 2 ;;
+    LanguageJourney) echo 2 ;;
+    *) die "no pinned test count for $1" ;;
+  esac
+}
+E2E_TEST_DIR="$ANDROID_DIR/app/src/androidTest/java/com/thanhdnv/saa/e2e"
+verify_pins() {
+  local cls file found
+  for cls in SignInE2ETest LogoutE2ETest HomeContentE2ETest OfflineColdStartJourney RevokedSessionJourney LanguageJourney; do
+    file="$E2E_TEST_DIR/$cls.kt"
+    case "$cls" in *Journey) found="$(grep -c '@E2EJourneyStep' "$file" || true)" ;; *) found="$(grep -c '^    @Test' "$file" || true)" ;; esac
+    [ "$found" = "$(pinned_tests "$cls")" ] || die "$cls has $found tests in source, pinned $(pinned_tests "$cls"): update the pin"
+  done
+}
+ok_line() { if [ "$1" = 1 ]; then echo "OK (1 test)"; else echo "OK ($1 tests)"; fi; }
+ONE_PROCESS_TESTS=$(( $(pinned_tests SignInE2ETest) + $(pinned_tests LogoutE2ETest) + $(pinned_tests HomeContentE2ETest) ))
+
 log() { printf '[e2e %s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 die() { log "ABORT: $*"; exit 2; }
 adbs() { adb -s "$ANDROID_SERIAL" "$@"; }
@@ -42,6 +67,7 @@ stored_sessions() { # 0 or 1; "unknown" when the device cannot answer, which nev
 await_device() { for _ in $(seq 1 60); do [ "$(adbs get-state 2>/dev/null)" = device ] && return 0; sleep 1; done; return 1; }
 
 # ---------- preflight: abort before touching anything ----------
+verify_pins
 [ "$(adbs get-state 2>/dev/null)" = device ] || die "$ANDROID_SERIAL is not an attached device"
 adbs shell dumpsys power | grep -q 'mWakefulness=Awake' || die "the screen is off: wake and unlock the phone"
 adbs shell dumpsys window | grep -q 'isKeyguardShowing=false' || die "the phone is locked: unlock it"
@@ -99,26 +125,29 @@ LANGUAGE_NORMALISED=1
 # ---------- runs ----------
 FAILED=0
 STEP_OK=1
-instrument() { # $1 = label, then am instrument filter args. Sets STEP_OK; never stops the script on a test failure.
-  local label="$1" out="$ART/${1//[^A-Za-z0-9_.-]/_}.txt"
-  shift
+instrument() { # $1 = label, $2 = pinned test count, then am instrument filter args. Sets STEP_OK; never stops on a test failure.
+  local label="$1" expected="$2" out="$ART/${1//[^A-Za-z0-9_.-]/_}.txt" want
+  shift 2
+  want="$(ok_line "$expected")"
   # Fed on stdin: adbd logs a shell command line to logcat, and this one carries the account.
   printf 'am instrument -w -r %s -e googleAccount %s %s\n' "$*" "$ACCOUNT" "$RUNNER" | adbs shell 2>&1 | mask >"$out" || true
-  # am instrument exits 0 even when tests fail: the verdict is in its output.
-  if grep -qE 'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed' "$out" || ! grep -qE 'OK \([1-9][0-9]* tests?\)' "$out"; then
+  # am instrument exits 0 even when tests fail: the verdict is in its output. The OK line must carry exactly the pinned count.
+  if grep -qE 'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed' "$out" \
+    || [ "$(tr -d '\r' <"$out" | grep -cxF "$want" || true)" -lt 1 ]; then
     STEP_OK=0
     FAILED=1
-    log "FAIL $label"
-    grep -E '^INSTRUMENTATION_STATUS: stack=' "$out" | cut -c1-240 | sed 's/^INSTRUMENTATION_STATUS: stack=/  /' || true
+    log "FAIL $label (expected '$want', got: $(tr -d '\r' <"$out" | grep -E '^OK \(|^FAILURES|INSTRUMENTATION_FAILED' | head -2 | tr '\n' ' '))"
+    # The first frames of each failure, account already masked: enough to tell the cause without the device artefacts.
+    awk '/^INSTRUMENTATION_STATUS: stack=/{p=1; sub(/^INSTRUMENTATION_STATUS: stack=/, "  "); n=0} /^INSTRUMENTATION_STATUS_CODE/{p=0} p && n++ < 12 {print substr($0, 1, 240)}' "$out" | tr -d '\r' || true
   else
     STEP_OK=1
-    log "PASS $label ($(grep -oE 'OK \([0-9]+ tests?\)' "$out"))"
+    log "PASS $label ($want)"
   fi
 }
 
 step() { # $1 = journey class, $2 = step method: a cold start of its own
   adbs shell am force-stop "$APP_ID"
-  instrument "$1#$2" -e class "$E2E_PKG.$1#$2"
+  instrument "$1#$2" 1 -e class "$E2E_PKG.$1#$2"
 }
 
 journey_j1() {
@@ -135,7 +164,7 @@ journey_j1() {
 }
 
 journey_j2() {
-  step RevokedSessionJourney step1_revokedInTheBackground_foregroundShowsTheDialogOverHome
+  step RevokedSessionJourney step1_revokedInTheBackground_foregroundShowsTheDialogOverProfile
   [ "$STEP_OK" = 1 ] || return 0
   step RevokedSessionJourney step2_afterAKill_theDialogComesBack_andOkEndsOnLogin
 }
@@ -149,7 +178,7 @@ journey_j3() {
 case "$ONLY" in
   "")
     adbs shell am force-stop "$APP_ID"
-    instrument single-process -e annotation "$E2E_PKG.E2E" -e notAnnotation "$E2E_PKG.E2EJourneyStep"
+    instrument single-process "$ONE_PROCESS_TESTS" -e annotation "$E2E_PKG.E2E" -e notAnnotation "$E2E_PKG.E2EJourneyStep"
     journey_j1
     journey_j2
     journey_j3
@@ -157,8 +186,10 @@ case "$ONLY" in
   OfflineColdStartJourney) journey_j1 ;;
   RevokedSessionJourney) journey_j2 ;;
   LanguageJourney) journey_j3 ;;
-  *Journey#*) step "${ONLY%%#*}" "${ONLY#*#}" ;;
-  *) adbs shell am force-stop "$APP_ID"; instrument "$ONLY" -e class "$E2E_PKG.$ONLY" ;;
+  *#*) step "${ONLY%%#*}" "${ONLY#*#}" ;;
+  SignInE2ETest|LogoutE2ETest|HomeContentE2ETest)
+    adbs shell am force-stop "$APP_ID"; instrument "$ONLY" "$(pinned_tests "$ONLY")" -e class "$E2E_PKG.$ONLY" ;;
+  *) die "--only $ONLY is not a known E2E class, Class#method or journey" ;;
 esac
 
 # ---------- post-conditions ----------
