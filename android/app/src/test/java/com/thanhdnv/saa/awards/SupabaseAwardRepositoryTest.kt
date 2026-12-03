@@ -7,6 +7,7 @@ import com.thanhdnv.saa.content.LoadResult
 import com.thanhdnv.saa.content.LocalizedText
 import com.thanhdnv.saa.content.PostgrestBody
 import com.thanhdnv.saa.content.PostgrestStack
+import com.thanhdnv.saa.content.rawResponse
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import java.io.IOException
@@ -101,6 +102,17 @@ class SupabaseAwardRepositoryTest {
     @Test
     fun `401 is Unauthorized`() = runBlocking {
         assertSame(LoadResult.Unauthorized, load(jsonResponse(HttpStatusCode.Unauthorized, PostgrestBody.JWT_EXPIRED)))
+    }
+
+    @Test
+    fun `401 with an empty body is Unauthorized`() = runBlocking {
+        assertSame(LoadResult.Unauthorized, load(rawResponse(HttpStatusCode.Unauthorized, "", "application/json")))
+    }
+
+    @Test
+    fun `401 with an HTML body is Unauthorized`() = runBlocking {
+        val html = "<html><body><h1>401 Unauthorized</h1></body></html>"
+        assertSame(LoadResult.Unauthorized, load(rawResponse(HttpStatusCode.Unauthorized, html, "text/html")))
     }
 
     @Test

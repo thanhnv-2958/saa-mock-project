@@ -23,9 +23,14 @@ import kotlinx.coroutines.launch
 
 /** Both Home data blocks. [showErrorPopup] is the one combined Close / Retry popup. */
 data class HomeState(val event: BlockState<EventRecord>, val awards: BlockState<List<AwardRecord>>) {
-    /** Any failed block opens the popup, unless a 401 was confirmed: then only the F001 expired dialog shows. */
+    /**
+     * One popup for the whole screen: it opens once a block has failed and no block is still loading or refreshing,
+     * so a fast failure waits for the slower block and the popup then covers both. A confirmed 401 suppresses it:
+     * then only the F001 expired dialog shows.
+     */
     val showErrorPopup: Boolean
         get() = (event is BlockState.Failed || awards is BlockState.Failed) &&
+            !event.isRunning && !awards.isRunning &&
             event !is BlockState.SessionRejected && awards !is BlockState.SessionRejected
 }
 

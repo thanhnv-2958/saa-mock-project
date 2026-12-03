@@ -1,5 +1,6 @@
 package com.thanhdnv.saa.content
 
+import android.util.Log
 import io.github.jan.supabase.exceptions.RestException
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -16,7 +17,8 @@ sealed interface LoadResult<out T> {
 
 /**
  * Runs [block] and classifies what it throws: 401 -> [LoadResult.Unauthorized], any other error -> [LoadResult.Failure].
- * Cancellation is rethrown so a cancelled load never reports a result.
+ * Cancellation is rethrown so a cancelled load never reports a result. Failures are logged with their cause
+ * (exception class and HTTP status only: an exception message can carry the response body or the host) so a field report can be diagnosed.
  */
 internal suspend fun <T> loadCatching(block: suspend () -> T): LoadResult<T> =
     try {
@@ -24,9 +26,17 @@ internal suspend fun <T> loadCatching(block: suspend () -> T): LoadResult<T> =
     } catch (e: CancellationException) {
         throw e
     } catch (e: RestException) {
-        if (e.statusCode == HTTP_UNAUTHORIZED) LoadResult.Unauthorized else LoadResult.Failure
+        if (e.statusCode == HTTP_UNAUTHORIZED) {
+            Log.d(TAG, "Content request refused with 401")
+            LoadResult.Unauthorized
+        } else {
+            Log.w(TAG, "Content request failed: ${e.javaClass.simpleName}(HTTP ${e.statusCode})")
+            LoadResult.Failure
+        }
     } catch (e: Exception) {
+        Log.w(TAG, "Content load failed: ${e.javaClass.simpleName}")
         LoadResult.Failure
     }
 
 private const val HTTP_UNAUTHORIZED = 401
+private const val TAG = "LoadResult"

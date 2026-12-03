@@ -12,7 +12,11 @@ import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.postgrest
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockEngineConfig
+import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.first
@@ -23,6 +27,10 @@ internal object PostgrestBody {
     const val JWT_EXPIRED = """{"code":"PGRST301","details":null,"hint":null,"message":"JWT expired"}"""
     const val SERVER_ERROR = """{"code":"XX000","details":null,"hint":null,"message":"internal error"}"""
 }
+
+/** A response whose body is not PostgREST JSON, e.g. a proxy or gateway answering instead of the API. */
+internal fun rawResponse(status: HttpStatusCode, body: String, contentType: String): GoTrueHandler =
+    { respond(body, status, headersOf(HttpHeaders.ContentType, contentType)) }
 
 /** A signed-in client over a scripted PostgREST: [handler] answers every request, all are logged in [requests]. */
 internal class PostgrestStack(handler: GoTrueHandler) {

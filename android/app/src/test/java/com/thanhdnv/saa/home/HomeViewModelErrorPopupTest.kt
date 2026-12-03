@@ -68,16 +68,59 @@ internal class HomeViewModelErrorPopupTest : HomeViewModelTestBase() {
     }
 
     @Test
-    fun `a second block failing while the popup is open keeps one popup`() = runTest(dispatcher) {
-        val vm = enterShell()
+    fun `staggered failure waits for the slower block, then one popup covers both and Retry reloads both`() =
+        runTest(dispatcher) {
+            val vm = enterShell()
+            events.loads.complete(LoadResult.Failure)
+            settle()
+
+            assertEquals(HomeState(BlockState.Failed(null), BlockState.Loading), vm.state.value)
+            assertFalse(vm.state.value.showErrorPopup) // awards still runs: no popup yet, so no second one later
+
+            awards.loads.complete(LoadResult.Failure)
+            settle()
+
+            assertEquals(HomeState(BlockState.Failed(null), BlockState.Failed(null)), vm.state.value)
+            assertTrue(vm.state.value.showErrorPopup)
+
+            vm.onErrorRetry()
+            settle()
+
+            assertEquals(2, events.loads.calls)
+            assertEquals(2, awards.loads.calls)
+            assertEquals(HomeState(BlockState.Loading, BlockState.Loading), vm.state.value)
+            assertFalse(vm.state.value.showErrorPopup)
+        }
+
+    @Test
+    fun `a failure waits for the slower block, which then succeeds, and the popup covers the failed one`() =
+        runTest(dispatcher) {
+            val vm = enterShell()
+            events.loads.complete(LoadResult.Failure)
+            settle()
+            assertFalse(vm.state.value.showErrorPopup)
+
+            awards.loads.complete(LoadResult.Success(sampleAwards))
+            settle()
+
+            assertEquals(HomeState(BlockState.Failed(null), BlockState.Loaded(sampleAwards)), vm.state.value)
+            assertTrue(vm.state.value.showErrorPopup)
+        }
+
+    @Test
+    fun `no popup while a refresh runs behind a failed block, it opens when the refresh ends`() = runTest(dispatcher) {
+        val vm = loadedViewModel()
+        vm.onPullToRefresh()
+        settle()
         events.loads.complete(LoadResult.Failure)
         settle()
-        assertTrue(vm.state.value.showErrorPopup)
 
-        awards.loads.complete(LoadResult.Failure)
+        assertEquals(HomeState(BlockState.Failed(sampleEvent), BlockState.Loaded(sampleAwards, refreshing = true)), vm.state.value)
+        assertFalse(vm.state.value.showErrorPopup)
+
+        awards.loads.complete(LoadResult.Success(refreshedAwards))
         settle()
 
-        assertEquals(HomeState(BlockState.Failed(null), BlockState.Failed(null)), vm.state.value)
         assertTrue(vm.state.value.showErrorPopup)
     }
 

@@ -1,5 +1,6 @@
 package com.thanhdnv.saa.ui.shell
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -8,6 +9,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thanhdnv.saa.SaaApplication
 import com.thanhdnv.saa.auth.AuthRepository
 import com.thanhdnv.saa.auth.AuthSessionState
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -92,7 +94,8 @@ class SignedInShellViewModel(private val authRepository: AuthRepository) : ViewM
     /**
      * Runs a session-ending call once; repeats are ignored while it is in flight. It finishes even if this ViewModel
      * is cleared meanwhile (e.g. Back right after confirming), so a confirmed logout never stays half done. The tab
-     * stays put while the call runs (no flash of Home behind a Profile logout); the session ending resets it.
+     * stays put while the call runs (no flash of Home behind a Profile logout); the session ending resets it. A failure
+     * (e.g. storage) is logged, not rethrown: it must not crash from [viewModelScope], and the user can try again.
      */
     private fun endSession(action: suspend () -> Unit) {
         if (_uiState.value.isLoggingOut) return
@@ -100,6 +103,10 @@ class SignedInShellViewModel(private val authRepository: AuthRepository) : ViewM
         viewModelScope.launch {
             try {
                 withContext(NonCancellable) { action() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Ending the session failed: ${e.javaClass.simpleName}")
             } finally {
                 _uiState.update { it.copy(showLogoutConfirm = false, isLoggingOut = false) }
             }
@@ -107,6 +114,8 @@ class SignedInShellViewModel(private val authRepository: AuthRepository) : ViewM
     }
 
     companion object {
+        private const val TAG = "SignedInShellVM"
+
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as SaaApplication

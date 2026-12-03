@@ -74,6 +74,24 @@ class SignedInShellViewModelTest {
     }
 
     @Test
+    fun `a failure while signing out does not crash and the shell is usable again`() = runTest(dispatcher) {
+        repository.signOutFailure = IllegalStateException("storage unavailable")
+        viewModel.onLogoutClick()
+
+        viewModel.onLogoutConfirm()
+        advanceUntilIdle()
+
+        assertEquals(1, repository.signOutCalls)
+        assertEquals(SignedInShellUiState(), viewModel.uiState.value) // isLoggingOut is back to false
+        assertEquals(AuthSessionState.SignedIn(EMAIL), repository.sessionState.value)
+
+        repository.signOutFailure = null
+        viewModel.onLogoutConfirm() // the user can try again
+        advanceUntilIdle()
+        assertEquals(AuthSessionState.SignedOut, repository.sessionState.value)
+    }
+
+    @Test
     fun `OK on the expired dialog acknowledges once and drops a pending logout confirmation`() = runTest(dispatcher) {
         repository.sessionState.value = AuthSessionState.Rejected(EMAIL)
         val inFlight = CompletableDeferred<Unit>().also { repository.inFlight = it }
