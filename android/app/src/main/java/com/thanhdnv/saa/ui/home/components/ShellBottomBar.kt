@@ -6,11 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -23,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.thanhdnv.saa.R
 
@@ -36,8 +37,8 @@ private val Tabs = listOf(
 )
 
 /**
- * Bottom navigation (node 6885:9056): translucent gold-tinted bar with 20 top radius, four 60x44 tabs (24 icon + 4 + 12/16
- * label) spread between 24 side paddings. The selected tab is gold, the rest white. The design bar is 72 = 54 + the iOS
+ * Bottom navigation (node 6885:9056): translucent gold-tinted bar with 20 top radius, four tabs of at least 60x44
+ * (24 icon + 4 + 12/16 label; they grow with a large font scale) spread between 24 side paddings. The selected tab is gold, the rest white. The design bar is 72 = 54 + the iOS
  * home-indicator area, which is the Android navigation-bar inset here.
  */
 @Composable
@@ -49,7 +50,7 @@ fun ShellBottomBar(selected: BottomTab, onTabClick: (BottomTab) -> Unit, modifie
             .navigationBarsPadding(),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 24.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 24.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -64,8 +65,8 @@ private fun BottomBarTab(spec: TabSpec, selected: Boolean, onClick: () -> Unit) 
     val tint = if (selected) colors.primary else colors.onBackground
     Column(
         modifier = Modifier
-            .width(60.dp)
-            .height(44.dp)
+            .widthIn(min = 60.dp)
+            .heightIn(min = 44.dp)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -77,6 +78,7 @@ private fun BottomBarTab(spec: TabSpec, selected: Boolean, onClick: () -> Unit) 
             color = tint,
             textAlign = TextAlign.Center,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

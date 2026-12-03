@@ -91,6 +91,12 @@ class HomeUiMapperTest {
     }
 
     @Test
+    fun infoLineIsEmptyWithoutAValueSoTheBlankStateShowsNoLabelText() {
+        assertEquals("", HomeUiMapper.infoLine("") { "Thời gian: $it" })
+        assertEquals("Địa điểm: Âu Cơ", HomeUiMapper.infoLine("Âu Cơ") { "Địa điểm: $it" })
+    }
+
+    @Test
     fun dismissedBlocksShowBlankWithTheReloadHint() {
         val ui = map(event = BlockState.Dismissed, awards = BlockState.Dismissed)
 

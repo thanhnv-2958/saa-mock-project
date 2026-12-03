@@ -6,7 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.thanhdnv.saa.R
 
@@ -48,9 +49,9 @@ internal fun HomeActionButton(
             .border(BorderStroke(1.dp, colors.outline), shape)
         HomeButtonStyle.Plain -> Modifier
     }
-    val size = if (style == HomeButtonStyle.Plain) Modifier.height(32.dp) else Modifier.height(40.dp)
-    // Horizontal padding only: the design lists 12 / 10 / 10 all round, but the box is a fixed 40 / 32 high and the 20 high
-    // label and 24 arrow are centred in it, so vertical padding would squeeze (and clip) them.
+    val size = if (style == HomeButtonStyle.Plain) Modifier.heightIn(min = 32.dp) else Modifier.heightIn(min = 40.dp)
+    // Horizontal padding only: the design lists 12 / 10 / 10 all round, but the box is at least 40 / 32 high (it grows with a
+    // large font scale) and the 20 high label and 24 arrow are centred in it, so vertical padding would squeeze them.
     val padding = when (style) {
         HomeButtonStyle.Filled -> Modifier.padding(horizontal = 12.dp)
         HomeButtonStyle.Outlined -> Modifier.padding(horizontal = 10.dp)
@@ -69,9 +70,12 @@ internal fun HomeActionButton(
     ) {
         Text(
             text = label,
+            // weight(fill = false): at a large font scale the label ellipsizes instead of pushing the arrow out.
+            modifier = Modifier.weight(1f, fill = false),
             style = MaterialTheme.typography.labelLarge.fullLineBox(),
             color = contentColor,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         Icon(painterResource(R.drawable.ic_arrow_outward), contentDescription = null, modifier = Modifier.size(24.dp), tint = contentColor)
     }

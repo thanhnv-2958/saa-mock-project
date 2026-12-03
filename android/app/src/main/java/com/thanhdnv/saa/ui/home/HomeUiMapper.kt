@@ -42,6 +42,13 @@ object HomeUiMapper {
         )
     }
 
+    /**
+     * One "Thời gian: …" / "Địa điểm: …" line. Without a value (the Blank state) the line is empty, label included
+     * (spec E08-E10 "dòng để trống"); the row keeps its height, so the layout does not jump when data arrives.
+     */
+    internal inline fun infoLine(value: String, withLabel: (value: String) -> String): String =
+        if (value.isEmpty()) "" else withLabel(value)
+
     private fun eventContent(event: EventRecord, now: Instant, language: AppLanguage): EventBlockUi.Content {
         val countdown = CountdownCalculator.remaining(now, event.startTime)
         return EventBlockUi.Content(

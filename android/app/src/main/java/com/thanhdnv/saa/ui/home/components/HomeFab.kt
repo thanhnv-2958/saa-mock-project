@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.thanhdnv.saa.R
 
@@ -42,8 +43,8 @@ fun HomeFab(onPenClick: () -> Unit, onKudosClick: () -> Unit, modifier: Modifier
     ) {
         FabAction(R.drawable.ic_pen, stringResource(R.string.a11y_home_fab_pen), onPenClick)
         Text(
-            text = "/",
-            modifier = Modifier.width(9.dp),
+            text = "/", // decoration only: not translated and hidden from TalkBack
+            modifier = Modifier.width(9.dp).clearAndSetSemantics {},
             style = MaterialTheme.typography.headlineSmall,
             color = colors.onPrimary,
         )

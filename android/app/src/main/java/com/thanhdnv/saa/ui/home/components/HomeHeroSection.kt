@@ -1,5 +1,6 @@
 package com.thanhdnv.saa.ui.home.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.thanhdnv.saa.R
+import com.thanhdnv.saa.ui.home.HomeUiMapper
 
 /**
  * Hero (node 6885:8983, 32 between blocks): "ROOT FURTHER" logo, the countdown + event info block and the two
@@ -75,7 +77,7 @@ private fun EventBlock(showComingSoon: Boolean, event: EventBlockUi) {
     }
 }
 
-/** Tiles "--", info lines empty. */
+/** Tiles "--", info lines empty (no label either: see [HomeUiMapper.infoLine]). */
 private val BlankEvent = EventBlockUi.Content(
     days = COUNTDOWN_BLANK,
     hours = COUNTDOWN_BLANK,
@@ -102,8 +104,8 @@ private val COUNTDOWN_AND_INFO_HEIGHT = 212.dp
 @Composable
 private fun EventInfoLines(dateText: String, venueText: String, livestreamText: String) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        EventInfoLine(stringResource(R.string.home_event_time, dateText), dateText)
-        EventInfoLine(stringResource(R.string.home_event_venue, venueText), venueText)
+        EventInfoLine(R.string.home_event_time, dateText)
+        EventInfoLine(R.string.home_event_venue, venueText)
         Text(
             text = livestreamText,
             modifier = Modifier.fillMaxWidth(),
@@ -115,7 +117,8 @@ private fun EventInfoLines(dateText: String, venueText: String, livestreamText: 
 }
 
 @Composable
-private fun EventInfoLine(full: String, value: String) {
+private fun EventInfoLine(@StringRes labelFormat: Int, value: String) {
+    val full = HomeUiMapper.infoLine(value) { stringResource(labelFormat, it) }
     val label = MaterialTheme.typography.bodyMedium
     val valueStyle = MaterialTheme.typography.titleMedium
     val text = buildAnnotatedString {
