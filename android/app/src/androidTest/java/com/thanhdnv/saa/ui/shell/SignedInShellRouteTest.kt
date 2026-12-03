@@ -15,10 +15,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.thanhdnv.saa.R
 import com.thanhdnv.saa.auth.AuthSessionState
 import com.thanhdnv.saa.content.LoadResult
+import com.thanhdnv.saa.language.AppLanguage
 import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.ABOUT_AWARD
 import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.EMAIL
 import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.LOGIN_TAG
@@ -83,6 +86,54 @@ class SignedInShellRouteTest {
         assertEquals(1, shell.events.calls.get())
         assertEquals(1, shell.awards.calls.get())
         assertEquals(1, shell.auth.validateCalls.get())
+    }
+
+    @Test
+    fun profileRoundTripDoesNotReloadEitherBlock() {
+        shell.launch()
+        shell.awaitHome()
+        shell.waitFor { shell.events.calls.get() == 1 && shell.awards.calls.get() == 1 }
+
+        shell.tapTab(TAB_PROFILE)
+        shell.waitForNode(emailOnScreen)
+        shell.tapTab(TAB_HOME)
+        shell.awaitHome()
+        compose.waitForIdle()
+
+        assertEquals(1, shell.events.calls.get())
+        assertEquals(1, shell.awards.calls.get())
+    }
+
+    @Test
+    fun languageSwitchFromTheHeaderDoesNotReloadEitherBlock() {
+        shell.launch()
+        shell.awaitHome()
+        shell.waitFor { shell.events.calls.get() == 1 && shell.awards.calls.get() == 1 }
+
+        shell.selectLanguage(AppLanguage.EN)
+        compose.waitForIdle()
+
+        assertEquals(1, shell.events.calls.get())
+        assertEquals(1, shell.awards.calls.get())
+        compose.onNodeWithText("Top Talent").assertExists() // the data is still there, only the copy changed
+    }
+
+    @Test
+    fun pullToRefreshReloadsBothBlocksOnceAndKeepsTheAwardCards() {
+        shell.launch()
+        shell.awaitHome()
+        shell.waitFor { shell.events.calls.get() == 1 && shell.awards.calls.get() == 1 }
+
+        compose.onNode(homeScroll).performTouchInput {
+            swipeDown(startY = height * 0.2f, endY = height * 0.9f, durationMillis = 800)
+        }
+
+        shell.waitFor { shell.events.calls.get() == 2 && shell.awards.calls.get() == 2 }
+        compose.waitForIdle()
+        assertEquals(2, shell.events.calls.get())
+        assertEquals(2, shell.awards.calls.get())
+        shell.waitForNode(hasText("Top Talent"))
+        compose.onNodeWithText("MVP").assertExists()
     }
 
     @Test
