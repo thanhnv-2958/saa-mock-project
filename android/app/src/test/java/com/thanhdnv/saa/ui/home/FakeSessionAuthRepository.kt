@@ -18,6 +18,9 @@ internal class FakeSessionAuthRepository(initial: AuthSessionState) : AuthReposi
     /** When set, sign-out and acknowledgement stay in flight until it completes. */
     var inFlight: CompletableDeferred<Unit>? = null
 
+    /** When set, sign-out throws it, like a storage failure the real repository did not absorb. */
+    var signOutFailure: Throwable? = null
+
     var validateCalls = 0
         private set
     var signOutCalls = 0
@@ -36,6 +39,7 @@ internal class FakeSessionAuthRepository(initial: AuthSessionState) : AuthReposi
     override suspend fun signOut() {
         signOutCalls++
         inFlight?.await()
+        signOutFailure?.let { throw it }
         sessionState.value = AuthSessionState.SignedOut
     }
 

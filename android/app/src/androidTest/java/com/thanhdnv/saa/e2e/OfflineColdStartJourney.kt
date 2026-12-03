@@ -44,8 +44,10 @@ class OfflineColdStartJourney {
         assertNull("precondition: the local server is still reachable", app.goTrue.healthOrNull())
 
         app.launch()
-        assertTrue("Home email not shown offline", screens.awaitHome(account))
-        assertTrue("dialog shown offline", holdsFor(E2EConfig.ABSENCE_WINDOW_MS) { !screens.isExpiredDialogShown() })
+        assertTrue("Home not shown offline", screens.awaitHome())
+        // No offline cache: Home can only say it failed to load. The session dialog must not appear for it.
+        assertTrue("load-error popup not shown offline", screens.awaitLoadErrorShown())
+        assertTrue("session dialog shown offline", holdsFor(E2EConfig.ABSENCE_WINDOW_MS) { !screens.isExpiredDialogShown() })
         app.handOverSession()
     }
 
@@ -58,7 +60,7 @@ class OfflineColdStartJourney {
         )
 
         app.launch()
-        assertTrue("Home email not shown", screens.awaitHome(account))
+        assertTrue("Home not shown", screens.awaitHome())
         assertTrue("no dialog in 20 s", screens.awaitExpiredDialog())
         screens.tapExpiredOk()
         assertTrue("still Home after OK", screens.awaitLogin())

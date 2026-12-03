@@ -18,10 +18,15 @@ import com.thanhdnv.saa.auth.KeystoreSessionCipher
 import com.thanhdnv.saa.auth.SharedPreferencesSessionBlobStore
 import com.thanhdnv.saa.auth.SupabaseAuthRepository
 import com.thanhdnv.saa.auth.SupabaseClientFactory
+import com.thanhdnv.saa.awards.AwardRepository
+import com.thanhdnv.saa.awards.SupabaseAwardRepository
+import com.thanhdnv.saa.event.EventRepository
+import com.thanhdnv.saa.event.SupabaseEventRepository
 import com.thanhdnv.saa.language.DataStoreLanguageRepository
 import com.thanhdnv.saa.language.LanguageRepository
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -57,6 +62,10 @@ class AppContainer(context: Context) {
     val authRepository: AuthRepository by lazy {
         SupabaseAuthRepository(supabaseClient.auth, sessionManager, googleIdTokenProvider, applicationScope)
     }
+
+    val eventRepository: EventRepository by lazy { SupabaseEventRepository(supabaseClient.postgrest) }
+
+    val awardRepository: AwardRepository by lazy { SupabaseAwardRepository(supabaseClient.postgrest) }
 }
 
 /** App-wide settings store; must be a single top-level instance per file. A corrupt file resets to defaults. */

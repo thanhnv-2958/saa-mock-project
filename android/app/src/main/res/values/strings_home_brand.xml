@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fixed brand labels of the Home screen: kept in English in every language (clarification 2026-12-02; design: [iOS] Home OuH1BUTYT0). -->
+<resources>
+    <string name="home_coming_soon" translatable="false">Coming soon</string>
+    <string name="home_countdown_days" translatable="false">DAYS</string>
+    <string name="home_countdown_hours" translatable="false">HOURS</string>
+    <string name="home_countdown_minutes" translatable="false">MINUTES</string>
+    <string name="home_about_award" translatable="false">ABOUT AWARD</string>
+    <string name="home_about_kudos" translatable="false">ABOUT KUDOS</string>
+    <string name="tab_saa_2025" translatable="false">SAA 2025</string>
+    <string name="tab_awards" translatable="false">Awards</string>
+    <string name="tab_kudos" translatable="false">Kudos</string>
+    <string name="tab_profile" translatable="false">Profile</string>
+</resources>

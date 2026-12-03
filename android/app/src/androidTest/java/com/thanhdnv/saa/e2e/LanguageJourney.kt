@@ -48,14 +48,16 @@ class LanguageJourney {
     fun step2_coldStart_keepsEnglish_inHomeBothDialogsAndLogin() {
         try {
             app.launch()
-            if (!screens.awaitHome(account, en)) {
-                fail(if (screens.isHomeShown(account, AppLanguage.VN)) "Home in VN" else "Home not shown in EN")
+            if (!screens.awaitHome(en)) {
+                fail(if (screens.isHomeShown(AppLanguage.VN)) "Home in VN" else "Home not shown in EN")
             }
 
+            app.openProfile(account)
             screens.tapLogout(en)
             assertTrue("logout dialog not EN", screens.awaitLogoutConfirm(en))
             screens.tapLogoutCancel(en)
             assertTrue("logout dialog still open", pollUntil(E2EConfig.SCREEN_TIMEOUT_MS) { !screens.isLogoutConfirmShown(en) })
+            assertTrue("Profile not shown after Cancel", screens.isProfileShown(account, en))
 
             app.background()
             app.goTrue.revokeStoredSession()

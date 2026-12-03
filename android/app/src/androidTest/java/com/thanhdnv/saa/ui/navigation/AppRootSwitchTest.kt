@@ -1,14 +1,8 @@
 package com.thanhdnv.saa.ui.navigation
 
-import android.os.SystemClock
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
@@ -20,107 +14,103 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.thanhdnv.saa.R
 import com.thanhdnv.saa.auth.AuthSessionState
 import com.thanhdnv.saa.language.AppLanguage
-import com.thanhdnv.saa.language.ProvideAppLocale
-import com.thanhdnv.saa.ui.home.DialogSystemInput
-import com.thanhdnv.saa.ui.home.HomeViewModel
-import com.thanhdnv.saa.ui.theme.SaaTheme
-import java.util.concurrent.atomic.AtomicInteger
+import com.thanhdnv.saa.ui.shell.DialogSystemInput
+import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness
+import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.ABOUT_AWARD
+import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.EMAIL
+import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.LOGIN_TAG
+import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.TAB_HOME
+import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.TAB_PROFILE
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The root follows the session in a real Activity window (JA texts), and Back never crosses Login and Home. */
+/**
+ * The root follows the session in a real Activity window (JA texts): Login or the signed-in shell, never both. Logout
+ * is on the Profile tab; Back on Profile goes to Home, and Back on Home leaves the app without ever reaching Login.
+ */
 @RunWith(AndroidJUnit4::class)
 class AppRootSwitchTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val loginCompositions = AtomicInteger()
-    private lateinit var repository: FakeSessionAuthRepository
+    private val shell = SignedInShellTestHarness(compose)
 
-    private val homeLogoutButton = hasText(LOGOUT) and hasClickAction() and !hasAnyAncestor(isDialog())
-    private val dialogLogoutButton = hasText(LOGOUT) and hasAnyAncestor(isDialog())
+    private val emailOnScreen = hasText(EMAIL) and !hasAnyAncestor(isDialog())
 
-    private fun launch(initial: AuthSessionState) {
-        repository = FakeSessionAuthRepository(initial)
-        val rootViewModel = AppRootViewModel(repository)
-        val homeViewModelFactory = viewModelFactory { initializer { HomeViewModel(repository) } }
-        compose.setContent {
-            ProvideAppLocale(AppLanguage.JA) {
-                SaaTheme {
-                    AppRoot(
-                        viewModel = rootViewModel,
-                        loginContent = {
-                            SideEffect { loginCompositions.incrementAndGet() }
-                            Box(Modifier.fillMaxSize().testTag(LOGIN_TAG))
-                        },
-                        homeViewModelFactory = homeViewModelFactory,
-                    )
-                }
-            }
-        }
-    }
+    private fun logoutButton(inDialog: Boolean) = hasText(shell.text(R.string.home_logout)) and hasClickAction() and
+        (if (inDialog) hasAnyAncestor(isDialog()) else !hasAnyAncestor(isDialog()))
 
-    private fun waitFor(condition: () -> Boolean) = compose.waitUntil(TIMEOUT_MS, condition)
-
-    private fun waitForNode(matcher: SemanticsMatcher) =
-        waitFor { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+    private fun launch(initial: AuthSessionState) = shell.launch(initial, AppLanguage.JA)
 
     @Test
-    fun signInShowsHomeAndExpiredOkReturnsToLogin() {
+    fun signInShowsTheShellOnHomeAndExpiredOkReturnsToLogin() {
         launch(AuthSessionState.SignedOut)
         compose.onNodeWithTag(LOGIN_TAG).assertIsDisplayed()
 
-        repository.sessionState.value = AuthSessionState.SignedIn(EMAIL)
-        waitForNode(homeLogoutButton)
-        compose.onNodeWithText(EMAIL).assertIsDisplayed()
-        compose.onNodeWithContentDescription("$EMAIL でログイン中").assertExists()
+        shell.auth.sessionState.value = AuthSessionState.SignedIn(EMAIL)
+        shell.awaitHome()
+        compose.onNode(hasText(TAB_HOME) and hasClickAction()).assertIsSelected()
         compose.onNodeWithTag(LOGIN_TAG).assertDoesNotExist()
 
-        repository.sessionState.value = AuthSessionState.Rejected(EMAIL)
-        waitForNode(hasText(EXPIRED_MESSAGE))
-        compose.onNodeWithText(EMAIL).assertExists() // Home stays underneath until OK
+        shell.auth.sessionState.value = AuthSessionState.Rejected(EMAIL)
+        shell.waitForNode(hasText(shell.text(R.string.session_expired_message)))
+        compose.onNode(hasText(ABOUT_AWARD) and !hasAnyAncestor(isDialog())).assertExists() // Home stays underneath
 
-        compose.onNodeWithText(OK).performClick()
-        waitForNode(hasTestTag(LOGIN_TAG))
-        assertEquals(1, repository.acknowledgeCalls.get())
-        compose.onNodeWithText(EMAIL).assertDoesNotExist()
+        compose.onNodeWithText(shell.text(R.string.session_expired_ok)).performClick()
+        shell.waitForNode(hasTestTag(LOGIN_TAG))
+        assertEquals(1, shell.auth.acknowledgeCalls.get())
+        compose.onNodeWithText(ABOUT_AWARD).assertDoesNotExist()
     }
 
     @Test
-    fun logoutAsksFirstCancelStaysConfirmReturnsToLogin() {
+    fun logoutOnProfileAsksFirstCancelStaysConfirmReturnsToLoginAndNextSignInOpensHome() {
         launch(AuthSessionState.SignedIn(EMAIL))
-        waitForNode(homeLogoutButton)
+        val confirmMessage = hasText(shell.text(R.string.logout_confirm_message)) // in JA: resolve after launch
+        shell.tapTab(TAB_PROFILE)
+        shell.waitForNode(emailOnScreen)
+        compose.onNodeWithContentDescription(shell.text(R.string.a11y_home_signed_in_email, EMAIL)).assertExists()
 
-        compose.onNode(homeLogoutButton).performClick()
-        compose.onNodeWithText(CONFIRM_MESSAGE).assertIsDisplayed()
-        compose.onNodeWithText(CANCEL).performClick()
-        compose.onNodeWithText(CONFIRM_MESSAGE).assertDoesNotExist()
-        compose.onNodeWithText(EMAIL).assertIsDisplayed()
-        assertEquals(0, repository.signOutCalls.get())
+        compose.onNode(logoutButton(inDialog = false)).performClick()
+        compose.onNode(confirmMessage).assertIsDisplayed()
+        compose.onNodeWithText(shell.text(R.string.logout_confirm_cancel)).performClick()
+        compose.onNode(confirmMessage).assertDoesNotExist()
+        compose.onNode(emailOnScreen).assertIsDisplayed()
+        assertEquals(0, shell.auth.signOutCalls.get())
 
-        compose.onNode(homeLogoutButton).performClick()
-        compose.onNode(dialogLogoutButton).performClick()
-        waitForNode(hasTestTag(LOGIN_TAG))
-        assertEquals(1, repository.signOutCalls.get())
-        compose.onNodeWithText(EMAIL).assertDoesNotExist()
+        compose.onNode(logoutButton(inDialog = false)).performClick()
+        compose.onNode(logoutButton(inDialog = true)).performClick()
+        shell.waitForNode(hasTestTag(LOGIN_TAG))
+        assertEquals(1, shell.auth.signOutCalls.get())
+
+        shell.auth.sessionState.value = AuthSessionState.SignedIn(EMAIL)
+        shell.awaitHome()
+        compose.onNode(hasText(TAB_HOME) and hasClickAction()).assertIsSelected()
+        compose.onNode(emailOnScreen).assertDoesNotExist()
     }
 
     @Test
-    fun backFromHomeLeavesTheAppInsteadOfShowingLogin() {
+    fun backOnProfileReturnsHomeAndBackOnHomeLeavesTheAppWithoutShowingLogin() {
         launch(AuthSessionState.SignedIn(EMAIL))
-        waitForNode(homeLogoutButton)
+        shell.waitForNode(hasText("Top Talent"))
+        shell.tapTab(TAB_PROFILE)
+        shell.waitForNode(emailOnScreen)
 
         DialogSystemInput.pressBack()
+        shell.awaitHome()
+        compose.onNode(hasText(TAB_HOME) and hasClickAction()).assertIsSelected()
+        compose.onNodeWithText("Top Talent").assertExists() // same data, no reload
+        assertEquals(1, shell.events.calls.get())
+        assertEquals(Lifecycle.State.RESUMED, compose.activityRule.scenario.state)
 
-        awaitActivityLeftForeground()
-        assertEquals(0, loginCompositions.get())
+        DialogSystemInput.pressBack()
+        shell.awaitActivityLeftForeground()
+        assertEquals(0, shell.loginCompositions.get())
     }
 
     @Test
@@ -130,39 +120,24 @@ class AppRootSwitchTest {
 
         DialogSystemInput.pressBack()
 
-        awaitActivityLeftForeground()
+        shell.awaitActivityLeftForeground()
     }
 
     @Test
-    fun everyReturnToTheForegroundValidatesTheSession() {
+    fun everyReturnToTheForegroundValidatesTheSessionButTabSwitchesDoNot() {
         launch(AuthSessionState.SignedIn(EMAIL))
-        waitFor { repository.validateCalls.get() == 1 }
+        shell.waitFor { shell.auth.validateCalls.get() == 1 }
+        shell.tapTab(TAB_PROFILE)
+        shell.waitForNode(emailOnScreen)
+        shell.tapTab(TAB_HOME)
+        shell.awaitHome()
+        assertEquals(1, shell.auth.validateCalls.get())
 
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
 
-        waitFor { repository.validateCalls.get() == 2 }
-        compose.onNodeWithText(EMAIL).assertIsDisplayed() // offline/valid: silently stays on Home
-    }
-
-    /** Finished, or moved to the background: either way the app is gone and nothing was shown behind Home. */
-    private fun awaitActivityLeftForeground() {
-        val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
-        while (compose.activityRule.scenario.state.isAtLeast(Lifecycle.State.STARTED)) {
-            check(SystemClock.uptimeMillis() < deadline) { "Back did not leave the app" }
-            SystemClock.sleep(POLL_MS)
-        }
-    }
-
-    private companion object {
-        const val TIMEOUT_MS = 5_000L
-        const val POLL_MS = 50L
-        const val LOGIN_TAG = "login-content"
-        const val EMAIL = "sunner@sun-asterisk.com"
-        const val LOGOUT = "ログアウト"
-        const val CONFIRM_MESSAGE = "ログアウトしますか？"
-        const val CANCEL = "キャンセル"
-        const val EXPIRED_MESSAGE = "セッションの有効期限が切れました。もう一度ログインしてください。"
-        const val OK = "OK"
+        shell.waitFor { shell.auth.validateCalls.get() == 2 }
+        shell.awaitHome() // offline/valid: silently stays in the shell
+        assertEquals(1, shell.events.calls.get()) // and the foreground does not reload Home
     }
 }

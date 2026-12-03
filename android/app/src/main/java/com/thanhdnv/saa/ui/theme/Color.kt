@@ -15,3 +15,9 @@ internal val DetailsSecondaryButtonNormal = Color(0x1AFFEA9E) // rgba(255, 234, 
 // Not a Figma token: spec asks for orange errors and the file has none; chosen by the team
 // (contrast 8.2:1 on #00101A). Replace when the designer delivers an official error token.
 internal val DetailsError = Color(0xFFFF8A3D)
+
+// Home screen tokens (file 9ypp4enmFmdK3YAFJLIu6C, [iOS] Home OuH1BUTYT0). Each is mapped onto an otherwise unused M3 slot in Theme.kt.
+internal val HomeShadowMid = Color(0xFF10181F)        // "Shadow Left" gradient mid stop
+internal val HomeGlow = Color(0xFFFAE287)             // FAB / award card glow (box-shadow colour)
+internal val HomeBadgeDot = Color(0xFFD4271D)         // notification bell badge
+internal val HomeBottomBarSurface = Color(0x26FFEA9E) // bottom bar fill rgba(255, 234, 158, 0.15)

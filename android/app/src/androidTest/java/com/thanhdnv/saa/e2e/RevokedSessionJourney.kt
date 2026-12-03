@@ -5,7 +5,7 @@ import com.thanhdnv.saa.R
 import com.thanhdnv.saa.e2e.support.E2EConfig
 import com.thanhdnv.saa.e2e.support.SaaAppDriver
 import com.thanhdnv.saa.e2e.support.holdsFor
-import com.thanhdnv.saa.ui.home.DialogSystemInput
+import com.thanhdnv.saa.ui.shell.DialogSystemInput
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -16,7 +16,8 @@ import org.junit.runner.RunWith
 /**
  * J2 (AC 7, 8): the server revokes the session while the app is in the background. The next foreground asks the
  * server (the token itself is still far from expiry, so only that round trip can tell) and shows the single-OK
- * dialog over Home, which stays underneath with the same account. Only OK closes it; a kill brings it back.
+ * dialog over the tab the user was on (Profile), which stays underneath with the same account. Only OK closes it; a
+ * kill brings it back over a fresh Home.
  *
  * Steps run one per `am instrument` (cold start each); the script force-stops the app between them.
  */
@@ -31,17 +32,18 @@ class RevokedSessionJourney {
 
     @Test
     @E2EJourneyStep
-    fun step1_revokedInTheBackground_foregroundShowsTheDialogOverHome() {
+    fun step1_revokedInTheBackground_foregroundShowsTheDialogOverProfile() {
         app.launchSignedOut()
         app.signIn(account)
+        app.openProfile(account)
         app.background()
         app.goTrue.revokeStoredSession()
         app.foreground()
 
         assertTrue("no dialog in 20 s", screens.awaitExpiredDialog())
-        // Q1: the card may cover Home's centred content; Home with the right account must still be underneath.
-        assertTrue("email outside dialog missing", screens.isHomeEmailInActivityRoot(account))
-        assertTrue("Logout outside dialog missing", screens.isHomeLogoutInActivityRoot())
+        // Q1: the card may cover Profile's centred content; Profile with the right account must still be underneath.
+        assertTrue("email outside dialog missing", screens.isProfileEmailInActivityRoot(account))
+        assertTrue("Logout outside dialog missing", screens.isProfileLogoutInActivityRoot())
 
         DialogSystemInput.pressBack()
         assertTrue("dialog gone after Back", holdsDialog())
@@ -54,7 +56,7 @@ class RevokedSessionJourney {
     @E2EJourneyStep
     fun step2_afterAKill_theDialogComesBack_andOkEndsOnLogin() {
         app.launch()
-        if (!screens.awaitHome(account)) {
+        if (!screens.awaitHome()) {
             fail(if (screens.isLoginShown()) "Login, not Home+dialog" else "Home not shown after relaunch")
         }
         assertTrue("no dialog after relaunch", screens.awaitExpiredDialog())

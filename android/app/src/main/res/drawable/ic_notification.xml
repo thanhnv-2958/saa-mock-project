@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MoMorph mm_media_notification I6885:9057;88:1830, white (tinted in code) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21,19 V20 H3 V19 L5,17 V11 C5,7.9,7.03,5.17,10,4.29 C10,4.19,10,4.1,10,4 C10,3.47,10.211,2.961,10.586,2.586 C10.961,2.211,11.47,2,12,2 C12.53,2,13.039,2.211,13.414,2.586 C13.789,2.961,14,3.47,14,4 C14,4.1,14,4.19,14,4.29 C16.97,5.17,19,7.9,19,11 V17 L21,19ZM14,21 C14,21.53,13.789,22.039,13.414,22.414 C13.039,22.789,12.53,23,12,23 C11.47,23,10.961,22.789,10.586,22.414 C10.211,22.039,10,21.53,10,21" />
+</vector>

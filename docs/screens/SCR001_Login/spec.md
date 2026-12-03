@@ -18,7 +18,7 @@ lang: vi
 
 **Purpose:** Sunner dùng màn này khi mở app mà chưa có phiên (lần đầu hoặc sau khi đăng xuất) để đăng nhập bằng một tài khoản Google bất kỳ (không giới hạn domain). Nguồn thiết kế: MoMorph [iOS] Login 8HGlvYGJWq (Figma node 6885:8963, 375×812); mọi giá trị màu, cỡ chữ, khoảng cách lấy từ thiết kế đó.
 **Actors:** Sunner
-**Entry Conditions:** Mở app mà không có phiên hợp lệ, hoặc vừa đăng xuất từ SCR002_Home.
+**Entry Conditions:** Mở app mà không có phiên hợp lệ, hoặc vừa đăng xuất từ SCR003_Profile.
 **Exit Conditions:** Đăng nhập thành công và chuyển sang SCR002_Home. Lỗi hoặc huỷ thì ở lại màn này.
 
 ## 2. Screen Layout
@@ -136,8 +136,8 @@ N/A — no conditional UI detected.
 | From | Trigger there | Condition | Source |
 |------|----------------|-----------|--------|
 | external (khởi động app) | Mở app | Không có phiên Supabase hợp lệ | TBD (draft) |
-| SCR002_Home | Bấm Logout và xác nhận ở hộp thoại | — | TBD (draft) |
-| SCR002_Home | Máy chủ từ chối phiên khi đang dùng app, sau khi bấm OK ở hộp thoại thông báo (E04 của SCR002_Home) | — | TBD (draft) |
+| SCR003_Profile | Bấm Logout và xác nhận ở hộp thoại | — | TBD (draft) |
+| SCR002_Home hoặc SCR003_Profile | Máy chủ từ chối phiên khi đang dùng app, sau khi bấm OK ở hộp thoại thông báo (E04 của SCR003_Profile; hộp thoại do vỏ đã đăng nhập vẽ đè lên tab đang mở) | — | TBD (draft) |
 
 ### Exits
 

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T02:43:53Z",
-  "plan": "261130-2228-login-screen",
+  "generated_at": "2026-12-02T06:06:28Z",
+  "plan": "261202-1026-home-screen",
   "features": [
     {
       "fcode": "F001",
@@ -11,7 +11,7 @@
       "related": {
         "screens": [
           "SCR001_Login",
-          "SCR002_Home"
+          "SCR003_Profile"
         ],
         "user_stories": [],
         "routes": [],
@@ -28,7 +28,43 @@
       "type": "ui",
       "related": {
         "screens": [
-          "SCR001/REG001"
+          "SCR001/REG001",
+          "SCR002/REG001",
+          "SCR003/REG001"
+        ],
+        "user_stories": [],
+        "routes": [],
+        "models": [],
+        "bl": [],
+        "perms": []
+      }
+    },
+    {
+      "fcode": "F003",
+      "name": "Home Event Overview",
+      "slug": "F003_HomeEventOverview",
+      "priority": "P0",
+      "type": "mixed",
+      "related": {
+        "screens": [
+          "SCR002_Home"
+        ],
+        "user_stories": [],
+        "routes": [],
+        "models": [],
+        "bl": [],
+        "perms": []
+      }
+    },
+    {
+      "fcode": "F004",
+      "name": "Award Catalog",
+      "slug": "F004_AwardCatalog",
+      "priority": "P1",
+      "type": "mixed",
+      "related": {
+        "screens": [
+          "SCR002/REG002"
         ],
         "user_stories": [],
         "routes": [],
