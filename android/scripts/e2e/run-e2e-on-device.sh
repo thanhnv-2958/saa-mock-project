@@ -20,7 +20,11 @@ DATASTORE=files/datastore/settings.preferences_pb
 DEVICE_ARTIFACTS=/data/local/tmp/saa-e2e
 ART="$ANDROID_DIR/app/build/e2e/$(date -u +%Y%m%dT%H%M%SZ)"
 ONLY=""
-if [ "${1:-}" = "--only" ]; then ONLY="${2:?--only needs a test class, Class#method or a journey class}"; fi
+case "$#:${1:-}" in
+  0:) ;;
+  2:--only) ONLY="$2"; [ -n "$ONLY" ] || { echo "--only needs a test class, Class#method or a journey class" >&2; exit 2; } ;;
+  *) echo "usage: $0 [--only <Class|Class#method|JourneyClass>]" >&2; exit 2 ;;
+esac
 
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 export PATH="$ANDROID_HOME/platform-tools:$PATH:/Applications/OrbStack.app/Contents/MacOS/xbin"
@@ -69,8 +73,11 @@ await_device() { for _ in $(seq 1 60); do [ "$(adbs get-state 2>/dev/null)" = de
 # ---------- preflight: abort before touching anything ----------
 verify_pins
 [ "$(adbs get-state 2>/dev/null)" = device ] || die "$ANDROID_SERIAL is not an attached device"
-adbs shell dumpsys power | grep -q 'mWakefulness=Awake' || die "the screen is off: wake and unlock the phone"
-adbs shell dumpsys window | grep -q 'isKeyguardShowing=false' || die "the phone is locked: unlock it"
+# Captured first: `cmd | grep -q` under pipefail can fail on SIGPIPE when grep exits early, aborting a good run.
+POWER_STATE="$(adbs shell dumpsys power)"
+WINDOW_STATE="$(adbs shell dumpsys window)"
+grep -q 'mWakefulness=Awake' <<<"$POWER_STATE" || die "the screen is off: wake and unlock the phone"
+grep -q 'isKeyguardShowing=false' <<<"$WINDOW_STATE" || die "the phone is locked: unlock it"
 [ "$(adbs shell dumpsys account | grep -c -F "name=$ACCOUNT" || true)" -ge 1 ] \
   || die "the E2E account is not signed in on the device (Settings > Accounts)"
 command -v docker >/dev/null || die "docker is not on PATH (start OrbStack)"
@@ -118,8 +125,9 @@ log "installing the debug app and the test APK (install -r keeps the app's data)
 # The app's default language (VN) for the run: J3 must start away from EN and V1 shows Login VN. The language file
 # is copied aside inside the app's own data and put back on exit, byte for byte.
 adbs shell am force-stop "$APP_ID"
-app_sh "if [ -f $DATASTORE ]; then cp $DATASTORE files/e2e-language-backup; else touch files/e2e-language-none; fi; \
-rm -f $DATASTORE"
+# `&&`: the language file is removed only once its backup exists, so a failed copy never loses it.
+app_sh "if [ -f $DATASTORE ]; then cp $DATASTORE files/e2e-language-backup; else touch files/e2e-language-none; fi \
+&& rm -f $DATASTORE" || die "could not back up the app's language file"
 LANGUAGE_NORMALISED=1
 
 # ---------- runs ----------
@@ -130,7 +138,7 @@ instrument() { # $1 = label, $2 = pinned test count, then am instrument filter a
   shift 2
   want="$(ok_line "$expected")"
   # Fed on stdin: adbd logs a shell command line to logcat, and this one carries the account.
-  printf 'am instrument -w -r %s -e googleAccount %s %s\n' "$*" "$ACCOUNT" "$RUNNER" | adbs shell 2>&1 | mask >"$out" || true
+  printf "am instrument -w -r %s -e googleAccount '%s' %s\\n" "$*" "$ACCOUNT" "$RUNNER" | adbs shell 2>&1 | mask >"$out" || true
   # am instrument exits 0 even when tests fail: the verdict is in its output. The OK line must carry exactly the pinned count.
   if grep -qE 'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed' "$out" \
     || [ "$(tr -d '\r' <"$out" | grep -cxF "$want" || true)" -lt 1 ]; then
@@ -205,7 +213,8 @@ if [ -z "$ONLY" ]; then # V1: signed-out Login in VN for the visual check (an ar
   shown=0
   for _ in $(seq 1 40); do
     adbs shell uiautomator dump /sdcard/saa-e2e-v1.xml >/dev/null 2>&1 || true
-    if adbs exec-out cat /sdcard/saa-e2e-v1.xml 2>/dev/null | grep -q 'Bản quyền thuộc về Sun'; then shown=1; break; fi
+    dump="$(adbs exec-out cat /sdcard/saa-e2e-v1.xml 2>/dev/null || true)"
+    if grep -q 'Bản quyền thuộc về Sun' <<<"$dump"; then shown=1; break; fi
     sleep 0.5
   done
   adbs shell rm -f /sdcard/saa-e2e-v1.xml
