@@ -1,5 +1,6 @@
 package com.thanhdnv.saa.ui.home
 
+import com.thanhdnv.saa.awards.AwardPrize
 import com.thanhdnv.saa.awards.AwardRecord
 import com.thanhdnv.saa.content.LocalizedText
 import com.thanhdnv.saa.event.EventRecord
@@ -123,8 +124,8 @@ class HomeUiMapperTest {
         val vietnamese = map().awards as AwardsBlockUi.Content
         assertEquals(
             listOf(
-                AwardCardUi("top_talent", TOP_TALENT_IMAGE, "Top Talent", "Mô tả Top Talent"),
-                AwardCardUi("retired_award", GENERIC_IMAGE, "Giải cũ", "Mô tả giải cũ"),
+                AwardCardUi("award-1", TOP_TALENT_IMAGE, "Top Talent", "Mô tả Top Talent"),
+                AwardCardUi("award-2", GENERIC_IMAGE, "Giải cũ", "Mô tả giải cũ"),
             ),
             vietnamese.cards,
         )
@@ -135,13 +136,44 @@ class HomeUiMapperTest {
     }
 
     @Test
-    fun duplicateImageKeysStillGiveEveryCardItsOwnKey() {
-        val twins = listOf(sampleAwards[0], sampleAwards[0], sampleAwards[0])
+    fun cardKeyIsTheAwardIdSoAwardsSharingAnImageKeepDistinctKeys() {
+        val twins = listOf(
+            sampleAwards[0].copy(id = "a"),
+            sampleAwards[0].copy(id = "b"),
+            sampleAwards[0].copy(id = "c"),
+        )
 
         val keys = (map(awards = BlockState.Loaded(twins)).awards as AwardsBlockUi.Content).cards.map { it.key }
 
-        assertEquals(3, keys.toSet().size)
-        assertEquals("top_talent", keys.first())
+        assertEquals(listOf("a", "b", "c"), keys)
+    }
+
+    @Test
+    fun descriptionRunsOfNewlinesBecomeOneSpaceInEveryLanguage() {
+        val award = sampleAwards[0].copy(
+            description = LocalizedText("a\n\nb\nc\n\n\nd", "e\n\nf", "g\nh"),
+        )
+
+        fun description(language: AppLanguage) =
+            (map(awards = BlockState.Loaded(listOf(award)), language = language).awards as AwardsBlockUi.Content)
+                .cards.single().description
+
+        assertEquals("a b c d", description(AppLanguage.VN))
+        assertEquals("e f", description(AppLanguage.EN))
+        assertEquals("g h", description(AppLanguage.JA))
+    }
+
+    @Test
+    fun descriptionCrLfAndSpacePaddedNewlinesCollapseToOneSpaceAndTrim() {
+        val award = sampleAwards[0].copy(description = LocalizedText("a \r\n b\n", "c  \n\r\n  d", "\ne"))
+
+        fun description(language: AppLanguage) =
+            (map(awards = BlockState.Loaded(listOf(award)), language = language).awards as AwardsBlockUi.Content)
+                .cards.single().description
+
+        assertEquals("a b", description(AppLanguage.VN))
+        assertEquals("c d", description(AppLanguage.EN))
+        assertEquals("e", description(AppLanguage.JA))
     }
 
     @Test
@@ -167,14 +199,22 @@ class HomeUiMapperTest {
 
         val sampleAwards = listOf(
             AwardRecord(
-                "top_talent",
-                LocalizedText("Top Talent", "Top Talent", "トップタレント"),
-                LocalizedText("Mô tả Top Talent", "Top Talent award", null),
+                id = "award-1",
+                imageKey = "top_talent",
+                name = LocalizedText("Top Talent", "Top Talent", "トップタレント"),
+                description = LocalizedText("Mô tả Top Talent", "Top Talent award", null),
+                quantity = 10,
+                quantityUnit = LocalizedText("Cá nhân", null, null),
+                prizes = listOf(AwardPrize(7_000_000L, LocalizedText("cho giải cá nhân", null, null))),
             ),
             AwardRecord(
-                "retired_award",
-                LocalizedText("Giải cũ", null, null),
-                LocalizedText("Mô tả giải cũ", null, null),
+                id = "award-2",
+                imageKey = "retired_award",
+                name = LocalizedText("Giải cũ", null, null),
+                description = LocalizedText("Mô tả giải cũ", null, null),
+                quantity = 1,
+                quantityUnit = LocalizedText("Tập thể", null, null),
+                prizes = emptyList(),
             ),
         )
     }
