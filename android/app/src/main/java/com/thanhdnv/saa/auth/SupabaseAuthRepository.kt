@@ -8,6 +8,7 @@ import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.exceptions.RestException
 import java.io.IOException
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +35,7 @@ class SupabaseAuthRepository(
     private val sessionManager: DeferredDeleteSessionManager,
     private val idTokenProvider: GoogleIdTokenProvider,
     scope: CoroutineScope,
+    private val sessionReadyWait: Duration = SESSION_READY_WAIT,
 ) : AuthRepository {
     private val rejectedByValidation = MutableStateFlow(false)
 
@@ -88,12 +90,20 @@ class SupabaseAuthRepository(
         }
     }
 
+    /**
+     * Ready only once Authenticated. In any other status (still loading past the bound, no session, refresh failed)
+     * the request could not carry a valid user token, so it is not sent at all.
+     */
+    override suspend fun awaitSessionReady(): Boolean =
+        awaitInitialized(sessionReadyWait) is SessionStatus.Authenticated
+
     private suspend fun validateCurrentSession() {
+        // Already rejected (e.g. both Home blocks got a 401 and this check queued behind the first): the verdict stands
+        // until OK on the dialog or logout clears it, so the server is not asked again.
+        if (rejectedByValidation.value) return
         // Right after the app returns to the foreground the SDK reloads the session; wait for it briefly. Still
         // initializing after that means it is refreshing (likely offline): the refresh itself is the server check.
-        val status = withTimeoutOrNull(INITIALIZATION_WAIT) {
-            auth.sessionStatus.first { it !is SessionStatus.Initializing }
-        }
+        val status = awaitInitialized(INITIALIZATION_WAIT)
         val session = (status as? SessionStatus.Authenticated)?.session ?: return
         // An expired access token is refused for its age, not because the session was revoked; refresh decides.
         if (session.expiresAt <= Clock.System.now()) return
@@ -129,6 +139,11 @@ class SupabaseAuthRepository(
         } catch (e: Exception) {
             keepSession(e)
         }
+    }
+
+    /** The SDK status once it has left Initializing, or null when it is still there after [wait]. */
+    private suspend fun awaitInitialized(wait: Duration): SessionStatus? = withTimeoutOrNull(wait) {
+        auth.sessionStatus.first { it !is SessionStatus.Initializing }
     }
 
     private fun keepSession(e: Exception): Boolean {
@@ -168,8 +183,16 @@ class SupabaseAuthRepository(
     private fun Exception.describe() =
         if (this is RestException) "${javaClass.simpleName}(HTTP $statusCode)" else javaClass.simpleName
 
-    private companion object {
-        const val TAG = "SupabaseAuthRepository"
-        val INITIALIZATION_WAIT = 10.seconds
+    internal companion object {
+        private const val TAG = "SupabaseAuthRepository"
+
+        /** How long the foreground check waits for the SDK to reload the session before giving up silently. */
+        private val INITIALIZATION_WAIT = 10.seconds
+
+        /**
+         * How long a data load waits for the session (cold start: the SDK writes it back through the Keystore first).
+         * Past this the load fails with the popup instead of holding the spinner, e.g. offline with an expired token.
+         */
+        val SESSION_READY_WAIT = 3.seconds
     }
 }

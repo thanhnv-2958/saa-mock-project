@@ -21,6 +21,12 @@ internal class FakeSessionAuthRepository(initial: AuthSessionState) : AuthReposi
     /** When set, sign-out throws it, like a storage failure the real repository did not absorb. */
     var signOutFailure: Throwable? = null
 
+    /**
+     * When set, [awaitSessionReady] waits for it like the SDK still loading the session, then answers its value
+     * (false: still loading after the bound, or no session). Unset: the session is ready at once.
+     */
+    var readyGate: CompletableDeferred<Boolean>? = null
+
     var validateCalls = 0
         private set
     var signOutCalls = 0
@@ -35,6 +41,8 @@ internal class FakeSessionAuthRepository(initial: AuthSessionState) : AuthReposi
         validateCalls++
         validationOutcome?.let { sessionState.value = it }
     }
+
+    override suspend fun awaitSessionReady(): Boolean = readyGate?.await() ?: true
 
     override suspend fun signOut() {
         signOutCalls++

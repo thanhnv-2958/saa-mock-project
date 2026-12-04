@@ -39,6 +39,8 @@ internal class FakeAuthRepository : AuthRepository {
 
     override suspend fun validateSession() = Unit
 
+    override suspend fun awaitSessionReady() = true
+
     override suspend fun signOut() = Unit
 
     override suspend fun acknowledgeSessionRejection() = Unit

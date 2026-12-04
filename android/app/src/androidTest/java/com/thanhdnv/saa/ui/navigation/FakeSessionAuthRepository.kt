@@ -24,6 +24,8 @@ internal class FakeSessionAuthRepository(initial: AuthSessionState) : AuthReposi
         validateCalls.incrementAndGet()
     }
 
+    override suspend fun awaitSessionReady() = true
+
     override suspend fun signOut() {
         signOutCalls.incrementAndGet()
         sessionState.value = AuthSessionState.SignedOut

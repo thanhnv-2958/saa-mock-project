@@ -57,6 +57,23 @@ class SupabaseAuthRepositoryValidationTest {
     }
 
     @Test
+    fun `a session already rejected is not checked with the server again`() = runBlocking {
+        // Both Home blocks got a 401 at once: the second check queued behind the first and must keep its verdict.
+        store.stored = sampleSession()
+        goTrue.routes[GoTrueRoute.USER] = jsonResponse(HttpStatusCode.Unauthorized, GoTrueBody.UNAUTHORIZED)
+        goTrue.routes[GoTrueRoute.REFRESH] = jsonResponse(HttpStatusCode.BadRequest, GoTrueBody.REFRESH_REJECTED)
+        val stack = launch()
+        stack.repository.validateSession()
+        stack.awaitState(AuthSessionState.Rejected(SUNNER_EMAIL))
+
+        stack.repository.validateSession()
+
+        assertEquals(1, goTrue.calls(GoTrueRoute.USER))
+        assertEquals(1, goTrue.calls(GoTrueRoute.REFRESH))
+        stack.assertStays(AuthSessionState.Rejected(SUNNER_EMAIL))
+    }
+
+    @Test
     fun `bad_jwt with a valid refresh token stays signed in and the session is refreshed`() = runBlocking {
         // Device clock behind the server, or the token expired in flight: GoTrue says bad_jwt, local says valid.
         store.stored = sampleSession()

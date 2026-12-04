@@ -1,5 +1,6 @@
 package com.thanhdnv.saa.event
 
+import android.util.Log
 import com.thanhdnv.saa.content.LoadResult
 import com.thanhdnv.saa.content.loadCatching
 import com.thanhdnv.saa.content.localizedTextOf
@@ -12,8 +13,14 @@ class SupabaseEventRepository(private val postgrest: Postgrest) : EventRepositor
     override suspend fun loadEvent(): LoadResult<EventRecord> = loadCatching {
         // limit(2), not 1: a second row breaks the "exactly one event" rule and must surface as an error.
         val rows = postgrest.from("event").select { limit(2) }.decodeList<EventRow>()
+        // The count only, never row data. 0 rows usually means the request ran as anon (RLS), not an empty table.
+        if (rows.size != 1) Log.w(TAG, "Event load got ${rows.size} rows, expected exactly one")
         require(rows.size == 1) { "expected exactly one event row, got ${rows.size}" }
         rows.single().toRecord()
+    }
+
+    private companion object {
+        const val TAG = "SupabaseEventRepository"
     }
 }
 
