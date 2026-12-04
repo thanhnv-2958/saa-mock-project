@@ -1,5 +1,6 @@
 package com.thanhdnv.saa.ui.shell
 
+import com.thanhdnv.saa.awards.AwardPrize
 import com.thanhdnv.saa.awards.AwardRecord
 import com.thanhdnv.saa.awards.AwardRepository
 import com.thanhdnv.saa.content.LoadResult
@@ -44,6 +45,22 @@ internal val shellTestEvent = EventRecord(
 )
 
 internal val shellTestAwards = listOf(
-    AwardRecord("top_talent", LocalizedText("Top Talent", null, null), LocalizedText("Mô tả Top Talent", null, null)),
-    AwardRecord("mvp", LocalizedText("MVP", null, null), LocalizedText("Mô tả MVP", null, null)),
+    AwardRecord(
+        id = "award-top-talent",
+        imageKey = "top_talent",
+        name = LocalizedText("Top Talent", null, null),
+        description = LocalizedText("Mô tả Top Talent", null, null),
+        quantity = 10,
+        quantityUnit = LocalizedText("Đơn vị", null, null),
+        prizes = listOf(AwardPrize(7_000_000L, LocalizedText("cho mỗi giải thưởng", null, null))),
+    ),
+    AwardRecord(
+        id = "award-mvp",
+        imageKey = "mvp",
+        name = LocalizedText("MVP", null, null),
+        description = LocalizedText("Mô tả MVP", null, null),
+        quantity = 1,
+        quantityUnit = LocalizedText("Cá nhân", null, null),
+        prizes = emptyList(),
+    ),
 )

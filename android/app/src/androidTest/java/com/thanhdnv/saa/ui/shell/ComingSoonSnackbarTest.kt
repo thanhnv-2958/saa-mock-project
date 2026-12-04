@@ -20,8 +20,6 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.thanhdnv.saa.R
 import com.thanhdnv.saa.language.AppLanguage
-import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.ABOUT_AWARD
-import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.TAB_AWARDS
 import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.TAB_HOME
 import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.TAB_KUDOS
 import org.junit.Assert.assertEquals
@@ -29,7 +27,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The one "Sắp ra mắt" snackbar for every destination not built yet: never stacked, text fixed at tap time. */
+/**
+ * The one "Sắp ra mắt" snackbar for every destination not built yet: never stacked, text fixed at tap time. The Awards tab,
+ * ABOUT AWARD and the award cards' "Chi tiết" open the Awards tab now (SignedInShellAwardsTabTest).
+ */
 @RunWith(AndroidJUnit4::class)
 class ComingSoonSnackbarTest {
     @get:Rule
@@ -37,20 +38,18 @@ class ComingSoonSnackbarTest {
 
     private val shell = SignedInShellTestHarness(compose)
 
-    private val awardCardRow = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
-
     private fun comingSoon() = shell.text(R.string.home_coming_soon_snackbar)
 
     private fun tapDescribed(@StringRes description: Int) =
         compose.onNodeWithContentDescription(shell.text(description)).performClick()
 
     @Test
-    fun threeQuickTapsOnTheAwardsTabShowOneSnackbar() {
+    fun threeQuickTapsOnTheKudosTabShowOneSnackbar() {
         shell.launch()
         shell.awaitHome()
 
         // One injection: the three taps land before any snackbar coroutine runs, so only a synchronous flag holds.
-        compose.onNode(hasText(TAB_AWARDS) and hasClickAction()).performTouchInput { repeat(3) { click() } }
+        compose.onNode(hasText(TAB_KUDOS) and hasClickAction()).performTouchInput { repeat(3) { click() } }
 
         shell.waitFor { shell.count(hasText(comingSoon())) == 1 }
         shell.letSnackbarTimeOut(comingSoon())
@@ -69,14 +68,7 @@ class ComingSoonSnackbarTest {
                 compose.onNodeWithContentDescription(shell.text(R.string.a11y_home_notifications))
                     .performTouchInput { click(Offset(centerX, -6.dp.toPx())) }
             },
-            "ABOUT AWARD" to { compose.onNodeWithText(ABOUT_AWARD).performScrollTo().performClick() },
             "ABOUT KUDOS" to { compose.onNodeWithText("ABOUT KUDOS").performScrollTo().performClick() },
-            "award detail" to {
-                // The card row first: scrolling to the button itself would only scroll the row, not the Home column.
-                compose.onNode(awardCardRow).performScrollTo()
-                compose.onNodeWithContentDescription(shell.text(R.string.home_award_detail_a11y, "Top Talent"))
-                    .performClick()
-            },
             "Kudos detail" to { compose.onNode(kudosDetail).performScrollTo().performClick() },
             "FAB pen" to { tapDescribed(R.string.a11y_home_fab_pen) },
             "FAB Kudos" to { tapDescribed(R.string.a11y_home_fab_kudos) },
@@ -102,7 +94,7 @@ class ComingSoonSnackbarTest {
         shell.launch()
         shell.awaitHome()
         val vietnamese = comingSoon()
-        compose.onNode(hasText(TAB_AWARDS) and hasClickAction()).performClick()
+        compose.onNode(hasText(TAB_KUDOS) and hasClickAction()).performClick()
         shell.waitForNode(hasText(vietnamese))
 
         shell.selectLanguage(AppLanguage.JA)
@@ -113,7 +105,7 @@ class ComingSoonSnackbarTest {
         assertEquals(0, shell.count(hasText(japanese)))
 
         shell.letSnackbarTimeOut(vietnamese)
-        compose.onNode(hasText(TAB_AWARDS) and hasClickAction()).performClick()
+        compose.onNode(hasText(TAB_KUDOS) and hasClickAction()).performClick()
         shell.waitForNode(hasText(japanese))
     }
 }

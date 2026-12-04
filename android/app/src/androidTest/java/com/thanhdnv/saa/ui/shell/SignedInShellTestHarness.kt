@@ -23,6 +23,12 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.thanhdnv.saa.R
 import com.thanhdnv.saa.auth.AuthSessionState
+import com.thanhdnv.saa.awards.AwardRecord
+import com.thanhdnv.saa.awards.AwardRepository
+import com.thanhdnv.saa.awards.AwardsViewModel
+import com.thanhdnv.saa.content.LoadResult
+import com.thanhdnv.saa.event.EventRecord
+import com.thanhdnv.saa.event.EventRepository
 import com.thanhdnv.saa.home.HomeViewModel
 import com.thanhdnv.saa.language.AppLanguage
 import com.thanhdnv.saa.language.ProvideAppLocale
@@ -32,20 +38,29 @@ import com.thanhdnv.saa.ui.navigation.FakeSessionAuthRepository
 import com.thanhdnv.saa.ui.theme.SaaTheme
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CompletableDeferred
 
 internal typealias ActivityComposeRule =
     AndroidComposeTestRule<ActivityScenarioRule<ComponentActivity>, ComponentActivity>
 
 /**
  * The real root and signed-in shell in an Activity window, wired as MainActivity wires them, over fake repositories:
- * the session ([auth]), the event ([events]) and the awards ([awards]). [language] is the app locale; the header's
- * selector writes it, as LanguageViewModel does in the app.
+ * the session ([auth]), Home's event ([events]) and awards ([awards]), and the Awards tab's own awards ([awardsScreen]).
+ * While [eventGate] or [awardsScreenGate] is set, those reads stay in flight until it completes. [language] is the app
+ * locale; the header's selector writes it, as LanguageViewModel does in the app.
  */
-internal class SignedInShellTestHarness(private val compose: ActivityComposeRule) {
+internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
     lateinit var auth: FakeSessionAuthRepository
         private set
     val events = ScriptedEventRepository()
     val awards = ScriptedAwardRepository()
+    val awardsScreen = ScriptedAwardRepository()
+
+    @Volatile
+    var eventGate: CompletableDeferred<Unit>? = null
+
+    @Volatile
+    var awardsScreenGate: CompletableDeferred<Unit>? = null
     val loginCompositions = AtomicInteger()
     var language by mutableStateOf(AppLanguage.VN)
 
@@ -54,7 +69,8 @@ internal class SignedInShellTestHarness(private val compose: ActivityComposeRule
         auth = FakeSessionAuthRepository(initial)
         val rootViewModel = AppRootViewModel(auth)
         val shellViewModel = SignedInShellViewModel(auth)
-        val homeViewModel = HomeViewModel(auth, events, awards)
+        val homeViewModel = HomeViewModel(auth, gatedEvents, awards)
+        val awardsViewModel = AwardsViewModel(auth, gatedAwardsScreen)
         compose.setContent {
             ProvideAppLocale(this.language) {
                 SaaTheme {
@@ -72,11 +88,26 @@ internal class SignedInShellTestHarness(private val compose: ActivityComposeRule
                                 onLanguageSelected = { this.language = it },
                                 shellViewModel = shellViewModel,
                                 homeViewModel = homeViewModel,
+                                awardsViewModel = awardsViewModel,
                             )
                         },
                     )
                 }
             }
+        }
+    }
+
+    private val gatedEvents = object : EventRepository {
+        override suspend fun loadEvent(): LoadResult<EventRecord> {
+            eventGate?.await()
+            return events.loadEvent()
+        }
+    }
+
+    private val gatedAwardsScreen = object : AwardRepository {
+        override suspend fun loadAwards(): LoadResult<List<AwardRecord>> {
+            awardsScreenGate?.await()
+            return awardsScreen.loadAwards()
         }
     }
 
