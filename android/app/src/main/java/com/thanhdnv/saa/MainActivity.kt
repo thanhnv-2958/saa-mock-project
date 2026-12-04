@@ -14,6 +14,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.thanhdnv.saa.auth.LoginViewModel
+import com.thanhdnv.saa.awards.AwardsViewModel
 import com.thanhdnv.saa.home.HomeViewModel
 import com.thanhdnv.saa.language.LanguageViewModel
 import com.thanhdnv.saa.language.ProvideAppLocale
@@ -27,7 +28,8 @@ import com.thanhdnv.saa.ui.theme.SaaTheme
 /**
  * Single Activity. The splash stays up until the stored language and session are known, so the first frame is
  * Login in the saved language (no VN flash) or the signed-in shell on Home (no Login flash). [AppRoot] then follows
- * the session. The ViewModels are Activity-scoped, so Home data and the shell state survive rotation and tab switches.
+ * the session. The ViewModels are Activity-scoped, so Home and Awards data and the shell state survive rotation and tab
+ * switches.
  */
 class MainActivity : ComponentActivity() {
     private val languageViewModel: LanguageViewModel by viewModels { LanguageViewModel.Factory }
@@ -70,6 +72,7 @@ class MainActivity : ComponentActivity() {
                                         onLanguageSelected = languageViewModel::onLanguageSelected,
                                         shellViewModel = viewModel(factory = SignedInShellViewModel.Factory),
                                         homeViewModel = viewModel(factory = HomeViewModel.Factory),
+                                        awardsViewModel = viewModel(factory = AwardsViewModel.Factory),
                                     )
                                 },
                             )

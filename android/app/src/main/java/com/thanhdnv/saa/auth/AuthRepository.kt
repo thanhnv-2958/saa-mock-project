@@ -43,6 +43,16 @@ interface AuthRepository {
      */
     suspend fun validateSession()
 
+    /**
+     * Waits, for a bounded time, until the client holds the stored session, and answers whether a data request may go
+     * out. [sessionState] already reports SignedIn while the SDK is still loading that session, and a request sent then
+     * carries no user token (PostgREST answers it as anon: `200 []`, read as real data). Call it before each data
+     * request and send the request only on true. True once the client holds an authenticated session; false at once
+     * when it holds none (signed out, refresh failed), and false when it is still loading after a few seconds (e.g.
+     * refreshing offline). Never throws except for coroutine cancellation.
+     */
+    suspend fun awaitSessionReady(): Boolean
+
     /** Ends the session on the server when reachable and always on this device (offline included). */
     suspend fun signOut()
 

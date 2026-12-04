@@ -1,9 +1,10 @@
--- F004_AwardCatalog · SC-004: public.awards schema, read-only RLS, write revokes, 6 seeded awards in order.
+-- F004_AwardCatalog · SC-004 / SC-010: public.awards schema, read-only RLS, write revokes, 6 seeded awards in
+-- order with quantity + unit, description line breaks from the Figma renders, quantity constraints.
 -- Run: `supabase db reset && supabase test db` from backend/.
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(25);
+select plan(36);
 
 -- ── Schema contract (Android phase 03 maps these columns) ─────────────────────
 select has_table('public', 'awards', 'public.awards exists');
@@ -22,8 +23,12 @@ select results_eq(
             ('name_ja', 'text', 'YES'),
             ('description_vn', 'text', 'NO'),
             ('description_en', 'text', 'YES'),
-            ('description_ja', 'text', 'YES') $$,
-  'awards columns: names, types, VN NOT NULL, EN/JA nullable'
+            ('description_ja', 'text', 'YES'),
+            ('quantity', 'integer', 'NO'),
+            ('quantity_unit_vn', 'text', 'NO'),
+            ('quantity_unit_en', 'text', 'YES'),
+            ('quantity_unit_ja', 'text', 'YES') $$,
+  'awards columns: names, types, VN NOT NULL, EN/JA nullable, quantity NOT NULL'
 );
 
 select col_is_pk('public', 'awards', 'id', 'awards.id is the primary key');
@@ -103,6 +108,63 @@ select is_empty(
          or coalesce(btrim(description_en), '') = '' or coalesce(btrim(description_ja), '') = '' $$,
   'every award carries EN and JA name and description'
 );
+select results_eq(
+  $$ select sort_order, quantity, quantity_unit_vn from public.awards order by sort_order $$,
+  $$ values (1, 10, 'Cá nhân'),
+            (2, 2, 'Tập thể'),
+            (3, 3, 'Cá nhân'),
+            (4, 1, 'Cá nhân'),
+            (5, 1, 'Cá nhân hoặc tập thể'),
+            (6, 1, 'Cá nhân') $$,
+  'each award carries the quantity and VN unit from the design'
+);
+select is_empty(
+  $$ select sort_order from public.awards
+      where coalesce(btrim(quantity_unit_en), '') = '' or coalesce(btrim(quantity_unit_ja), '') = '' $$,
+  'every award carries EN and JA quantity unit'
+);
+
+-- ── Description line breaks (FR-006): "\n" = line break, "\n\n" = blank line, where each Figma render breaks.
+-- Each array lists the first word of every line; '' is a blank line. Awards 1-4 render as one paragraph.
+select results_eq(
+  $$ select sort_order,
+            array(select split_part(l, ' ', 1)
+                    from unnest(string_to_array(description_vn, E'\n')) with ordinality as u(l, n)
+                   order by n)
+       from public.awards order by sort_order $$,
+  $$ values (1, array['Giải']),
+            (2, array['Giải']),
+            (3, array['Giải']),
+            (4, array['Giải']),
+            (5, array['Giải', '', 'Trong']),
+            (6, array['Giải', 'Họ', '', 'Không', 'MVP']) $$,
+  'VN descriptions break into lines exactly where the Figma renders do'
+);
+select is(
+  (select description_vn from public.awards where sort_order = 1),
+  'Giải thưởng Top Talent vinh danh những cá nhân xuất sắc toàn diện – những người không ngừng khẳng định năng lực chuyên môn vững vàng, hiệu suất công việc vượt trội, luôn mang lại giá trị vượt kỳ vọng, được đánh giá cao bởi khách hàng và đồng đội. Với tinh thần sẵn sàng nhận mọi nhiệm vụ tổ chức giao phó, họ luôn là nguồn cảm hứng, thúc đẩy động lực và tạo ảnh hưởng tích cực đến cả tập thể.',
+  'Top Talent VN description is one paragraph, verbatim (web render zFYDgyj_pD)'
+);
+select is(
+  (select description_vn from public.awards where sort_order = 6),
+  E'Giải thưởng MVP vinh danh cá nhân xuất sắc nhất năm – gương mặt tiêu biểu đại diện cho toàn bộ tập thể Sun*.\nHọ là người đã thể hiện năng lực vượt trội, tinh thần cống hiến bền bỉ, và tầm ảnh hưởng sâu rộng, để lại dấu ấn mạnh mẽ trong hành trình của Sun* suốt năm qua.\n\nKhông chỉ nổi bật bởi hiệu suất và kết quả công việc, họ còn là nguồn cảm hứng lan tỏa – thông qua suy nghĩ, hành động và ảnh hưởng tích cực của mình đối với tập thể.\nMVP là người hội tụ đầy đủ phẩm chất của người Sun* ưu tú, đồng thời mang trên mình trọng trách lớn lao: trở thành hình mẫu đại diện cho con người và tinh thần Sun*, góp phần dẫn dắt tập thể vươn tới những đỉnh cao mới.',
+  'MVP VN description carries its line breaks and blank line, verbatim (render award-mvp-top.png)'
+);
+select is_empty(
+  $$ select sort_order from public.awards
+      where regexp_count(description_en, E'\n') <> regexp_count(description_vn, E'\n')
+         or regexp_count(description_ja, E'\n') <> regexp_count(description_vn, E'\n')
+         or regexp_count(description_en, E'\n\n') <> regexp_count(description_vn, E'\n\n')
+         or regexp_count(description_ja, E'\n\n') <> regexp_count(description_vn, E'\n\n') $$,
+  'EN and JA descriptions follow the VN paragraph structure'
+);
+select is_empty(
+  $$ select sort_order from public.awards
+      where description_vn ~ E'[ \t]\n|\n[ \t]|\n\n\n'
+         or description_en ~ E'[ \t]\n|\n[ \t]|\n\n\n'
+         or description_ja ~ E'[ \t]\n|\n[ \t]|\n\n\n' $$,
+  'no description line starts or ends with a space, and no break is longer than one blank line'
+);
 select throws_ok(
   $$ insert into public.awards (sort_order, image_key, name_vn, description_vn) values (99, 'x', 'x', 'x') $$,
   '42501', 'permission denied for table awards', 'authenticated cannot INSERT awards');
@@ -112,6 +174,25 @@ select throws_ok($$ delete from public.awards $$,
   '42501', 'permission denied for table awards', 'authenticated cannot DELETE awards');
 select throws_ok($$ truncate public.awards $$,
   '42501', 'permission denied for table awards', 'authenticated cannot TRUNCATE awards');
+
+-- ── Quantity constraints (FR-007), tried as the table owner so RLS and grants are out of the way ──
+reset role;
+select throws_ok(
+  $$ insert into public.awards (sort_order, image_key, name_vn, description_vn, quantity, quantity_unit_vn)
+     values (950, 'x', 'x', 'x', null, 'Cá nhân') $$,
+  '23502', null, 'awards.quantity rejects null');
+select throws_ok(
+  $$ insert into public.awards (sort_order, image_key, name_vn, description_vn, quantity, quantity_unit_vn)
+     values (951, 'x', 'x', 'x', 0, 'Cá nhân') $$,
+  '23514', null, 'awards.quantity rejects 0');
+select throws_ok(
+  $$ insert into public.awards (sort_order, image_key, name_vn, description_vn, quantity, quantity_unit_vn)
+     values (952, 'x', 'x', 'x', -1, 'Cá nhân') $$,
+  '23514', null, 'awards.quantity rejects a negative number');
+select throws_ok(
+  $$ insert into public.awards (sort_order, image_key, name_vn, description_vn, quantity, quantity_unit_vn)
+     values (953, 'x', 'x', 'x', 1, null) $$,
+  '23502', null, 'awards.quantity_unit_vn rejects null');
 
 select * from finish();
 rollback;

@@ -34,6 +34,7 @@ class SaaAppDriver : TestRule {
 
     val device: UiDevice = UiDevice.getInstance(instrumentation)
     val screens = SaaScreens(compose, app)
+    val awards = AwardsScreenDriver(compose, screens)
     val coveredLogin = CoveredLoginScreen(compose, screens)
     val picker = GoogleAccountPickerDriver(device)
     val goTrue = GoTrueTestClient(app)

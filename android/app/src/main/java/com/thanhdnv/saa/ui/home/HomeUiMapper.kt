@@ -61,29 +61,27 @@ object HomeUiMapper {
         )
     }
 
+    /**
+     * Line breaks in a description (`\n`, `\r\n`, with any padding spaces) are for the Awards screen; the Home card shows
+     * each run as one space.
+     */
+    private val newlineRuns = Regex("""\s*[\r\n]+\s*""")
+
     private fun awardsContent(awards: List<AwardRecord>, language: AppLanguage, resolveImage: (String) -> Int) =
         if (awards.isEmpty()) {
             AwardsBlockUi.NoAwards
         } else {
             AwardsBlockUi.Content(
-                awards.zip(uniqueKeys(awards.map { it.imageKey })) { award, key ->
+                awards.map { award ->
                     AwardCardUi(
-                        key = key,
+                        key = award.id,
                         imageRes = resolveImage(award.imageKey),
                         name = award.name.pick(language),
-                        description = award.description.pick(language),
+                        description = award.description.pick(language).replace(newlineRuns, " ").trim(),
                     )
                 },
             )
         }
-
-    /** The card list keys its items by these and `image_key` is not unique in the table: repeats get "#2", "#3"... */
-    private fun uniqueKeys(imageKeys: List<String>): List<String> {
-        val used = HashSet<String>()
-        return imageKeys.map { base ->
-            generateSequence(1) { it + 1 }.map { n -> if (n == 1) base else "$base#$n" }.first(used::add)
-        }
-    }
 
     private fun <T : Any, R> BlockState<T>.toBlock(
         spinner: R,

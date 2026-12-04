@@ -2,7 +2,7 @@
 
 **Project**: SAA Mock Project — ứng dụng Android (Kotlin + Jetpack Compose) cùng backend Supabase chạy local
 **Generated**: 2026-12-02
-**Analysis Scope**: Màn Login (MoMorph [iOS] Login 8HGlvYGJWq), màn Home SAA 2025 (MoMorph [iOS] Home OuH1BUTYT0, thay Home tạm) và màn Profile tạm; đăng ký lúc promote từ bản nháp spec (cả ba màn đã có code trên nhánh `feat/home-saa`).
+**Analysis Scope**: Màn Login (MoMorph [iOS] Login 8HGlvYGJWq), màn Home SAA 2025 (MoMorph [iOS] Home OuH1BUTYT0, thay Home tạm) màn Profile tạm và màn Awards (MoMorph [iOS] Award_MVP b2BuS8HYIt); đăng ký lúc promote từ bản nháp spec (cả bốn màn đã có code trên nhánh `feat/home-awards`).
 
 **Code Format**: All codes MUST follow `SCR###_NameSlug` format (e.g., SCR001_LoginForm, SCR002_Dashboard) | `SCR###/REG###` for region-scoped references within a composite screen
 
@@ -17,6 +17,7 @@
 | SCR001_Login | Login | composite | TBD (draft) | TBD (draft) |
 | SCR002_Home | Home | composite | TBD (draft) | TBD (draft) |
 | SCR003_Profile | Profile | composite | TBD (draft) | TBD (draft) |
+| SCR004_Awards | Awards | composite | TBD (draft) | TBD (draft) |
 
 ---
 
@@ -45,7 +46,7 @@
 
 **Feature:** F003 — Home Event Overview (khung màn); F002 — Display Language Selection (vùng REG001); F004 — Award Catalog (vùng REG002)
 **Route:** home (nav route trong app Android)
-**Description:** Home SAA 2025 cho Sunner đã đăng nhập (MoMorph [iOS] Home OuH1BUTYT0, cuộn dọc, kéo để làm mới): header (logo SAA, ô chọn ngôn ngữ, tìm kiếm, chuông), hero ROOT FURTHER với đếm ngược DAYS/HOURS/MINUTES, thời gian, địa điểm, ghi chú tường thuật lấy từ bảng `event`, đoạn chủ đề Root Further, khối Awards, khối Sun* Kudos, nút nổi, thanh tab dưới (SAA 2025, Awards, Kudos, Profile). Đích chưa có hiện snackbar "Sắp ra mắt"; lỗi tải dùng một popup chung có Đóng và Thử lại. Thay cho Home tạm (email + Logout đã chuyển sang SCR003_Profile).
+**Description:** Home SAA 2025 cho Sunner đã đăng nhập (MoMorph [iOS] Home OuH1BUTYT0, cuộn dọc, kéo để làm mới): header (logo SAA, ô chọn ngôn ngữ, tìm kiếm, chuông), hero ROOT FURTHER với đếm ngược DAYS/HOURS/MINUTES, thời gian, địa điểm, ghi chú tường thuật lấy từ bảng `event`, đoạn chủ đề Root Further, khối Awards, khối Sun* Kudos, nút nổi, thanh tab dưới (SAA 2025, Awards, Kudos, Profile). Header ghim ở trên cùng, trang cuộn dưới header. ABOUT AWARD, "Chi tiết" của thẻ giải và tab Awards mở màn Awards; đích chưa có (ABOUT KUDOS, tìm kiếm, chuông, tab Kudos, Kudos "Chi tiết", nút nổi) hiện snackbar "Sắp ra mắt"; lỗi tải dùng một popup chung có Đóng và Thử lại. Thay cho Home tạm (email + Logout đã chuyển sang SCR003_Profile).
 **States:** loading, refreshing, error-popup, error-dismissed, refresh-error-popup, empty, success (loaded), countdown-zero, session-rejected, coming-soon, awards-region (theo F004: loading, empty, error)
 **Type**: composite
 
@@ -53,6 +54,7 @@
 
 - SCR001_Login: Login (navigation, đăng nhập thành công thì vào Home; phiên bị từ chối thì về Login sau khi bấm OK)
 - SCR003_Profile: Profile tạm (navigation, tab Profile mở Profile; tab SAA 2025 hoặc Back ở Profile thì về Home)
+- SCR004_Awards: Awards (navigation, tab Awards, ABOUT AWARD hoặc "Chi tiết" của thẻ giải mở Awards; tab SAA 2025 hoặc Back ở Awards thì về Home)
 
 ### Regions
 
@@ -74,6 +76,7 @@
 ### Related Screens
 
 - SCR002_Home: Home (navigation, tab SAA 2025 hoặc Back hệ thống thì về Home)
+- SCR004_Awards: Awards (navigation, tab Awards mở Awards; giữ giải và vị trí cuộn đang có)
 - SCR001_Login: Login (navigation, sau khi xác nhận đăng xuất hoặc phiên hết hạn)
 
 ### Regions
@@ -81,3 +84,25 @@
 | Code | Label | Owner | Independence Signals |
 |------|-------|-------|---------------------|
 | REG001 | Ô chọn ngôn ngữ ở header dùng chung với Home (cờ + mã + mũi tên) | F002_DisplayLanguage | distinct business workflow (chọn và lưu ngôn ngữ hiển thị, DataStore); không cần xác thực |
+
+---
+
+## SCR004_Awards
+
+**Feature:** F004 — Award Catalog (khung màn); F002 — Display Language Selection (vùng REG001)
+**Route:** tab Awards của vỏ đã đăng nhập (không có nav route riêng; mở bằng tab Awards, ABOUT AWARD hoặc "Chi tiết" trên thẻ giải ở Home)
+**Description:** Hệ thống giải thưởng SAA 2025 (MoMorph [iOS] Award_* b2BuS8HYIt và 4 màn cùng khuôn): header ghim (logo SAA, ô chọn ngôn ngữ, tìm kiếm, chuông), banner KUDOS, tiêu đề "Hệ thống giải thưởng SAA 2025", ô chọn giải (popup menu), ảnh giải, tên, mô tả giữ ngắt đoạn, số lượng + đơn vị, 1..n dòng giá trị giải (định dạng tiền theo ngôn ngữ), khối Sun* Kudos, thanh tab dưới với tab Awards đang chọn. Dữ liệu từ `awards` + `award_prizes` (RLS chỉ đọc), tải riêng lần đầu mở tab trong phiên.
+**States:** loading, refreshing, error-popup, error-dismissed, empty, success (loaded), selector-open, stale-selection-fallback, scrolled (nền header), session-rejected, coming-soon
+**Type**: composite
+
+### Related Screens
+
+- SCR002_Home: Home (navigation, tab SAA 2025 hoặc Back hệ thống thì về Home; ABOUT AWARD và "Chi tiết" trên thẻ giải mở Awards)
+- SCR003_Profile: Profile tạm (navigation, tab Profile)
+- SCR001_Login: Login (navigation, phiên hết hạn thì về Login sau khi bấm OK)
+
+### Regions
+
+| Code | Label | Owner | Independence Signals |
+|------|-------|-------|---------------------|
+| REG001 | Ô chọn ngôn ngữ ở header (cờ + mã + mũi tên) | F002_DisplayLanguage | distinct business workflow (chọn và lưu ngôn ngữ hiển thị, DataStore); dùng lại đúng `LanguageSelector` của Login |

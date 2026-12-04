@@ -59,6 +59,7 @@ class HomeViewModel(
         state = _state,
         select = { it.event },
         write = { state, event -> state.copy(event = event) },
+        sessionReady = authRepository::awaitSessionReady,
         fetch = eventRepository::loadEvent,
         isSessionRejected = ::isSessionRejected,
     )
@@ -67,6 +68,7 @@ class HomeViewModel(
         state = _state,
         select = { it.awards },
         write = { state, awards -> state.copy(awards = awards) },
+        sessionReady = authRepository::awaitSessionReady,
         fetch = awardRepository::loadAwards,
         isSessionRejected = ::isSessionRejected,
     )

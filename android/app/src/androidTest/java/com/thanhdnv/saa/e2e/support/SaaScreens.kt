@@ -183,7 +183,7 @@ class SaaScreens(private val compose: ComposeTestRule, private val context: Cont
 
     private val loginButton = hasText(LOGIN_LABEL) and hasClickAction()
 
-    private fun bottomTab(label: String) =
+    internal fun bottomTab(label: String) =
         SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab) and hasAnyDescendant(hasText(label))
 
     private fun profileLogoutButton(language: AppLanguage) =

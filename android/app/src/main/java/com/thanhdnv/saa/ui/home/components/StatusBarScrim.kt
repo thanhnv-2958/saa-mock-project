@@ -10,7 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
-private const val SCRIM_ALPHA = 0.7f
+/** Opacity of the status-bar veil, shared with the pinned header's backdrop so the two read as one band. */
+internal const val SCRIM_ALPHA = 0.7f
 
 /**
  * Dark veil exactly the height of the status bar, in the app background colour, drawn over the scrolling content so the

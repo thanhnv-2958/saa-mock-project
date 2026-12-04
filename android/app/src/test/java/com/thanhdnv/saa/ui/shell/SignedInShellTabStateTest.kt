@@ -18,7 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-/** Selected tab of the signed-in shell (F001 SM-002, DEC-008..010): in memory only, Home on every session entry. */
+/** Selected tab of the signed-in shell (F001 SM-002, DEC-008..010): in memory only, Home on every session entry and exit. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SignedInShellTabStateTest {
     private val dispatcher = StandardTestDispatcher()
@@ -55,13 +55,26 @@ class SignedInShellTabStateTest {
     }
 
     @Test
-    fun `back from profile returns to home`() = runTest(dispatcher) {
-        viewModel.onTabSelected(SelectedTab.Profile)
-
-        viewModel.onBackFromProfile()
+    fun `the awards tab opens awards and the home tab returns to home`() = runTest(dispatcher) {
+        viewModel.onTabSelected(SelectedTab.Awards)
         advanceUntilIdle()
+        assertEquals(SelectedTab.Awards, selectedTab)
 
+        viewModel.onTabSelected(SelectedTab.Home)
+        advanceUntilIdle()
         assertEquals(SelectedTab.Home, selectedTab)
+    }
+
+    @Test
+    fun `back from profile or awards returns to home`() = runTest(dispatcher) {
+        for (tab in listOf(SelectedTab.Profile, SelectedTab.Awards)) {
+            viewModel.onTabSelected(tab)
+
+            viewModel.onBack()
+            advanceUntilIdle()
+
+            assertEquals("Back from $tab", SelectedTab.Home, selectedTab)
+        }
     }
 
     @Test
@@ -75,15 +88,18 @@ class SignedInShellTabStateTest {
 
     @Test
     fun `a new sign-in after the session ended starts on home`() = runTest(dispatcher) {
-        viewModel.onTabSelected(SelectedTab.Profile)
-        advanceUntilIdle()
+        for (tab in listOf(SelectedTab.Profile, SelectedTab.Awards)) {
+            viewModel.onTabSelected(tab)
+            advanceUntilIdle()
 
-        repository.sessionState.value = AuthSessionState.SignedOut
-        advanceUntilIdle()
-        repository.sessionState.value = AuthSessionState.SignedIn(EMAIL)
-        advanceUntilIdle()
+            repository.sessionState.value = AuthSessionState.SignedOut
+            advanceUntilIdle()
+            assertEquals("Signed out from $tab", SelectedTab.Home, selectedTab) // ready before the shell shows again
+            repository.sessionState.value = AuthSessionState.SignedIn(EMAIL)
+            advanceUntilIdle()
 
-        assertEquals(SelectedTab.Home, selectedTab)
+            assertEquals("Signed in after $tab", SelectedTab.Home, selectedTab)
+        }
     }
 
     @Test
@@ -106,8 +122,8 @@ class SignedInShellTabStateTest {
     fun `switching tabs never checks the session, while each foreground checks it once`() = runTest(dispatcher) {
         viewModel.onTabSelected(SelectedTab.Profile)
         viewModel.onTabSelected(SelectedTab.Home)
-        viewModel.onTabSelected(SelectedTab.Profile)
-        viewModel.onBackFromProfile()
+        viewModel.onTabSelected(SelectedTab.Awards)
+        viewModel.onBack()
         viewModel.onTabSelected(SelectedTab.Profile)
         advanceUntilIdle()
         assertEquals(0, repository.validateCalls)

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MoMorph MM_MEDIA_IC Diamond 6885:10775 ([iOS] Award_MVP) (24x24 box, white, drawn as is) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 16,9.003 H 19 L 14,16.003 M 10,9.003 H 14 L 12,17.003 M 5,9.003 H 8 L 10,16.003 M 15,4.003 H 17 L 19,7.003 H 16 M 11,4.003 H 13 L 14,7.003 H 10 M 7,4.003 H 9 L 8,7.003 H 5 M 6,2.003 L 2,8.003 L 12,22.003 L 22,8.003 L 18,2.003 H 6 Z" />
+</vector>

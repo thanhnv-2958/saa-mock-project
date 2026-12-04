@@ -109,8 +109,15 @@ internal class RecordingIdTokenProvider : GoogleIdTokenProvider {
     }
 }
 
-/** One app process: client + repository over shared storage. Build another over the same storage = restart. */
-internal class AuthStack(storage: SessionManager, goTrue: FakeGoTrue) {
+/**
+ * One app process: client + repository over shared storage. Build another over the same storage = restart.
+ * [sessionReadyWait] is how long a data load waits for the session (`awaitSessionReady`).
+ */
+internal class AuthStack(
+    storage: SessionManager,
+    goTrue: FakeGoTrue,
+    sessionReadyWait: Duration = SupabaseAuthRepository.SESSION_READY_WAIT,
+) {
     val manager = DeferredDeleteSessionManager(storage)
     val client: SupabaseClient = SupabaseClientFactory.create(
         supabaseUrl = "http://supabase.test:54321",
@@ -121,7 +128,7 @@ internal class AuthStack(storage: SessionManager, goTrue: FakeGoTrue) {
     )
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val credentials = RecordingIdTokenProvider()
-    val repository = SupabaseAuthRepository(client.auth, manager, credentials, scope)
+    val repository = SupabaseAuthRepository(client.auth, manager, credentials, scope, sessionReadyWait)
 
     suspend fun awaitState(expected: AuthSessionState, timeout: Duration = 5.seconds) {
         withTimeout(timeout) { repository.sessionState.first { it == expected } }
