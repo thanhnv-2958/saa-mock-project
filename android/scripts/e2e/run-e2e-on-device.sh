@@ -39,20 +39,22 @@ pinned_tests() {
     OfflineColdStartJourney) echo 3 ;; # journey steps, one am instrument each
     RevokedSessionJourney) echo 2 ;;
     LanguageJourney) echo 2 ;;
+    AwardsE2ETest) echo 3 ;;
+    ColdStartSessionJourney) echo 2 ;; # journey steps: a cold start with a stored session (C-1)
     *) die "no pinned test count for $1" ;;
   esac
 }
 E2E_TEST_DIR="$ANDROID_DIR/app/src/androidTest/java/com/thanhdnv/saa/e2e"
 verify_pins() {
   local cls file found
-  for cls in SignInE2ETest LogoutE2ETest HomeContentE2ETest OfflineColdStartJourney RevokedSessionJourney LanguageJourney; do
+  for cls in SignInE2ETest LogoutE2ETest HomeContentE2ETest AwardsE2ETest OfflineColdStartJourney RevokedSessionJourney LanguageJourney ColdStartSessionJourney; do
     file="$E2E_TEST_DIR/$cls.kt"
     case "$cls" in *Journey) found="$(grep -c '@E2EJourneyStep' "$file" || true)" ;; *) found="$(grep -c '^    @Test' "$file" || true)" ;; esac
     [ "$found" = "$(pinned_tests "$cls")" ] || die "$cls has $found tests in source, pinned $(pinned_tests "$cls"): update the pin"
   done
 }
 ok_line() { if [ "$1" = 1 ]; then echo "OK (1 test)"; else echo "OK ($1 tests)"; fi; }
-ONE_PROCESS_TESTS=$(( $(pinned_tests SignInE2ETest) + $(pinned_tests LogoutE2ETest) + $(pinned_tests HomeContentE2ETest) ))
+ONE_PROCESS_TESTS=$(( $(pinned_tests SignInE2ETest) + $(pinned_tests LogoutE2ETest) + $(pinned_tests HomeContentE2ETest) + $(pinned_tests AwardsE2ETest) ))
 
 log() { printf '[e2e %s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 die() { log "ABORT: $*"; exit 2; }
@@ -183,6 +185,12 @@ journey_j3() {
   step LanguageJourney step2_coldStart_keepsEnglish_inHomeBothDialogsAndLogin
 }
 
+journey_j4() {
+  step ColdStartSessionJourney step1_signIn_thenHandOverTheSession
+  [ "$STEP_OK" = 1 ] || return 0
+  step ColdStartSessionJourney step2_coldStartWithStoredSession_showsHomeData_withNoPopup_andAwardsData
+}
+
 case "$ONLY" in
   "")
     adbs shell am force-stop "$APP_ID"
@@ -190,12 +198,14 @@ case "$ONLY" in
     journey_j1
     journey_j2
     journey_j3
+    journey_j4
     ;;
   OfflineColdStartJourney) journey_j1 ;;
   RevokedSessionJourney) journey_j2 ;;
   LanguageJourney) journey_j3 ;;
+  ColdStartSessionJourney) journey_j4 ;;
   *#*) step "${ONLY%%#*}" "${ONLY#*#}" ;;
-  SignInE2ETest|LogoutE2ETest|HomeContentE2ETest)
+  SignInE2ETest|LogoutE2ETest|HomeContentE2ETest|AwardsE2ETest)
     adbs shell am force-stop "$APP_ID"; instrument "$ONLY" "$(pinned_tests "$ONLY")" -e class "$E2E_PKG.$ONLY" ;;
   *) die "--only $ONLY is not a known E2E class, Class#method or journey" ;;
 esac
