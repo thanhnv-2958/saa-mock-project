@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-02T06:06:28Z",
-  "plan": "261202-1026-home-screen",
+  "generated_at": "2026-12-03T07:01:34Z",
+  "plan": "261203-0945-awards-screen",
   "features": [
     {
       "fcode": "F001",
@@ -30,7 +30,8 @@
         "screens": [
           "SCR001/REG001",
           "SCR002/REG001",
-          "SCR003/REG001"
+          "SCR003/REG001",
+          "SCR004/REG001"
         ],
         "user_stories": [],
         "routes": [],
@@ -64,7 +65,8 @@
       "type": "mixed",
       "related": {
         "screens": [
-          "SCR002/REG002"
+          "SCR002/REG002",
+          "SCR004_Awards"
         ],
         "user_stories": [],
         "routes": [],

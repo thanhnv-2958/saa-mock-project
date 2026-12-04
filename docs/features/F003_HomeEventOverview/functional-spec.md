@@ -1,7 +1,7 @@
 ---
 status: draft
 authored_by: takumi
-created: 2026-12-02
+created: 2026-12-03
 lang: vi
 ---
 
@@ -11,9 +11,9 @@ lang: vi
 ## 1. Overview
 
 **Problem:** Sunner đã đăng nhập cần một điểm xuất phát duy nhất để nắm tình hình sự kiện SAA 2025 (còn bao lâu, ở đâu, khi nào, xem tường thuật ở đâu) và đi tới các mục khác của app. Home tạm hiện tại chỉ có email và nút đăng xuất nên không phục vụ được nhu cầu này.
-**Solution:** Home chính thức dựng theo thiết kế MoMorph: hero ROOT FURTHER với bộ đếm ngược, thời gian, địa điểm, ghi chú tường thuật (lấy từ dữ liệu sự kiện trên Supabase), đoạn giới thiệu chủ đề, khối Kudos, header, nút nổi và thanh tab dưới. Lỗi tải dữ liệu hiện trong một popup có "Đóng" và "Thử lại"; kéo xuống trên Home để tải lại. Mọi đích chưa xây hiện thông báo "Sắp ra mắt" và để Sunner ở lại Home.
-**Scope:** Khung màn Home (header, hero và đếm ngược, đoạn Root Further, khối Kudos, nút nổi, thanh tab dưới, thông báo "Sắp ra mắt") cùng dữ liệu sự kiện: bảng `event` một dòng, chỉ đọc cho người đã đăng nhập. Feature này cũng sở hữu thao tác kéo để làm mới của Home (tải lại cả khối event lẫn khối Awards) và popup lỗi tải dùng chung cho hai khối. Khung màn này thay thế Home tạm cũ (SCR002_Home).
-**Non-Scope:** Khối Awards (thuộc F004; F004 chỉ đưa trạng thái tải của mình vào popup lỗi chung), ô chọn ngôn ngữ trong header (thuộc F002), lớp vỏ đã đăng nhập, trạng thái tab đang chọn, nút Back, màn Profile tạm, đăng xuất, kiểm tra phiên khi quay lại foreground và hộp thoại phiên hết hạn (thuộc F001); mọi màn đích chưa có (Awards, Kudos, tìm kiếm, thông báo, gửi Kudos); hệ thống thông báo thật; bộ nhớ đệm ngoại tuyến cho dữ liệu sự kiện.
+**Solution:** Home chính thức dựng theo thiết kế MoMorph: hero ROOT FURTHER với bộ đếm ngược, thời gian, địa điểm, ghi chú tường thuật (lấy từ dữ liệu sự kiện trên Supabase), đoạn giới thiệu chủ đề, khối Kudos, header, nút nổi và thanh tab dưới. Lỗi tải dữ liệu hiện trong một popup có "Đóng" và "Thử lại"; kéo xuống trên Home để tải lại. Nút ABOUT AWARD mở màn Awards (SCR004_Awards) ở giải đầu tiên, cuộn lên đầu; các đích còn chưa xây (ABOUT KUDOS, Chi tiết của Kudos, nút nổi, tìm kiếm, chuông, tab Kudos) vẫn hiện thông báo "Sắp ra mắt" và để Sunner ở lại Home. Home giữ lần tải event và Awards của riêng mình; màn Awards tải dữ liệu riêng nên không làm đổi trạng thái của Home.
+**Scope:** Khung màn Home (header, hero và đếm ngược, đoạn Root Further, khối Kudos, nút nổi, thanh tab dưới, thông báo "Sắp ra mắt") cùng dữ liệu sự kiện: bảng `event` một dòng, chỉ đọc cho người đã đăng nhập. Feature này cũng sở hữu thao tác kéo để làm mới của Home (tải lại cả khối event lẫn khối Awards của Home), popup lỗi tải dùng chung cho hai khối đó, và việc nút ABOUT AWARD đưa Sunner sang màn Awards. Header, thanh tab dưới và khối Kudos của feature này được màn Awards dùng lại nguyên, không sao chép. Khung màn này thay thế Home tạm cũ (SCR002_Home).
+**Non-Scope:** Khối Awards trên Home (thuộc F004; F004 chỉ đưa trạng thái tải của mình vào popup lỗi chung của Home), nội dung màn Awards và lần tải riêng của màn Awards (thuộc F004), nút "Chi tiết" của thẻ giải (thuộc F004), ô chọn ngôn ngữ trong header (thuộc F002), lớp vỏ đã đăng nhập, trạng thái tab đang chọn (kể cả tab Awards), nút Back, giải đang chọn và vị trí cuộn của Awards khi đổi tab, màn Profile tạm, đăng xuất, kiểm tra phiên khi quay lại foreground và hộp thoại phiên hết hạn (thuộc F001); mọi màn đích chưa có (Kudos, tìm kiếm, thông báo, gửi Kudos); hệ thống thông báo thật; bộ nhớ đệm ngoại tuyến cho dữ liệu sự kiện.
 
 **Actors**
 
@@ -25,12 +25,16 @@ lang: vi
 
 | ID | Capability | What the user can do | User Stories | Requirements | Business Rules | Screens |
 |----|------------|------------------------|-----------------|---------------|-------------------|---------|
-| CAP-01 | Event Info and Countdown | Xem hero sự kiện với đếm ngược, thời gian, địa điểm, ghi chú tường thuật; xử lý lỗi tải bằng popup (Đóng hoặc Thử lại) | US001, US002, US003 | FR-001, FR-002, FR-201, FR-202, FR-203, FR-204, FR-205, FR-206, FR-213, FR-214, FR-215, FR-601 | BR-001, BR-002, BR-003, BR-005, BR-006, BR-007, DEC-001, DEC-002, DEC-006, DEC-007, SM-001 | SCR002_Home |
-| CAP-02 | Home Navigation Shell and Intro Content | Đọc đoạn giới thiệu chủ đề và Kudos; dùng header, nút nổi, thanh tab dưới; kéo xuống để tải lại; thấy "Sắp ra mắt" khi bấm đích chưa có | US004, US005, US006, US007 | FR-101, FR-102, FR-103, FR-104, FR-207, FR-208, FR-209, FR-210, FR-211, FR-212, FR-401, FR-402, FR-403 | BR-004, BR-008, DEC-003, DEC-004, DEC-005 | — |
+| CAP-01 | Event Info and Countdown | Xem hero sự kiện với đếm ngược, thời gian, địa điểm, ghi chú tường thuật; xử lý lỗi tải bằng popup (Đóng hoặc Thử lại) | US001, US002, US003 | FR-001, FR-002, FR-201, FR-202, FR-203, FR-204, FR-205, FR-206, FR-213, FR-214, FR-215, FR-216, FR-601 | BR-001, BR-002, BR-003, BR-005, BR-006, BR-007, DEC-001, DEC-002, DEC-006, DEC-007, SM-001 | SCR002_Home |
+| CAP-02 | Home Navigation Shell and Intro Content | Đọc đoạn giới thiệu chủ đề và Kudos; dùng header, nút nổi, thanh tab dưới (tab Awards mở màn Awards); bấm ABOUT AWARD để mở màn Awards ở giải đầu tiên; kéo xuống để tải lại; thấy "Sắp ra mắt" khi bấm đích chưa có | US004, US005, US006, US007, US008 | FR-101, FR-102, FR-103, FR-104, FR-105, FR-207, FR-208, FR-209, FR-210, FR-211, FR-212, FR-217, FR-401, FR-402, FR-403, FR-404 | BR-004, BR-008, BR-009, DEC-003, DEC-004, DEC-005, DEC-008, DEC-009 | — |
 
 ## 3. Open Decisions
 
-None — no unresolved domain confirmations.
+Không còn xác nhận nghiệp vụ nào đang mở. Một quyết định đổi so với bản đã ship được ghi lại dưới đây.
+
+| D### | Decision | Default proposal | Rationale | Blocks work |
+|------|----------|-------------------|-----------|--------------|
+| D008 | Header của Home cuộn cùng nội dung hay ghim ở trên cùng | **Đã chốt, đổi so với bản đã ship** (clarifications.md, Session 2026-12-03 (spec gaps, Stage 1.5 Step 3), quyết định của người dùng; thay mặc định "(4) header cuộn cùng nội dung" của plan home-screen): ghim ở trên cùng, đồng bộ với Awards (F004); Profile không đổi (header đã cố định phía trên thân). Trong suốt ở đầu trang; khi nội dung đã cuộn lên dưới header thì có lớp nền bán trong suốt màu nền ứng dụng phía sau, liền với lớp phủ thanh trạng thái hiện có (FR-217, DEC-009). Chỉ báo kéo để làm mới vẫn thấy được ngay dưới header. Lệch thiết kế đã được chấp nhận | Ô chọn ngôn ngữ, tìm kiếm, chuông luôn dùng được khi đang cuộn | no |
 
 Các điểm D001 đến D007 của bản nháp trước đã được chốt trong `clarifications.md` (Session 2026-12-02, spec gaps) và đã áp vào các mục bên dưới.
 
@@ -44,7 +48,8 @@ Các điểm D001 đến D007 của bản nháp trước đã được chốt tr
 - **FR-101** Home là màn Sunner thấy đầu tiên sau khi đăng nhập thành công hoặc khi mở app có phiên đã lưu.
 - **FR-102** Tab "SAA 2025" luôn ở trạng thái đang chọn trên Home; bấm vào không có tác dụng gì (trạng thái tab đang chọn do F001 giữ).
 - **FR-103** Tab Profile mở màn Profile tạm (do F001 cung cấp).
-- **FR-104** Nút Back trên Home thoát app; Back trên Profile tạm về Home (do F001 xử lý).
+- **FR-104** Nút Back trên Home thoát app; Back trên Profile tạm và Back trên Awards về Home (do F001 xử lý).
+- **FR-105** Tab Awards mở màn Awards, thay cho thông báo "Sắp ra mắt" trước đây (tab và trạng thái tab đang chọn do F001 cung cấp; màn Awards do F004 sở hữu).
 
 ### Home (2xx)
 - **FR-201** Hero hiện logo ROOT FURTHER, nhãn "Coming soon", ba ô DAYS / HOURS / MINUTES, dòng Thời gian, dòng Địa điểm, ghi chú tường thuật, nút ABOUT AWARD và nút ABOUT KUDOS.
@@ -55,18 +60,21 @@ Các điểm D001 đến D007 của bản nháp trước đã được chốt tr
 - **FR-206** Khi chưa có dữ liệu và đang tải, spinner thay cho ba ô đếm ngược và ba dòng thông tin (logo và nhãn "Coming soon" vẫn hiện); khi đã có dữ liệu và đang làm mới, nội dung giữ nguyên và chỉ có chỉ báo kéo để làm mới ở đầu trang; khi tải lỗi thì hiện popup có nút "Đóng" và "Thử lại"; nếu cả khối event và khối Awards cùng lỗi thì chỉ một popup chung, và Thử lại chỉ tải lại phần đã lỗi.
 - **FR-207** Đoạn mô tả chủ đề Root Further hiển thị tĩnh theo ngôn ngữ đang chọn.
 - **FR-208** Khối Sun* Kudos luôn hiện: nhãn "Phong trào ghi nhận", tiêu đề "Sun* Kudos", banner KUDOS, "ĐIỂM MỚI CỦA SAA 2025", đoạn mô tả (giữ nguyên văn thiết kế) và nút Chi tiết.
-- **FR-209** Header hiện logo SAA, ô chọn ngôn ngữ (F002), nút tìm kiếm và chuông thông báo, cuộn cùng nội dung; chấm đỏ của chuông ẩn.
+- **FR-209** Header hiện logo SAA, ô chọn ngôn ngữ (F002), nút tìm kiếm và chuông thông báo, ghim ở trên cùng màn và không cuộn theo nội dung (xem FR-217); chấm đỏ của chuông ẩn.
 - **FR-210** Home chừa một vùng cho khối Awards do F004 cung cấp, nằm giữa đoạn chủ đề và khối Kudos.
 - **FR-211** Nút nổi gồm hai phần (bút và biểu tượng Kudos) chỉ có trên Home, luôn nằm đè lên nội dung khi cuộn; Profile tạm không có nút nổi.
 - **FR-212** Thanh tab dưới cố định, gồm bốn tab: SAA 2025, Awards, Kudos, Profile.
-- **FR-213** Dữ liệu event và Awards được tải một lần khi vào lớp vỏ đã đăng nhập, sau đó chỉ tải lại khi kéo để làm mới hoặc bấm Thử lại; chuyển tab Home và Profile giữ nguyên dữ liệu cùng vị trí cuộn; quay lại app từ nền không tải lại.
+- **FR-213** Dữ liệu event và Awards của Home được tải một lần khi vào lớp vỏ đã đăng nhập, sau đó chỉ tải lại khi kéo để làm mới hoặc bấm Thử lại; chuyển sang Profile hoặc Awards rồi về Home giữ nguyên dữ liệu cùng vị trí cuộn của Home; quay lại app từ nền không tải lại.
 - **FR-214** Khi máy chủ trả về lỗi phiên hết hạn trong lúc tải, app chuyển sang hộp thoại phiên hết hạn của F001 và không hiện popup lỗi tải.
 - **FR-215** Nếu lỗi khi chưa có dữ liệu, sau khi bấm "Đóng" phần đã lỗi vẫn trống: ba ô đếm ngược hiện "--", ba dòng thông tin để trống, kèm gợi ý nhỏ "Kéo xuống để tải lại" tại khối đó; nếu làm mới lỗi khi đang có dữ liệu thì sau "Đóng" dữ liệu cũ vẫn hiển thị, không có trạng thái trống và không có gợi ý; lần lỗi mới hiện lại popup.
+- **FR-216** Màn Awards có lần tải dữ liệu riêng do F004 sở hữu: mở tab Awards, lỗi, Thử lại hay kéo để làm mới trên Awards không đọc, đổi hay xoá dữ liệu và trạng thái lỗi của Home, và không bật popup lỗi của Home; ngược lại Home không làm đổi dữ liệu của Awards.
+- **FR-217** Header của Home ghim ở trên cùng, không cuộn theo nội dung *(đổi so với bản đã ship: trước đây cuộn cùng nội dung; header của Awards cũng ghim, do F004 khai báo khung màn; Profile không đổi)*. Ở đầu trang header trong suốt đúng thiết kế; khi nội dung đã cuộn lên dưới header thì có lớp nền bán trong suốt màu nền ứng dụng hiện phía sau, liền với lớp phủ thanh trạng thái hiện có, để logo, ô chọn ngôn ngữ, tìm kiếm, chuông vẫn đọc được. Chỉ báo kéo để làm mới ở đầu trang vẫn thấy được và kéo được ngay dưới header ghim. Header nhận mọi chạm trong vùng của nó: một cú kéo hay cuộn phải bắt đầu bên dưới header, còn chạm vào icon trên header không lọt xuống trang cuộn bên dưới. Lệch thiết kế này đã được chấp nhận.
 
 ### Interaction (4xx)
-- **FR-401** Bấm bất kỳ đích chưa có (ABOUT AWARD, ABOUT KUDOS, Chi tiết của Kudos, Chi tiết của thẻ giải, hai phần nút nổi, tìm kiếm, chuông, tab Awards, tab Kudos) thì hiện thông báo "Sắp ra mắt" và ở lại Home.
+- **FR-401** Bấm bất kỳ đích chưa có (ABOUT KUDOS, Chi tiết của Kudos, hai phần nút nổi, tìm kiếm, chuông, tab Kudos) thì hiện thông báo "Sắp ra mắt" và ở lại Home. ABOUT AWARD và tab Awards không còn thuộc nhóm này (xem FR-404, FR-105); nút "Chi tiết" của thẻ giải thuộc F004.
 - **FR-402** Bấm lặp lại khi thông báo "Sắp ra mắt" đang hiện thì không xếp chồng thêm thông báo; đổi ngôn ngữ trong lúc thông báo đang hiện thì thông báo giữ nguyên chữ cũ.
-- **FR-403** Kéo xuống trên Home thì tải lại cả khối event lẫn khối Awards; trong lúc tải, nội dung đang hiển thị giữ nguyên.
+- **FR-403** Kéo xuống trên Home thì tải lại cả khối event lẫn khối Awards của Home; trong lúc tải, nội dung đang hiển thị giữ nguyên.
+- **FR-404** Bấm ABOUT AWARD mở màn Awards ở tab Awards với giải đầu tiên được chọn và cuộn lên đầu, thay cho thông báo "Sắp ra mắt" trước đây; Sunner rời Home và không thấy snackbar.
 
 ### Security (6xx)
 - **FR-601** Chỉ người đã đăng nhập đọc được bản ghi event; không ai ghi được bản ghi này từ app.
@@ -78,25 +86,28 @@ Các điểm D001 đến D007 của bản nháp trước đã được chốt tr
 - Chữ lấy từ event dùng ngôn ngữ đang chọn; thiếu bản dịch thì dùng VN (BR-003)
 - Thông báo "Sắp ra mắt" chỉ có một cái tại một thời điểm; bấm thêm khi đang hiện thì không tạo thêm, và đổi ngôn ngữ không làm đổi chữ của thông báo đang hiện (BR-004)
 - Bảng event giữ đúng một dòng và app chỉ đọc dòng đó (BR-005)
-- Một popup lỗi duy nhất cho cả khối event và khối Awards; Thử lại chỉ tải lại phần đã lỗi; Đóng thì phần chưa có dữ liệu để trống kèm gợi ý kéo xuống, phần đang có dữ liệu cũ giữ nguyên dữ liệu cũ; lỗi mới hiện lại popup (BR-006)
-- Dữ liệu tải khi vào lớp vỏ đã đăng nhập, rồi chỉ khi kéo để làm mới hoặc Thử lại; không tải lại khi chuyển tab hay khi quay lại từ nền (BR-007)
-- Kéo để làm mới luôn tải lại cả hai khối, kể cả khối đang hiển thị ổn, và giữ nguyên nội dung đang hiển thị trong lúc tải; bỏ qua nếu đang có lần tải chạy (BR-008)
+- Một popup lỗi duy nhất cho cả khối event và khối Awards của Home; Thử lại chỉ tải lại phần đã lỗi; Đóng thì phần chưa có dữ liệu để trống kèm gợi ý kéo xuống, phần đang có dữ liệu cũ giữ nguyên dữ liệu cũ; lỗi mới hiện lại popup (BR-006)
+- Dữ liệu của Home tải khi vào lớp vỏ đã đăng nhập, rồi chỉ khi kéo để làm mới hoặc Thử lại; không tải lại khi chuyển tab (kể cả sang Awards rồi về Home) hay khi quay lại từ nền; màn Awards tải riêng lần đầu Sunner mở tab Awards trong phiên (F004) và không chạm vào dữ liệu hay trạng thái lỗi của Home (BR-007)
+- Kéo để làm mới luôn tải lại cả hai khối của Home, kể cả khối đang hiển thị ổn, và giữ nguyên nội dung đang hiển thị trong lúc tải; bỏ qua nếu đang có lần tải chạy; không tải lại phần dữ liệu riêng của Awards (BR-008)
+- ABOUT AWARD luôn đưa Sunner sang Awards với giải đầu tiên được chọn và cuộn lên đầu, kể cả khi trước đó Sunner đã chọn một giải khác trên Awards; dữ liệu và vị trí cuộn của Home giữ nguyên (BR-009)
 - Khối event chưa có dữ liệu: đang tải hiện spinner; lỗi hoặc không có bản ghi hiện popup; sau khi Đóng hiện "--" và dòng trống kèm gợi ý. Khối event đã có dữ liệu: đang làm mới giữ nguyên nội dung (chỉ có chỉ báo kéo để làm mới); làm mới lỗi hiện popup và sau khi Đóng vẫn hiện dữ liệu cũ, không trống, không gợi ý; chữ tĩnh luôn hiện (DEC-001)
 - Nhãn "Coming soon" ẩn khi đếm ngược về 0 và hiện lại ở mọi trường hợp khác (DEC-002)
-- Đích chưa có cho ra thông báo "Sắp ra mắt"; các đích đã có (tab Profile) chuyển màn (DEC-003)
+- Đích chưa có cho ra thông báo "Sắp ra mắt"; các đích đã có (tab Profile, tab Awards, ABOUT AWARD) chuyển màn (DEC-003)
 - Chấm đỏ của chuông chỉ hiện khi cờ chưa đọc bật; hiện tại cờ luôn tắt nên chấm đỏ ẩn (DEC-004)
-- Bấm tab đang chọn thì không làm gì; tab Profile mở Profile tạm; tab Awards và Kudos cho ra "Sắp ra mắt" (DEC-005)
+- Bấm tab đang chọn thì không làm gì; tab Profile mở Profile tạm; tab Awards mở màn Awards (giữ giải đang chọn và vị trí cuộn của Awards, không đặt lại); tab Kudos cho ra "Sắp ra mắt" (DEC-005)
 - Lỗi phiên hết hạn trong lúc tải đi vào hộp thoại phiên hết hạn của F001 và không có popup lỗi; mọi lỗi tải khác (mạng, máy chủ, không có bản ghi) hiện popup lỗi (DEC-006)
 - Popup lỗi gồm cả phần event lẫn phần Awards đã lỗi; Thử lại tải lại đúng các phần đó; Đóng chỉ ẩn popup (DEC-007)
 - Khối event đi qua sáu trạng thái: Loading, Loaded, Refreshing, ErrorPopup, ErrorDismissed, RefreshErrorPopup; Loading, ErrorPopup, ErrorDismissed dành cho lúc chưa có dữ liệu; kéo để làm mới đưa Loaded về Refreshing và ErrorDismissed về Loading; Refreshing lỗi sang RefreshErrorPopup rồi Đóng thì về Loaded với dữ liệu cũ (SM-001)
+- Mở Awards từ ABOUT AWARD: lần mở đầu tiên của tab Awards trong phiên thì Awards tự tải dữ liệu riêng (F004) rồi hiện giải đầu tiên; từ lần sau Awards giữ dữ liệu đã tải, chỉ đặt lại giải đầu tiên và cuộn lên đầu, không tải lại; trong cả hai trường hợp Home không tải lại và không thấy snackbar (DEC-008)
+- Nền của header ghim (Home và Awards) đi theo vị trí cuộn: ở đầu trang trong suốt đúng thiết kế; khi nội dung đã cuộn lên dưới header thì có lớp nền bán trong suốt màu nền ứng dụng phía sau, liền với lớp phủ thanh trạng thái hiện có (DEC-009)
 
 ## 6. Screens
 
 | Screen Name | SCR### | What User Sees | What User Can Do |
 |-------------|--------|-----------------|-------------------|
-| Home | SCR002_Home | Header, hero ROOT FURTHER với đếm ngược cùng thời gian, địa điểm, ghi chú tường thuật; đoạn chủ đề; khối Awards (F004); khối Sun* Kudos; nút nổi; thanh tab dưới | Cuộn dọc; kéo xuống để tải lại; Đóng hoặc Thử lại ở popup lỗi; bấm các đích chưa có để thấy "Sắp ra mắt"; mở Profile tạm bằng tab Profile; đổi ngôn ngữ ở header (F002) |
+| Home | SCR002_Home | Header (ghim ở trên cùng), hero ROOT FURTHER với đếm ngược cùng thời gian, địa điểm, ghi chú tường thuật; đoạn chủ đề; khối Awards (F004); khối Sun* Kudos; nút nổi; thanh tab dưới | Cuộn dọc; kéo xuống để tải lại; Đóng hoặc Thử lại ở popup lỗi; bấm các đích chưa có để thấy "Sắp ra mắt"; mở Profile tạm bằng tab Profile; mở màn Awards bằng ABOUT AWARD hoặc tab Awards; đổi ngôn ngữ ở header (F002) |
 
-Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi promote, quyền sở hữu khung màn chuyển từ F001 sang feature này.
+Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi promote, quyền sở hữu khung màn chuyển từ F001 sang feature này. Màn Awards (SCR004_Awards) là đích điều hướng của ABOUT AWARD và tab Awards; khung màn và nội dung thuộc F004, tab thuộc F001. Header, thanh tab dưới và khối Kudos của Home được màn Awards dùng lại.
 
 ### User Journey
 
@@ -104,8 +115,9 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 2. Trong lúc thông tin sự kiện đang tải, spinner thay cho ba ô đếm ngược và ba dòng thông tin; tải xong thì hiện ba ô đếm ngược, Thời gian, Địa điểm và ghi chú tường thuật.
 3. Nếu tải lỗi, popup hiện ra với "Đóng" và "Thử lại". Bấm Thử lại để tải lại phần đã lỗi; bấm Đóng thì khối chưa có dữ liệu để trống kèm gợi ý "Kéo xuống để tải lại" (nếu đang làm mới mà lỗi thì dữ liệu cũ vẫn hiển thị), Sunner kéo xuống để thử lại.
 4. Sunner cuộn xuống đọc đoạn chủ đề và khối Kudos.
-5. Sunner bấm một đích chưa có (ví dụ ABOUT AWARD) và thấy thông báo "Sắp ra mắt", vẫn ở Home.
-6. Sunner bấm tab Profile để sang Profile tạm; bấm tab "SAA 2025" hoặc Back ở đó để quay về Home, dữ liệu và vị trí cuộn vẫn như cũ.
+5. Sunner bấm một đích chưa có (ví dụ ABOUT KUDOS) và thấy thông báo "Sắp ra mắt", vẫn ở Home.
+6. Sunner bấm ABOUT AWARD và sang màn Awards ở giải đầu tiên, đầu trang; bấm Back hoặc tab "SAA 2025" để về Home, dữ liệu và vị trí cuộn của Home vẫn như cũ.
+7. Sunner bấm tab Profile để sang Profile tạm; bấm tab "SAA 2025" hoặc Back ở đó để quay về Home, dữ liệu và vị trí cuộn vẫn như cũ.
 
 ## 7. User Stories
 
@@ -148,6 +160,7 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 **Acceptance Criteria:**
 - [ ] Đoạn chủ đề và khối Kudos hiện đủ nội dung theo ngôn ngữ đang chọn.
 - [ ] Hai nội dung này vẫn hiện khi không có mạng.
+- [ ] Header ghim ở trên cùng khi cuộn: trong suốt ở đầu trang, đã cuộn thì có lớp nền mờ phía sau *(đổi so với bản đã ship: trước đây cuộn cùng nội dung)*.
 
 ### US005 — See "Coming soon" for unbuilt destinations
 **Actor:** Sunner
@@ -166,8 +179,8 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 
 **Acceptance Criteria:**
 - [ ] Tab "SAA 2025" luôn được tô là đang chọn trên Home và bấm vào không làm gì.
-- [ ] Tab Profile mở màn Profile tạm; quay lại Home thì dữ liệu và vị trí cuộn như cũ.
-- [ ] Tab Awards và Kudos cho ra "Sắp ra mắt".
+- [ ] Tab Profile mở màn Profile tạm; tab Awards mở màn Awards; quay lại Home thì dữ liệu và vị trí cuộn của Home như cũ.
+- [ ] Tab Kudos cho ra "Sắp ra mắt".
 
 ### US007 — Refresh Home by pulling down
 **Actor:** Sunner
@@ -178,6 +191,18 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 - [ ] Kéo xuống trên Home tải lại cả khối event lẫn khối Awards.
 - [ ] Khi đang tải, kéo thêm không khởi động lần tải thứ hai.
 - [ ] Khi đang làm mới, nội dung đang hiển thị giữ nguyên và chỉ có chỉ báo kéo để làm mới; làm mới lỗi thì giữ dữ liệu cũ.
+- [ ] Chỉ báo kéo để làm mới hiện ngay dưới header ghim và thấy được.
+
+### US008 — Open Awards from ABOUT AWARD
+**Actor:** Sunner
+**Goal:** Từ Home đi thẳng tới hệ thống giải thưởng bằng nút ABOUT AWARD.
+**Business value:** Sunner tìm hiểu các giải ngay từ Home thay vì gặp thông báo "Sắp ra mắt", nên nút nổi bật nhất của hero dẫn tới nội dung thật.
+
+**Acceptance Criteria:**
+- [ ] Bấm ABOUT AWARD mở màn Awards ở tab Awards với giải đầu tiên được chọn, cuộn lên đầu, không có snackbar.
+- [ ] Nếu trước đó Sunner đã chọn giải khác trên Awards, bấm lại ABOUT AWARD vẫn đặt giải đầu tiên và cuộn lên đầu.
+- [ ] Back hoặc tab "SAA 2025" từ Awards về Home thì dữ liệu và vị trí cuộn của Home như cũ, Home không tải lại.
+- [ ] Lỗi hay làm mới trên Awards không bật popup lỗi của Home và không đổi dữ liệu của Home.
 
 ## 8. Scenarios
 
@@ -208,11 +233,14 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 ### US004 — Happy Path
 **Given** Sunner đang ở Home, **When** Sunner cuộn xuống, **Then** đoạn chủ đề Root Further và khối Sun* Kudos hiện đủ nội dung.
 
+### US004 — Happy Path: header ghim khi cuộn
+**Given** Sunner đang ở Home, **When** Sunner cuộn xuống rồi nhìn lên đầu màn, **Then** header vẫn ở trên cùng; ở đầu trang header trong suốt, khi nội dung đã cuộn lên dưới header thì có lớp nền mờ phía sau.
+
 ### US004 — Error: Không có mạng
 **Given** máy không có mạng, **When** Home mở ra, **Then** đoạn chủ đề và khối Kudos vẫn hiện bình thường, chỉ phần event hiện popup lỗi.
 
 ### US005 — Happy Path
-**Given** Sunner đang ở Home, **When** Sunner bấm ABOUT AWARD, **Then** thông báo "Sắp ra mắt" hiện lên và Sunner ở lại Home.
+**Given** Sunner đang ở Home, **When** Sunner bấm ABOUT KUDOS, **Then** thông báo "Sắp ra mắt" hiện lên và Sunner ở lại Home.
 
 ### US005 — Error: Bấm liên tiếp
 **Given** thông báo "Sắp ra mắt" đang hiện, **When** Sunner bấm thêm một đích chưa có, **Then** vẫn chỉ có một thông báo trên màn hình, không xếp chồng.
@@ -226,8 +254,20 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 ### US007 — Happy Path
 **Given** Sunner đang ở Home với dữ liệu đã tải, **When** Sunner kéo xuống, **Then** cả khối event lẫn khối Awards tải lại và hiện dữ liệu mới.
 
+### US007 — Happy Path: chỉ báo dưới header ghim
+**Given** Sunner đang ở đầu trang Home, **When** Sunner kéo xuống, **Then** chỉ báo làm mới hiện ngay dưới header ghim và thấy được.
+
 ### US007 — Error: Kéo khi đang tải
 **Given** một lần tải đang chạy, **When** Sunner kéo xuống thêm lần nữa, **Then** không có lần tải thứ hai được khởi động.
+
+### US008 — Happy Path
+**Given** Sunner đang ở Home và chưa mở tab Awards trong phiên này, **When** Sunner bấm ABOUT AWARD, **Then** màn Awards mở với giải đầu tiên được chọn ở đầu trang, không có snackbar "Sắp ra mắt", và Home không tải lại.
+
+### US008 — Error: Đã chọn giải khác trước đó
+**Given** Sunner đã chọn giải thứ ba trên Awards rồi về Home, **When** Sunner bấm ABOUT AWARD, **Then** Awards hiện giải đầu tiên và cuộn lên đầu, không giữ giải thứ ba.
+
+### US008 — Error: Awards tải lỗi
+**Given** Sunner mở Awards bằng ABOUT AWARD và lần tải riêng của Awards thất bại, **When** popup lỗi của Awards hiện rồi Sunner về Home, **Then** Home vẫn hiện dữ liệu cũ và không có popup lỗi của Home.
 
 ## 9. Edge Cases
 
@@ -241,6 +281,7 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 | Đóng popup rồi lỗi mới xảy ra khi kéo để làm mới | Popup hiện lại | "Không tải được dữ liệu. Vui lòng thử lại." |
 | Làm mới (kéo hoặc Thử lại) thất bại khi đang có dữ liệu | Giữ dữ liệu cũ; popup hiện; sau Đóng vẫn hiện dữ liệu cũ, không "--", không gợi ý | "Không tải được dữ liệu. Vui lòng thử lại." |
 | Đang làm mới khi đã có dữ liệu | Chỉ có chỉ báo kéo để làm mới ở đầu trang; nội dung giữ nguyên | None — silent handling |
+| Cuộn Home khi header ghim | Header đứng yên ở trên cùng; trong suốt ở đầu trang, có lớp nền mờ khi nội dung đã cuộn lên dưới header; chỉ báo kéo để làm mới thấy được dưới header (D008) | None — silent handling |
 | Đếm ngược chạm 0 khi Home đang mở | Ba ô chuyển thành 00, nhãn "Coming soon" ẩn | None — thay đổi hiển thị, không có thông báo |
 | Sự kiện đã qua từ trước khi mở Home | Ba ô hiện 00 ngay, nhãn "Coming soon" ẩn | None — thay đổi hiển thị, không có thông báo |
 | Số ngày còn lại lớn hơn 99 | Ô DAYS hiện đủ số chữ số, không cắt | None — silent handling |
@@ -249,6 +290,10 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 | Quay lại app sau thời gian dài ở nền | Không tải lại dữ liệu; đếm ngược tính lại từ giờ hiện tại | None — silent handling |
 | Bấm Thử lại hoặc kéo xuống nhiều lần liên tiếp | Chỉ một lần tải chạy tại một thời điểm | None — silent handling |
 | Bấm nhiều đích chưa có liên tiếp | Chỉ một thông báo "Sắp ra mắt" trên màn hình | "Sắp ra mắt" (VN; EN: "Coming soon"; JA do agent soạn) |
+| Bấm ABOUT AWARD khi chưa mở tab Awards trong phiên | Sang Awards; Awards tự tải dữ liệu riêng (F004) rồi hiện giải đầu tiên; Home không tải lại | None — silent handling |
+| Bấm ABOUT AWARD khi Awards đang giữ một giải khác | Đặt lại giải đầu tiên và cuộn lên đầu, không tải lại Awards | None — silent handling |
+| Awards tải lỗi hoặc làm mới lỗi | Popup và gợi ý của Awards do F004 xử lý; dữ liệu và popup của Home không đổi | None — silent handling (phía Home) |
+| Back hoặc tab "SAA 2025" từ Awards | Về Home, dữ liệu và vị trí cuộn của Home như cũ (Back do F001 xử lý) | None — silent handling |
 | Đổi ngôn ngữ khi thông báo "Sắp ra mắt" đang hiện | Thông báo giữ chữ cũ cho tới khi tự biến mất | "Sắp ra mắt" (chữ của ngôn ngữ lúc bấm) |
 | Event thiếu bản dịch cho ngôn ngữ đang chọn | Dùng bản VN cho trường đó | None — silent handling |
 | Back trên Home | Thoát app (do F001 xử lý) | None — silent handling |
@@ -261,7 +306,8 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 - **FR-101** → Đăng nhập xong hoặc mở app có phiên đã lưu thì thấy Home trước tiên.
 - **FR-102** → Bấm tab "SAA 2025" trên Home không đổi gì và không có thông báo.
 - **FR-103** → Bấm tab Profile mở màn Profile tạm.
-- **FR-104** → Back trên Home thoát app; Back trên Profile tạm về Home.
+- **FR-104** → Back trên Home thoát app; Back trên Profile tạm và Back trên Awards về Home.
+- **FR-105** → Bấm tab Awards mở màn Awards, không có thông báo "Sắp ra mắt".
 - **FR-201** → Hero có đủ logo, nhãn, ba ô, ba dòng thông tin và hai nút.
 - **FR-202** → Chờ qua ranh giới một phút thì ô MINUTES giảm một; ngày và giờ đổi đúng khi tới ranh giới của chúng.
 - **FR-203** → Với thời điểm bắt đầu đã qua, ba ô hiện 00 và không có nhãn "Coming soon".
@@ -270,16 +316,19 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 - **FR-206** → Khi chưa có dữ liệu và đang tải thấy spinner thay ba ô và ba dòng, khi đang làm mới với dữ liệu cũ thì nội dung giữ nguyên; khi lỗi thấy popup có Đóng và Thử lại; cả hai khối lỗi thì chỉ một popup và Thử lại chỉ tải lại phần lỗi.
 - **FR-207** → Đoạn chủ đề hiện đủ và đúng ngôn ngữ đang chọn.
 - **FR-208** → Khối Kudos hiện đủ năm thành phần: nhãn, tiêu đề, banner, "ĐIỂM MỚI CỦA SAA 2025" cùng đoạn mô tả, nút Chi tiết.
-- **FR-209** → Header có logo, ô ngôn ngữ, tìm kiếm, chuông; cuộn đi cùng nội dung; không có chấm đỏ.
+- **FR-209** → Header có logo, ô ngôn ngữ, tìm kiếm, chuông; ghim ở trên cùng khi cuộn; không có chấm đỏ.
 - **FR-210** → Khối Awards của F004 nằm giữa đoạn chủ đề và khối Kudos.
 - **FR-211** → Nút nổi vẫn thấy khi cuộn tới đầu và cuối trang Home; không có trên Profile tạm.
 - **FR-212** → Thanh tab dưới cố định và đủ bốn tab.
-- **FR-213** → Chuyển Home sang Profile rồi về thì dữ liệu và vị trí cuộn giữ nguyên, không tải lại; quay lại app từ nền không tải lại.
+- **FR-213** → Chuyển Home sang Profile hoặc Awards rồi về thì dữ liệu và vị trí cuộn của Home giữ nguyên, không tải lại; quay lại app từ nền không tải lại.
 - **FR-214** → Khi máy chủ báo phiên hết hạn lúc tải thì hiện hộp thoại phiên hết hạn và không có popup lỗi.
 - **FR-215** → Chưa có dữ liệu: sau khi Đóng popup, ba ô hiện "--", dòng thông tin trống và có gợi ý "Kéo xuống để tải lại"; đang có dữ liệu cũ: sau khi Đóng vẫn thấy dữ liệu cũ, không "--", không gợi ý; lỗi mới thì popup hiện lại.
-- **FR-401** → Từng đích chưa có trong danh sách đều cho ra "Sắp ra mắt" và không rời Home.
+- **FR-216** → Mở Awards, làm Awards lỗi hoặc kéo để làm mới trên Awards không làm đổi dữ liệu, trạng thái lỗi hay popup của Home; Home cũng không làm đổi dữ liệu của Awards.
+- **FR-217** → Cuộn Home: header đứng yên ở trên cùng, trong suốt ở đầu trang, có lớp nền mờ khi đã cuộn; chỉ báo kéo để làm mới thấy được dưới header; kéo hay cuộn bắt đầu bên dưới header (header nhận mọi chạm trong vùng của nó); Profile không đổi.
+- **FR-401** → Từng đích chưa có trong danh sách (ABOUT KUDOS, Chi tiết của Kudos, hai phần nút nổi, tìm kiếm, chuông, tab Kudos) đều cho ra "Sắp ra mắt" và không rời Home.
 - **FR-402** → Bấm nhanh nhiều lần chỉ thấy một thông báo; đổi ngôn ngữ khi đang hiện thì chữ thông báo không đổi.
-- **FR-403** → Kéo xuống trên Home tải lại cả khối event lẫn khối Awards, nội dung đang hiển thị giữ nguyên trong lúc tải.
+- **FR-403** → Kéo xuống trên Home tải lại cả khối event lẫn khối Awards của Home, nội dung đang hiển thị giữ nguyên trong lúc tải.
+- **FR-404** → Bấm ABOUT AWARD mở Awards ở giải đầu tiên, đầu trang, không có snackbar; làm lại sau khi đã chọn giải khác trên Awards thì vẫn về giải đầu tiên; Home giữ nguyên dữ liệu và vị trí cuộn khi quay về.
 - **FR-601** → Người chưa đăng nhập không đọc được bản ghi event; người đã đăng nhập thử ghi thì bị từ chối.
 
 ## 11. Risks & Known Issues
@@ -290,14 +339,16 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 | RISK-02 | risk | Đoạn mô tả Kudos trong thiết kế ghi "tháng 11/2025", lệch so với sự kiện 26/12/2026; đã quyết giữ nguyên văn | Nội dung hiển thị có thể đã lỗi thời | confirmed |
 | RISK-03 | risk | Dữ liệu thiết kế MoMorph nhập từ V1 và chưa đồng bộ lại với Figma | Bố cục hoặc chữ có thể khác bản Figma hiện hành | [UNVERIFIED] |
 | RISK-04 | risk | Bản EN/JA của chữ tĩnh, thông báo, gợi ý và dữ liệu event do agent soạn, chưa qua người bản ngữ | Có thể sai sắc thái hoặc từ ngữ | [EXPECTED] |
+| RISK-05 | risk | Home và Awards tải danh sách giải riêng, mỗi bên theo lịch của mình | Cùng một lúc Home có thể hiện danh sách giải cũ trong khi Awards đã tải bản mới hơn (hoặc ngược lại) cho tới khi Sunner kéo để làm mới ở bên kia | [EXPECTED] |
+| RISK-06 | risk | Header ghim với lớp nền mờ khi cuộn là điểm lệch thiết kế (thiết kế để header cuộn cùng nội dung, không vẽ trạng thái đã cuộn); đổi so với hành vi Home đã ship | Designer có thể đòi chỉnh độ mờ hoặc bỏ lớp nền; hình Home khi cuộn khác bản đã duyệt | [EXPECTED] (đã chấp nhận, D008) |
 
 ## 12. Dependencies
 
 | Dependency | Type | Why this feature needs it | Evidence |
 |------------|------|-----------------------------|----------|
-| F001_SunnerAuthentication | feature | Sở hữu lớp vỏ đã đăng nhập, trạng thái tab đang chọn, nút Back, Profile tạm cho tab Profile, kiểm tra phiên khi quay lại foreground và hộp thoại phiên hết hạn mà lỗi phiên lúc tải đi vào | FR-101, FR-103, FR-104, FR-214 |
+| F001_SunnerAuthentication | feature | Sở hữu lớp vỏ đã đăng nhập, trạng thái tab đang chọn (gồm tab Awards), nút Back (kể cả Back từ Awards về Home), Profile tạm cho tab Profile, giải đang chọn và vị trí cuộn của Awards khi đổi tab, kiểm tra phiên khi quay lại foreground và hộp thoại phiên hết hạn mà lỗi phiên lúc tải đi vào | FR-101, FR-103, FR-104, FR-105, FR-214 |
 | F002_DisplayLanguage | feature | Cung cấp ô chọn ngôn ngữ trong header và ngôn ngữ đang dùng để chọn chữ hiển thị | FR-205, FR-209 |
-| F004_AwardCatalog | feature | Cung cấp khối Awards đặt trong khung Home và đưa trạng thái tải của mình vào popup lỗi chung; được tải lại cùng lúc khi kéo để làm mới | FR-206, FR-210, FR-403 |
+| F004_AwardCatalog | feature | Cung cấp khối Awards đặt trong khung Home và đưa trạng thái tải của mình vào popup lỗi chung; được tải lại cùng lúc khi kéo để làm mới. Cũng sở hữu màn Awards (đích của ABOUT AWARD, đặt giải đầu tiên khi mở) và lần tải riêng của màn đó | FR-206, FR-210, FR-216, FR-403, FR-404 |
 | Supabase local (backend) | infrastructure | Chứa bảng event và quyền chỉ đọc cho người đã đăng nhập | FR-001, FR-601 |
 | Hình ảnh thiết kế (logo SAA, ROOT FURTHER, banner KUDOS, ảnh nền hero) | data | Xuất từ Figma và đóng gói trong app; app không tải ảnh từ mạng | FR-201, FR-208, FR-209 |
 

@@ -67,7 +67,7 @@ Chữ hiển thị theo ngôn ngữ VN/EN/JA đang chọn (cơ chế của F002_
 | E07 | Nút tìm kiếm | button | — | Enabled | Always | Hiện snackbar "Sắp ra mắt" | static | — | — | thiết kế Home, mục 1; clarifications.md của plan home-screen, dòng "Destinations that do not exist yet" |
 | E08 | Nút chuông (chấm đỏ ẩn; giữ cờ `hasUnread` để bật sau) | button | — | Enabled | Always | Hiện snackbar "Sắp ra mắt" | static | — | — | thiết kế Home, mục 1; clarifications.md của plan home-screen, dòng "Notification bell red dot" |
 | E09 | Tab SAA 2025 (nhãn tiếng Anh ở mọi ngôn ngữ) | button | — | Enabled | Always | Về Home | static | — | — | thiết kế Home, mục 7 (thanh tab dưới) |
-| E10 | Tab Awards (nhãn tiếng Anh ở mọi ngôn ngữ) | button | — | Enabled | Always | Hiện snackbar "Sắp ra mắt" | static | — | — | thiết kế Home, mục 7 |
+| E10 | Tab Awards (nhãn tiếng Anh ở mọi ngôn ngữ) | button | — | Enabled | Always | Mở màn Awards (SCR004_Awards, F004) | static | — | — | thiết kế Home, mục 7 |
 | E11 | Tab Kudos (nhãn tiếng Anh ở mọi ngôn ngữ) | button | — | Enabled | Always | Hiện snackbar "Sắp ra mắt" | static | — | — | thiết kế Home, mục 7 |
 | E12 | Tab Profile (đang chọn; nhãn tiếng Anh ở mọi ngôn ngữ) | button | — | Đang chọn | Always | — (bấm lại không làm gì) | static | — | — | thiết kế Home, mục 7; clarifications.md của plan home-screen, dòng "Temporary Profile screen layout" |
 | E13 | Snackbar "Sắp ra mắt" (VN: "Sắp ra mắt" · EN: "Coming soon" · JA: bản nháp của F003_HomeEventOverview) | message | — | Ẩn cho tới khi bấm một đích chưa có | Always | — | static | raw | hidden | cơ chế của F003_HomeEventOverview; bấm lặp không xếp chồng |
@@ -102,7 +102,7 @@ Nội dung hộp thoại E04:
 | Huỷ đăng xuất | E03 | tap | Hộp thoại đang hiện | Đóng hộp thoại, ở lại Profile, phiên giữ nguyên | TBD (draft) |
 | Xác nhận phiên hết hạn | E04 | tap | Hộp thoại E04 đang hiện | Phiên bị xoá; chuyển sang Login (xem `## 8. Navigation`) | TBD (draft) |
 | Mở danh sách ngôn ngữ | E06 | tap | — | Popup menu neo ngay dưới E06; hành vi do F002_DisplayLanguage đặc tả, F001 không định nghĩa | TBD (draft) |
-| Bấm một đích chưa có | E07, E08, E10, E11 | tap | — | Hiện snackbar E13, ở lại Profile; bấm lặp không xếp chồng | TBD (draft) |
+| Bấm một đích chưa có | E07, E08, E11 | tap | — | Hiện snackbar E13, ở lại Profile; bấm lặp không xếp chồng | TBD (draft) |
 | Về Home | E09 | tap | — | Rời Profile (xem `## 8. Navigation`) | TBD (draft) |
 
 ### Happy Path
@@ -117,7 +117,7 @@ Nội dung hộp thoại E04:
 |----------------|-----------|------------------------|--------|
 | Bước 2 | Máy chủ từ chối phiên khi E03 đang mở | Chỉ E04 hiện, E03 bị che; bấm OK thì rời màn | TBD (draft) |
 | Bước 3 | Không có mạng | Không hiện lỗi; vẫn xoá phiên cục bộ và rời màn (D007 trong functional-spec § 3) | TBD (draft) |
-| Bước 1 | Sunner bấm E10 hoặc E11 | Snackbar E13 hiện; ở lại Profile | TBD (draft) |
+| Bước 1 | Sunner bấm E11 (tab Kudos) | Snackbar E13 hiện; ở lại Profile | TBD (draft) |
 
 ### Interaction Notes
 
@@ -133,7 +133,7 @@ Nội dung hộp thoại E04:
 | confirm-logout | Vừa bấm E02 | Hộp thoại xác nhận E03 hiện bằng ngôn ngữ đang chọn; Huỷ quay về default | Xác nhận hoặc Huỷ | TBD (draft) |
 | logging-out | Vừa xác nhận ở E03 | E02 khoá; TBD (draft) — chưa có thiết kế; phiên xoá cục bộ nên chuyển màn gần như ngay | none | TBD (draft) |
 | session-rejected | Máy chủ từ chối phiên khi đang dùng app (hết hạn hoặc bị thu hồi; phát hiện khi kiểm lại phiên hoặc khi Home tải dữ liệu nhận 401) | Hộp thoại thông báo E04 hiện đè lên màn bằng ngôn ngữ đang chọn, chỉ có nút OK; chưa xoá phiên, chưa chuyển màn cho tới khi bấm OK | Bấm OK (E04) | TBD (draft) |
-| coming-soon | Bấm E07, E08, E10 hoặc E11 | Snackbar E13 hiện rồi tự ẩn; không xếp chồng | Bấm tiếp | TBD (draft) |
+| coming-soon | Bấm E07, E08 hoặc E11 | Snackbar E13 hiện rồi tự ẩn; không xếp chồng | Bấm tiếp | TBD (draft) |
 | error | Xác nhận đăng xuất khi mất mạng | Không hiện lỗi; vẫn xoá phiên cục bộ và chuyển màn (mặc định D007 trong functional-spec § 3) | none | TBD (draft) |
 | success | Phiên đã xoá | Rời màn Profile sang SCR001_Login | none | TBD (draft) |
 
@@ -170,7 +170,8 @@ Không có đường vào trực tiếp khác: mở app luôn vào Home, kể c�
 | Huỷ đăng xuất | E03 | Hộp thoại đang hiện | (stays on screen) | đóng hộp thoại | TBD (draft) |
 | Xác nhận phiên hết hạn | E04 | Máy chủ từ chối phiên, hộp thoại E04 đang hiện | SCR001_Login | redirect (thay màn, Back không quay về Profile) | TBD (draft) |
 | Về Home | E09 | — | SCR002_Home | redirect (đổi tab) | TBD (draft) |
-| Bấm tìm kiếm, chuông, Awards, Kudos | E07, E08, E10, E11 | — | (stays on screen) | snackbar "Sắp ra mắt" | TBD (draft) |
+| Bấm tìm kiếm, chuông, Kudos | E07, E08, E11 | — | (stays on screen) | snackbar "Sắp ra mắt" | TBD (draft) |
+| Bấm tab Awards | E10 | — | SCR004_Awards (F004) | redirect (chuyển tab trong cùng lớp vỏ; giữ giải và vị trí cuộn Awards đang có) | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:79-90`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/ShellTabMapping.kt:6-11` |
 | Back hệ thống | — | Đang ở Profile | SCR002_Home | redirect (đổi tab; D009 đã chốt) | TBD (draft) |
 
 ## 9. Accessibility

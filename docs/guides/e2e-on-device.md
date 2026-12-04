@@ -34,8 +34,8 @@ ANDROID_SERIAL=<serial> scripts/e2e/run-e2e-on-device.sh --only RevokedSessionJo
 2. **Cài** app debug và APK test bằng `installDebug` / `installDebugAndroidTest` (`install -r`, giữ dữ liệu app).
 3. **Đưa ngôn ngữ app về mặc định (VN)** cho lần chạy: file DataStore được chép sang một bên trong thư mục của app
    và trả lại nguyên vẹn khi kết thúc.
-4. **Chạy nhóm một tiến trình** (E1–E5) bằng một lệnh `am instrument -e annotation …E2E -e notAnnotation …E2EJourneyStep`.
-5. **Chạy các hành trình** (J1–J3): mỗi bước là một lần `am instrument -e class <Journey>#stepN` (khởi động lạnh),
+4. **Chạy nhóm một tiến trình** (E1–E6) bằng một lệnh `am instrument -e annotation …E2E -e notAnnotation …E2EJourneyStep`.
+5. **Chạy các hành trình** (J1–J4): mỗi bước là một lần `am instrument -e class <Journey>#stepN` (khởi động lạnh),
    giữa các bước script `force-stop` app và làm thao tác phía máy tính (bật/tắt máy bay, gỡ/đặt lại `adb reverse`).
 6. **Kiểm sau khi chạy**: `auth.sessions` trở về giá trị ban đầu, app không còn lưu phiên nào. Chụp **V1**: màn Login
    tiếng Việt sau khi chạy, để so với khung MoMorph bằng mắt (không so điểm ảnh).
@@ -61,9 +61,11 @@ Kết quả từng lần chạy nằm ở `android/app/build/e2e/<thời điểm
 | E3 | `SignInE2ETest` | Chế độ máy bay → LOGIN hiện dòng lỗi mạng, bảng chọn không mở | 4 |
 | E4 | `LogoutE2ETest` | Home: Back rời app, mở lại vẫn Home. Profile → Đăng xuất → Huỷ giữ phiên (server vẫn nhận); xác nhận → Login, token cũ bị từ chối (403); Back trên Login rời app | 8 |
 | E5 | `HomeContentE2ETest` | Home VN: tên địa điểm, `26/12/2026`, bộ đếm có số, giải đầu "Top Talent", vuốt ngang tới "MVP (Most Valuable Person)". Đổi EN ngay trên header: ngày `Dec 26, 2026` và mô tả giải tiếng Anh, không tải lại. Kéo xuống làm mới: thẻ giải vẫn trên màn. Profile → Back: dữ liệu và vị trí cuộn còn nguyên, không tải lại | 1–5 |
+| E6 | `AwardsE2ETest` | Tab Awards: Top Talent, "10", "Cá nhân", "7.000.000 VNĐ"; menu → "Signature 2025 - Creator" → "5.000.000 VNĐ" và "8.000.000 VNĐ"; Back → Home. Chọn MVP rồi Home → ABOUT AWARD → Awards có Top Talent, cuộn về đầu trang. Home: vuốt hàng giải, "Chi tiết" thẻ 2 → Awards Top Project, "02", "15.000.000 VNĐ", đầu trang, không có "Sắp ra mắt" | F004 SC-012, F001 US006, F003 SC-009 |
 | J1 | `OfflineColdStartJourney` | Phiên bị thu hồi khi app không biết; mở lạnh lúc offline → Home với popup lỗi tải dữ liệu, không có hộp thoại hết hạn; online lại → hộp thoại hết hạn hiện trên Home → OK → Login | 6, 7 |
 | J2 | `RevokedSessionJourney` | Thu hồi khi app ở nền, đang ở tab Profile → về foreground hiện hộp thoại một nút OK, Profile đúng tài khoản vẫn nằm dưới; Back/chạm ngoài không đóng; bị kill rồi mở lại vào Home và vẫn hiện; OK → Login, phiên lưu bị xoá | 7, 8 |
 | J3 | `LanguageJourney` | Chọn EN trên Login → đăng nhập → khởi động lạnh vẫn EN ở Home; hộp thoại đăng xuất và hộp thoại hết hạn (trên Profile) đều EN; Login EN | 9 |
+| J4 | `ColdStartSessionJourney` | Đăng nhập rồi mở lạnh với phiên đã lưu (force-stop, mở lại): Home hiện địa điểm và giải đầu, không có popup lỗi tải; tab Awards có giải, không "Chưa có giải thưởng" | Kiểm tra nhanh phía người dùng, không bảo vệ C-1 (M-C1 không làm J4 đỏ trên máy thật): `ColdStartContentRequestTest` (JVM) giữ C-1; xem `plans/261203-0945-awards-screen/reports/debugger-261203-cold-start-home-load-error.md` |
 
 Sau khi đăng nhập app mở ở tab Home. Email và nút Đăng xuất nằm ở tab Profile; mọi test cần đăng xuất đều đi qua
 `openProfile(account)` trước.
@@ -81,8 +83,16 @@ Thu hồi phiên không dùng khoá bí mật nào: test đọc phiên qua đún
   dòng lệnh shell vào logcat; thông báo lỗi chỉ ghi `<account>`.
 - **Tab bar không có toạ độ với UI Automator.** Các tab dưới đáy là node Compose, `uiautomator dump` báo `[0,0][0,0]`:
   test chọn tab qua semantics (`Role.Tab` + nhãn), không qua toạ độ.
+- **Node chỉ xuất hiện sau khi tải dữ liệu phải được chờ trước khi bấm.** Trạng thái đang tải chỉ vẽ tiêu đề và spinner;
+  ô chọn giải thưởng chỉ có khi dữ liệu về, nên `performClick` ngay sau tiêu đề sẽ đua với mạng (xem `openSelector`).
 - **Không retry trong test.** Chờ bằng `pollUntil` (250 ms một lần); chỉ được ngủ trong các khoảng "vắng mặt" 12 giây
   (3 giây ở E3).
+- **Node nằm dưới mép màn hình báo kích thước 0×0.** `boundsInRoot` bị cắt theo vùng cuộn: hàng giải trên Home và nút
+  "Chi tiết" của thẻ sau thẻ 1 không có toạ độ cho tới khi trang được cuộn tới. `performTouchInput` trên node như vậy
+  chạm vào góc (0,0) và không làm gì. Trước khi vuốt phải cuộn trang bằng `scrollHomeDown()` cho tới khi nút hiện
+  (`assertIsDisplayed`), rồi mới vuốt hàng. `scrollAwardsTo` (`performScrollToIndex`) không cần node hiện nên E5 không gặp.
+- **Đảm bảo "trang ở đầu" phải có trạng thái trước để hỏng được.** Trang Awards giữ vị trí cuộn trong phiên; test chỉ
+  kiểm `pageScrollPosition() == 0` sau khi đã cuộn xuống (chọn MVP), nếu không thì kiểm không bao giờ hỏng.
 - Muốn chạy một bước hành trình riêng (`--only Journey#stepN`) thì nhớ: bước đó cố ý để lại phiên cho bước sau, nên
   hậu điều kiện sẽ báo hỏng và lần chạy sau sẽ dừng ở bước kiểm. Hãy chạy cả hành trình.
 
@@ -92,6 +102,7 @@ Thu hồi phiên không dùng khoá bí mật nào: test đọc phiên qua đún
 |---|---|---|
 | `adb: device not found` giữa chừng, adbd ghi `UsbFfs: connection terminated` | Kết nối USB bị reset | Cắm lại cho chắc; script đợi máy quay lại rồi trả trạng thái. Nếu app còn giữ phiên: mở app, bấm OK/Đăng xuất |
 | Thỉnh thoảng E1/J* hỏng "Home email not shown", logcat có `[28404] Failed to retrieve an ID token` | Lỗi phía Google Play services khi lấy ID token (1 lần / khoảng 16 lần đăng nhập khi đo) | Không phải lỗi app (app hiện đúng dòng lỗi chung). Chạy lại cả bộ; ghi nhận nếu lặp lại |
+| Home báo lỗi tải (popup) ngay sau khởi động lạnh khi đã có phiên lưu; sự kiện `200 []` | Request đầu tiên đi trước khi SDK khôi phục phiên, nên mang khoá publishable (role anon) và RLS trả `[]`. Đã sửa: `BlockLoader` chờ `awaitSessionReady()` trước mỗi lần tải. Test bảo vệ là `ColdStartContentRequestTest` (JVM); J4 chỉ kiểm tra nhanh sau khởi động lạnh vì M-RED E2E không tái hiện được (xem `plans/261203-0945-awards-screen/evidence/mutation-log.md`) | Kiểm bằng test JVM (`ColdStartContentRequestTest`); J4 là kiểm tra hồi quy phía người dùng |
 | Script dừng: "the app is signed in" | Lần trước kết thúc giữa chừng | Mở app, đăng xuất (hoặc bấm OK trên hộp thoại hết hạn) rồi chạy lại |
 
 Bằng chứng TDD (mỗi test E2E đỏ dưới một đột biến rồi được trả lại, có kiểm shasum) nằm trong

@@ -19,7 +19,7 @@ lang: vi
 **Purpose:** Sunner đã đăng nhập dùng màn này làm điểm xuất phát: xem tình hình sự kiện SAA 2025 (đếm ngược, thời gian, địa điểm, nơi xem tường thuật), đọc giới thiệu chủ đề và Kudos, rồi đi tới các mục khác của app.
 **Actors:** Sunner
 **Entry Conditions:** Vừa đăng nhập thành công, hoặc mở app khi có phiên đã lưu, hoặc bấm tab "SAA 2025" hoặc Back từ màn Profile tạm.
-**Exit Conditions:** Bấm tab Profile sang màn Profile tạm; Back thoát app; phiên bị máy chủ từ chối (kể cả lúc tải dữ liệu) thì hiện hộp thoại của F001 và về Login sau khi bấm OK. Các đích chưa có không rời Home.
+**Exit Conditions:** Bấm tab Profile sang màn Profile tạm; bấm tab Awards, nút ABOUT AWARD hoặc "Chi tiết" của một thẻ giải sang màn Awards (SCR004_Awards); Back thoát app; phiên bị máy chủ từ chối (kể cả lúc tải dữ liệu) thì hiện hộp thoại của F001 và về Login sau khi bấm OK. Các đích chưa có không rời Home.
 
 **Thay thế Home tạm:** Spec này thay thế bản Home tạm trước đây của `SCR002_Home` (chỉ có email và nút Logout, do F001 sở hữu). Khi promote, mã `SCR002_Home` được dùng lại cho màn này, không cấp mã SCR### mới; quyền sở hữu khung màn chuyển từ F001 sang F003_HomeEventOverview. Email, nút Logout và hai hộp thoại xác nhận đăng xuất, phiên hết hạn chuyển sang màn Profile tạm và lớp vỏ đã đăng nhập (F001), không còn nằm trên Home.
 
@@ -27,11 +27,11 @@ lang: vi
 
 ### Layout Sketch
 
-Màn dọc, vẽ tràn viền dưới thanh trạng thái hệ thống của Android, cuộn dọc và kéo xuống để làm mới. Nền hình hero trải phía sau header và hero. Từ trên xuống: header (R1), hero sự kiện (R2), đoạn giới thiệu chủ đề (R3), khối Awards (R4), khối Sun* Kudos (R5). Nút nổi (R6) và thanh tab dưới (R7) cố định đè lên nội dung; thông báo "Sắp ra mắt" (R8) và popup lỗi tải (R9) hiện tạm trên cùng lớp phủ.
+Màn dọc, vẽ tràn viền dưới thanh trạng thái hệ thống của Android, cuộn dọc và kéo xuống để làm mới. Nền hình hero trải phía sau header và hero. Header (R1) ghim ở trên cùng và không cuộn theo nội dung (F003 FR-217, đổi so với bản đã ship); trang cuộn bên dưới nó. Từ trên xuống: header (R1), hero sự kiện (R2), đoạn giới thiệu chủ đề (R3), khối Awards (R4), khối Sun* Kudos (R5). Nút nổi (R6) và thanh tab dưới (R7) cố định đè lên nội dung; thông báo "Sắp ra mắt" (R8) và popup lỗi tải (R9) hiện tạm trên cùng lớp phủ.
 
 Quyền sở hữu vùng:
 - R1 gồm một vùng con là ô chọn ngôn ngữ (R1a) do F002_DisplayLanguage sở hữu; mọi phần còn lại của R1 thuộc F003.
-- R4 (khối Awards) do F004_AwardCatalog sở hữu; screen spec này chỉ chừa vùng, không mô tả bên trong. Cơ chế "Sắp ra mắt" mà nút Chi tiết của thẻ giải dùng là của F003; F004 đưa trạng thái tải của mình vào popup lỗi chung R9 do F003 sở hữu.
+- R4 (khối Awards) do F004_AwardCatalog sở hữu; screen spec này chỉ chừa vùng, không mô tả bên trong. Nút Chi tiết của thẻ giải mở màn Awards (SCR004_Awards) với đúng giải của thẻ, qua vỏ F001; F004 đưa trạng thái tải của khối Awards trên Home vào popup lỗi chung R9 do F003 sở hữu (màn Awards có popup lỗi riêng).
 - Khung màn, kéo để làm mới, R2, R3, R5, R6, R7, R8, R9 và mọi vùng khác thuộc F003.
 - Lớp vỏ đã đăng nhập chứa màn này, trạng thái tab đang chọn và Back thuộc F001.
 
@@ -40,7 +40,7 @@ Mã region trong screen-list: R1a (ô chọn ngôn ngữ) = `SCR002/REG001` (F00
 ```
 ┌─────────────────────────────────────────┐
 │ (thanh trạng thái hệ thống — ngoài app) │
-│ R1: Header (cuộn cùng nội dung)         │
+│ R1: Header (ghim, không cuộn)           │
 │   logo SAA │ [R1a ngôn ngữ: F002] 🔍 🔔 │
 ├─────────────────────────────────────────┤
 │ R2: Hero sự kiện (nền hero phía sau)    │
@@ -70,7 +70,7 @@ Mã region trong screen-list: R1a (ô chọn ngôn ngữ) = `SCR002/REG001` (F00
 
 | Region ID | Name | Position | Scrollable | Key Components |
 |-----------|------|----------|------------|----------------|
-| R1 | Header (vùng con R1a ô chọn ngôn ngữ thuộc F002) | static, cuộn cùng nội dung | no | TBD (draft) |
+| R1 | Header (vùng con R1a ô chọn ngôn ngữ thuộc F002) | fixed-top (ghim; nền mờ khi nội dung đã cuộn) | no | `ShellHeader` (`android/app/src/main/java/com/thanhdnv/saa/ui/home/components/ShellHeader.kt:36-92`), `PinnedHeaderScreen` (`android/app/src/main/java/com/thanhdnv/saa/ui/home/components/PinnedHeaderScreen.kt:46-133`) |
 | R2 | Hero sự kiện | static | no | TBD (draft) |
 | R3 | Đoạn giới thiệu chủ đề | static | no | TBD (draft) |
 | R4 | Khối Awards (thuộc F004) | static | no (danh sách bên trong cuộn ngang) | TBD (draft) |
@@ -101,16 +101,16 @@ Giá trị hiển thị (màu, cỡ chữ, khoảng cách, kích thước) lấy
 | E11 | Spinner của khối event (thay hàng E07 và ba dòng E08 đến E10, chỉ khi chưa có dữ liệu) | message | — | Ẩn | Conditional | — | computed | — | — | MoMorph 2 |
 | E12 | Popup lỗi tải dữ liệu: thông báo, nút "Đóng", nút "Thử lại" (dùng chung cho khối event và khối Awards) | dialog | — | Ẩn | Conditional | Đóng: ẩn popup; Thử lại: tải lại phần đã lỗi | static | raw | — | clarifications.md, Session 2026-12-02 (spec gaps) |
 | E13 | Gợi ý "Kéo xuống để tải lại" tại khối đã lỗi | message | — | Ẩn | Conditional | — | static | raw | — | clarifications.md, Session 2026-12-02 (spec gaps) |
-| E14 | Nút ABOUT AWARD (kèm biểu tượng mũi tên) | button | — | Enabled | Always | Hiện "Sắp ra mắt" (E25) | static | — | — | MoMorph 2.2 |
+| E14 | Nút ABOUT AWARD (kèm biểu tượng mũi tên) | button | — | Enabled | Always | Mở màn Awards ở giải đầu tiên (SCR004_Awards, F004) | static | nhãn đủ khi còn chỗ (padding ngang co về tối thiểu 4dp chỉ khi nhờ đó hiện đủ nhãn); ở cỡ chữ lớn giữ padding danh nghĩa và cắt nhãn bằng "…" | — | MoMorph 2.2 |
 | E15 | Nút ABOUT KUDOS (kèm biểu tượng mũi tên) | button | — | Enabled | Always | Hiện "Sắp ra mắt" (E25) | static | — | — | MoMorph 2.3 |
 | E16 | Đoạn mô tả chủ đề Root Further | display field | — | Văn bản cố định theo ngôn ngữ | Always | — | static | raw | — | MoMorph 3 |
-| E17 | Khối Awards (nhãn, tiêu đề, danh sách thẻ cuộn ngang) — vùng R4 thuộc F004, không mô tả bên trong | region label | — | Theo F004 | Always | Theo F004 (nút Chi tiết của thẻ dùng E25) | — | — | — | MoMorph 4, 4.1, 4.2 |
+| E17 | Khối Awards (nhãn, tiêu đề, danh sách thẻ cuộn ngang) — vùng R4 thuộc F004, không mô tả bên trong | region label | — | Theo F004 | Always | Theo F004 (nút Chi tiết của thẻ mở màn Awards ở đúng giải của thẻ) | — | — | — | MoMorph 4, 4.1, 4.2 |
 | E18 | Giới thiệu Kudos: nhãn "Phong trào ghi nhận", tiêu đề "Sun* Kudos", nhãn "ĐIỂM MỚI CỦA SAA 2025" và đoạn mô tả (nguyên văn thiết kế) | display field | — | Văn bản cố định theo ngôn ngữ | Always | — | static | raw | — | MoMorph 5, 5.1 |
 | E19 | Banner KUDOS | image | — | Hiện | Always | — | static | raw | — | MoMorph 5.2 |
 | E20 | Nút Chi tiết của khối Kudos (kèm biểu tượng mũi tên) | button | — | Enabled | Always | Hiện "Sắp ra mắt" (E25) | static | — | — | MoMorph 5.3 |
 | E21 | Nút nổi: phần bút và phần biểu tượng Kudos (chỉ có trên Home) | button | — | Enabled | Always | Hiện "Sắp ra mắt" (E25) cho cả hai phần | static | — | — | MoMorph 6 |
 | E22 | Tab SAA 2025 (đang chọn) | button | — | Đang chọn | Always | Không làm gì | static | — | — | MoMorph 7 |
-| E23 | Tab Awards và tab Kudos | button | — | Enabled | Always | Hiện "Sắp ra mắt" (E25) | static | — | — | MoMorph 7 |
+| E23 | Tab Awards và tab Kudos | button | — | Enabled | Always | Tab Awards: mở màn Awards (SCR004_Awards); tab Kudos: hiện "Sắp ra mắt" (E25) | static | — | — | MoMorph 7 |
 | E24 | Tab Profile | button | — | Enabled | Always | Mở màn Profile tạm (F001) | static | — | — | MoMorph 7 |
 | E25 | Thông báo "Sắp ra mắt" (VN: "Sắp ra mắt" · EN: "Coming soon" · JA: bản agent soạn) | message | — | Ẩn | Conditional | Tự biến mất | static | raw | — | clarifications.md, Session 2026-12-02 |
 
@@ -134,10 +134,11 @@ Văn bản cố định của E16 và E18: bản VN lấy nguyên văn từ thi�
 
 | Action | Element | Trigger | Condition | Result on this screen | Source |
 |--------|---------|---------|-----------|------------------------|--------|
-| Cuộn nội dung | R1 đến R5 | swipe dọc | — | Nội dung cuộn; R6 và R7 đứng yên | TBD (draft) |
-| Kéo để làm mới | R1 đến R5 | swipe xuống ở đầu trang | Không có lần tải đang chạy | Tải lại cả khối event lẫn khối Awards; khi đã có dữ liệu thì chỉ hiện chỉ báo kéo để làm mới ở đầu trang và nội dung giữ nguyên; khi chưa có dữ liệu thì E11 thay hàng E07 và ba dòng E08 đến E10 | TBD (draft) |
-| Mở đích chưa có | E03, E04, E14, E15, E20, E21, E23 | tap | — | Hiện thông báo E25; thông báo đang hiện thì không tạo thêm; vẫn ở Home | TBD (draft) |
-| Chi tiết của thẻ giải | E17 | tap | Vùng R4 của F004 có thẻ giải | Hiện thông báo E25 (cơ chế của F003, nội dung thẻ do F004) | TBD (draft) |
+| Cuộn nội dung | R2 đến R5 | swipe dọc | — | Nội dung cuộn dưới R1; R1, R6 và R7 đứng yên; khi đã cuộn thì có lớp nền mờ sau R1 | `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/PinnedHeaderScreen.kt:46-133` |
+| Kéo để làm mới | R2 đến R5 | swipe xuống ở đầu trang (bên dưới header) | Không có lần tải đang chạy; header nhận mọi chạm trong vùng của nó nên cú kéo phải bắt đầu bên dưới | Tải lại cả khối event lẫn khối Awards; khi đã có dữ liệu thì chỉ hiện chỉ báo kéo để làm mới ở đầu trang và nội dung giữ nguyên; khi chưa có dữ liệu thì E11 thay hàng E07 và ba dòng E08 đến E10 | TBD (draft) |
+| Mở đích chưa có | E03, E04, E15, E20, E21, E23 (tab Kudos) | tap | — | Hiện thông báo E25; thông báo đang hiện thì không tạo thêm; vẫn ở Home | TBD (draft) |
+| Chi tiết của thẻ giải | E17 | tap | Vùng R4 của F004 có thẻ giải | Mở màn Awards ở đúng giải của thẻ, cuộn lên đầu (SCR004_Awards); không có thông báo | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:44`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:56-60` |
+| Mở màn Awards | E14, E23 (tab Awards) | tap | — | ABOUT AWARD: mở SCR004_Awards ở giải đầu tiên, cuộn lên đầu. Tab Awards: mở SCR004_Awards, giữ giải và vị trí cuộn đang có (lần đầu trong phiên là giải đầu tiên). Home giữ dữ liệu và vị trí cuộn | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:43`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:56-60`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:79-90` |
 | Thử lại | E12 | tap | Popup đang hiện | Popup đóng; phần đã lỗi (event, awards hoặc cả hai) về trạng thái loading | TBD (draft) |
 | Đóng popup | E12 | tap | Popup đang hiện | Popup ẩn; phần chưa có dữ liệu để trống ("--", dòng trống) kèm gợi ý E13; phần đang có dữ liệu cũ (làm mới thất bại) vẫn hiện dữ liệu cũ, không trống, không gợi ý | TBD (draft) |
 | Bấm tab đang chọn | E22 | tap | — | Không có thay đổi, không có thông báo | TBD (draft) |
@@ -147,7 +148,7 @@ Văn bản cố định của E16 và E18: bản VN lấy nguyên văn từ thi�
 
 1. Sunner vào Home; khối event ở R2 hiện spinner (E11) rồi hiện ba ô đếm ngược (E07), Thời gian (E08), Địa điểm (E09) và ghi chú tường thuật (E10).
 2. Sunner cuộn xuống đọc đoạn chủ đề (E16), xem khối Awards (E17) và khối Kudos (E18, E19).
-3. Sunner bấm ABOUT AWARD (E14); thông báo "Sắp ra mắt" (E25) hiện rồi tự biến mất, Sunner vẫn ở Home.
+3. Sunner bấm tab Kudos (E23); thông báo "Sắp ra mắt" (E25) hiện rồi tự biến mất, Sunner vẫn ở Home.
 4. Sunner bấm tab Profile (E24) để rời Home (xem `## 8. Navigation`).
 
 ### Branches
@@ -219,13 +220,15 @@ Màn không có ô nhập, không có kiểm tra dữ liệu người dùng.
 | SCR001_Login | Đăng nhập thành công | — | TBD (draft) |
 | external (khởi động app) | Mở app | Có phiên Supabase đã lưu (kể cả khi không có mạng) | TBD (draft) |
 | SCR003_Profile (Profile tạm, F001) | Bấm tab "SAA 2025" hoặc Back | — | TBD (draft) |
+| SCR004_Awards (F004) | Bấm tab "SAA 2025" hoặc Back | — | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:67`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:79-90` |
 
 ### Exits
 
 | Action | Element | Condition | Destination | Result | Source |
 |--------|---------|-----------|-------------|--------|--------|
 | Mở Profile | E24 | — | SCR003_Profile (Profile tạm, F001) | redirect (chuyển màn trong cùng lớp vỏ; Home giữ dữ liệu và vị trí cuộn) | TBD (draft) |
-| Mở đích chưa có | E03, E04, E14, E15, E20, E21, E23 | — | (stays on screen) | toast (thông báo "Sắp ra mắt") | TBD (draft) |
+| Mở Awards | E14, E17 (nút Chi tiết của thẻ), E23 (tab Awards) | — | SCR004_Awards (F004) | redirect (chuyển tab trong cùng lớp vỏ; Home giữ dữ liệu và vị trí cuộn) | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:43-44`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:56-60` |
+| Mở đích chưa có | E03, E04, E15, E20, E21, E23 (tab Kudos) | — | (stays on screen) | toast (thông báo "Sắp ra mắt") | TBD (draft) |
 | Bấm tab đang chọn | E22 | — | (stays on screen) | không có gì | TBD (draft) |
 | Back | — | Đang ở Home | external (thoát app) | thoát app (do F001 xử lý) | TBD (draft) |
 | Xác nhận phiên hết hạn | hộp thoại của F001 | Máy chủ từ chối phiên (lúc đang dùng hoặc lúc tải dữ liệu) | SCR001_Login | redirect (thay màn; hộp thoại và logic do F001 sở hữu, nằm ở lớp vỏ) | TBD (draft) |
@@ -244,6 +247,6 @@ Màn không có ô nhập, không có kiểm tra dữ liệu người dùng.
 
 | Breakpoint | Region / Element | Behavior | Source |
 |------------|-------------------|----------|--------|
-| mobile (điện thoại dọc, khung thiết kế do MoMorph quy định) | R1 đến R5 | Một cột, cuộn dọc kèm kéo để làm mới; header cuộn cùng nội dung; ảnh nền hero trải phía sau header và hero | TBD (draft) |
+| mobile (điện thoại dọc, khung thiết kế do MoMorph quy định) | R1 đến R5 | Một cột, cuộn dọc kèm kéo để làm mới; header ghim ở trên cùng, trang cuộn dưới header; ảnh nền hero trải phía sau header và hero | TBD (draft) |
 | mobile | R6, R7 | Cố định đè lên nội dung; R5 cuộn qua phía dưới chúng | TBD (draft) |
 | mobile | E17 (R4) | Danh sách thẻ cuộn ngang bên trong (do F004 mô tả) | TBD (draft) |

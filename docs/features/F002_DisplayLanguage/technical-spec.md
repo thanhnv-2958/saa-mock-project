@@ -1,36 +1,40 @@
 ---
-fcode: F002
 status: implemented
 authored_by: takumi
-created: 2026-12-02
+created: 2026-12-03
 lang: vi
+fcode: F002
 ---
 
 # F002_DisplayLanguage — Technical Spec
 
 **Priority**: P1
 **Type**: ui
-**Generated**: 2026-12-02
+**Generated**: 2026-12-03
 
 **See also:** [`functional-spec.md`](./functional-spec.md) — mô tả bằng ngôn ngữ thường: tổng quan, quyết định còn mở, yêu cầu, quy tắc nghiệp vụ, màn hình, user story, kịch bản, trường hợp biên.
 
 **How to read this file:** § 2 là bảng chỉ mục — chọn action cần xem rồi đọc khối của nó ở § 3 từ trên xuống. § 4 là phần phụ dùng chung — chỉ nhảy vào khi một khối § 3 trỏ tới.
 
-**Bản sửa này (plan `261202-1026-home-screen`):** giữ nguyên cơ chế đã ship (một nguồn lưu duy nhất + `ProvideAppLocale`), thêm ô chọn ngôn ngữ vào header dùng chung của Home và Profile tạm, và yêu cầu chữ bản địa hoá lấy từ Supabase (event, giải thưởng) cùng chuỗi mới đều đổi theo ngôn ngữ. Các tên `(planned)` của bản trước đã được thay bằng tên thật trong code.
+**Bản sửa trước (plan `261202-1026-home-screen`):** giữ nguyên cơ chế đã ship (một nguồn lưu duy nhất + `ProvideAppLocale`), thêm ô chọn ngôn ngữ vào header dùng chung của Home và Profile tạm, và yêu cầu chữ bản địa hoá lấy từ Supabase (event, giải thưởng) cùng chuỗi mới đều đổi theo ngôn ngữ.
+
+**Bản sửa này (plan `261203-0945-awards-screen`):** cùng `LanguageSelector` xuất hiện thêm ở header của màn Awards mới (vùng do F002 sở hữu, mã vùng cấp lúc promote); đổi ngôn ngữ thì toàn bộ chữ động của Awards (tên, mô tả, đơn vị số lượng, ghi chú giá trị, định dạng tiền) và chuỗi UI mới vẽ lại ngay, giải đang chọn và vị trí cuộn giữ nguyên, không tải lại dữ liệu. Cơ chế lưu và áp dụng ngôn ngữ không đổi. Phần thuộc Awards đã có code (đối chiếu 2026-12-04).
 
 ## 1. Technical Overview
 
 Feature chỉ chạy trên app Android (Kotlin + Jetpack Compose), bản thân F002 không gọi backend và không dùng mạng. Một `LanguageSelector` (cờ + mã + mũi tên, popup menu neo dưới dropdown) cho chọn VN, EN hoặc JA; `LanguageViewModel` giữ ngôn ngữ hiện tại, ghi cục bộ qua `LanguageRepository` (DataStore), và `MainActivity` bọc toàn bộ `AppRoot` trong `ProvideAppLocale` nên mọi màn bên trong (Login, Home, Profile tạm, hộp thoại) vẽ lại theo ngôn ngữ mới không cần tạo lại Activity.
 
-Delta của plan này: cùng `LanguageSelector` xuất hiện thêm ở header đã đăng nhập dùng chung của Home và Profile tạm (khung header thuộc F003, màn Profile tạm thuộc F001; F002 chỉ sở hữu vùng ô chọn). Chữ bản địa hoá lấy từ Supabase (bảng `event`, `awards`) do F003/F004 chọn trường theo `AppLanguage` hiện tại và lùi về VN từng trường khi thiếu — F002 chỉ phát ngôn ngữ hiện tại, không lặp logic chọn đó.
+Delta của plan trước: cùng `LanguageSelector` có ở header đã đăng nhập dùng chung của Home và Profile tạm (khung header thuộc F003, màn Profile tạm thuộc F001; F002 chỉ sở hữu vùng ô chọn). Chữ bản địa hoá lấy từ Supabase (bảng `event`, `awards`) do F003/F004 chọn trường theo `AppLanguage` hiện tại và lùi về VN từng trường khi thiếu — F002 chỉ phát ngôn ngữ hiện tại, không lặp logic chọn đó.
+
+Delta của plan này: màn Awards (khung màn thuộc F004, tab và Back thuộc vỏ F001) nhúng đúng `LanguageSelector` ở header (qua `ShellHeader` dùng chung). Không có cơ chế mới: Awards đọc `AppLanguage` hiện tại như Home, nên đổi ngôn ngữ thì tên, mô tả, đơn vị số lượng, ghi chú giá trị và định dạng tiền do F004 chọn/định dạng lại ngay từ dữ liệu đã tải đủ ba ngôn ngữ; giải đang chọn (theo danh tính giải, giữ ở `AwardsViewModel` của F004) và vị trí cuộn (`awardsScroll` do vỏ F001 giữ) nên không đổi. F002 không giữ mẫu định dạng tiền nào và không thêm lệnh tải. Header của Home và Awards ghim ở trên cùng (F003, F004) nên vùng của F002 luôn thấy được khi cuộn (`FR-104`); Profile tạm không đổi.
 
 ## 2. Action Index
 
 | # | Action (handler) | Method · Path | Codes | Writes | Detail |
 |---|---|---|---|---|---|
 | **A0** | *cross-cutting — belongs to no single action* | — | FR-601 | — | § 4.4 |
-| **A1** | `LanguageSelector#onClick` | — | FR-001, FR-101, FR-102, FR-201, FR-202, FR-204, BR-002, DEC-001, US001, US003 | — *(read-only)* | § 3.1 |
-| **A2** | `LanguageViewModel#onLanguageSelected` | — | FR-002, FR-003, FR-203, FR-401, FR-402, FR-403, FR-404, FR-405, BR-003, BR-004, BR-005, US001, US002, US003 | — *(lưu cục bộ trên thiết bị, không phải bảng DB)* | § 3.1 |
+| **A1** | `LanguageSelector#onClick` | — | FR-001, FR-101, FR-102, FR-103, FR-104, FR-201, FR-202, FR-204, FR-205, BR-002, DEC-001, US001, US003, US004 | — *(read-only)* | § 3.1 |
+| **A2** | `LanguageViewModel#onLanguageSelected` | — | FR-002, FR-003, FR-004, FR-203, FR-401, FR-402, FR-403, FR-404, FR-405, FR-406, FR-407, FR-408, BR-003, BR-004, BR-005, BR-006, BR-007, US001, US002, US003, US004 | — *(lưu cục bộ trên thiết bị, không phải bảng DB)* | § 3.1 |
 | **A3** | `LanguageViewModel#init` | — | FR-001, FR-402, BR-001, US002 | — *(read-only)* | § 3.2 |
 
 ## 3. Actions
@@ -39,14 +43,15 @@ Delta của plan này: cùng `LanguageSelector` xuất hiện thêm ở header �
 
 #### A1 · Mở danh sách ngôn ngữ
 `—` → `LanguageSelector#onClick`
-`FR-001` `FR-101` `FR-102` `FR-201` `FR-202` `FR-204` `BR-002` `DEC-001` `US001` `US003` · `SCR001/REG001` `SCR002/REG001` `SCR003/REG001`
+`FR-001` `FR-101` `FR-102` `FR-103` `FR-104` `FR-201` `FR-202` `FR-204` `FR-205` `BR-002` `DEC-001` `US001` `US003` `US004` · `SCR001/REG001` `SCR002/REG001` `SCR003/REG001` · SCR004/REG001, vùng SCR004/REG001
 
-**Who** · Sunner ở màn Login (chưa đăng nhập) hoặc đã đăng nhập ở Home / Profile tạm *(gate A0 — § 4.4)*
+**Who** · Sunner ở màn Login (chưa đăng nhập) hoặc đã đăng nhập ở Home / Profile tạm / Awards *(gate A0 — § 4.4)*
 **FE** · Login: vùng dropdown ở header (MoMorph 6885:8976) hiển thị cờ + mã ngôn ngữ + mũi tên theo `DEC-001`; bấm vào thì mở popup menu neo ngay dưới dropdown, mỗi mục gồm cờ và mã, mục đang chọn được tô nền (FR-201, FR-202).
 Home và Profile tạm: header đã đăng nhập dùng chung (`ShellHeader`) (MoMorph Home item 1, node 6885:9057) nhúng đúng `LanguageSelector` này nên người dùng thấy dropdown ngay trên header mà không phải đi đâu thêm (FR-101 cho Login, FR-102 cho Home/Profile), cùng cờ/mã/popup như Login (FR-204). Vùng của F002 trên Home là `SCR002/REG001`, trên Profile tạm là `SCR003/REG001` (header dùng chung). Spec MoMorph Home ghi "mở modal chọn ngôn ngữ" nhưng đã chốt dùng lại đúng popup của Login (clarifications.md, Session 2026-12-02; functional-spec.md § 3 D004).
+Awards: header của màn Awards (MoMorph [iOS] Award_MVP, node 6885:10732) cùng kiểu header đã đăng nhập — logo, ô chọn ngôn ngữ, tìm kiếm, chuông — nhúng đúng `LanguageSelector`, cùng cờ/mã/popup như Login (FR-103, FR-205). Header này ghim ở trên cùng (không cuộn theo nội dung) nên dropdown vẫn thấy và bấm được ở mọi vị trí cuộn (FR-104); header Home cũng ghim như vậy *(đổi so với bản đã ship)*, Profile tạm không đổi. Vùng của F002 trên Awards là một vùng riêng ở header với mã `REG` cấp lúc promote; khung màn Awards thuộc F004, không thuộc F002 (feature-list.md, ranh giới sở hữu). Không dựng thêm thành phần nào mới cho Awards.
 **Rule**
-- **BR-002 — Danh sách ngôn ngữ cố định gồm VN, EN, JA.** Người dùng chỉ chọn được trong ba mục này nên thông báo "Invalid language selection" trong đặc tả MoMorph không bao giờ xảy ra (trạng thái không đạt được, không là yêu cầu). Danh sách lấy từ `AppLanguage.entries`, dùng chung cho mọi nơi đặt `LanguageSelector`. *(§ 4.2)*
-- `DEC-001` quyết định cờ và nhãn hiển thị trên dropdown theo ngôn ngữ đang dùng (áp dụng như nhau ở Login, Home, Profile tạm):
+- **BR-002 — Danh sách ngôn ngữ cố định gồm VN, EN, JA.** Người dùng chỉ chọn được trong ba mục này nên thông báo "Invalid language selection" trong đặc tả MoMorph không bao giờ xảy ra (trạng thái không đạt được, không là yêu cầu). Danh sách lấy từ `AppLanguage.entries`, dùng chung cho mọi nơi đặt `LanguageSelector` (Login, Home, Profile tạm, Awards). *(§ 4.2)*
+- `DEC-001` quyết định cờ và nhãn hiển thị trên dropdown theo ngôn ngữ đang dùng (áp dụng như nhau ở Login, Home, Profile tạm, Awards):
 
 | DEC | subtype | Condition | What the user sees | Source |
 |---|---|---|---|---|
@@ -61,22 +66,28 @@ Home và Profile tạm: header đã đăng nhập dùng chung (`ShellHeader`) (M
 
 #### A2 · Chọn ngôn ngữ và lưu lại
 `—` → `LanguageViewModel#onLanguageSelected` → `LanguageRepository#setLanguage`
-`FR-002` `FR-003` `FR-203` `FR-401` `FR-402` `FR-403` `FR-404` `FR-405` `BR-003` `BR-004` `BR-005` `US001` `US002` `US003` · `SCR001/REG001` `SCR002/REG001` `SCR003/REG001`
+`FR-002` `FR-003` `FR-004` `FR-203` `FR-401` `FR-402` `FR-403` `FR-404` `FR-405` `FR-406` `FR-407` `FR-408` `BR-003` `BR-004` `BR-005` `BR-006` `BR-007` `US001` `US002` `US003` `US004` · `SCR001/REG001` `SCR002/REG001` `SCR003/REG001` · SCR004/REG001, vùng SCR004/REG001
 
-**Who** · Sunner ở màn Login (chưa đăng nhập) hoặc đã đăng nhập ở Home / Profile tạm *(gate A0 — § 4.4)*
-**FE** · Chọn một mục trong danh sách thì danh sách đóng; cờ + nhãn cập nhật theo `DEC-001` (§ 3.1, A1). `MainActivity` đã đặt `ProvideAppLocale` ở trên cùng `AppRoot` nên Home, Profile tạm, hộp thoại xác nhận đăng xuất và thông báo lỗi của F001 đều vẽ lại ngay bằng ngôn ngữ mới (FR-401); header Home/Profile chỉ cần nhận `language` và `onLanguageSelected` giống `LoginRoute` (cách truyền xuống — § 5.3). Nhãn trợ năng (TalkBack) đổi theo vì dùng cùng string resources (FR-403).
+**Who** · Sunner ở màn Login (chưa đăng nhập) hoặc đã đăng nhập ở Home / Profile tạm / Awards *(gate A0 — § 4.4)*
+**FE** · Chọn một mục trong danh sách thì danh sách đóng; cờ + nhãn cập nhật theo `DEC-001` (§ 3.1, A1). `MainActivity` đã đặt `ProvideAppLocale` ở trên cùng `AppRoot` nên Home, Profile tạm, hộp thoại xác nhận đăng xuất và thông báo lỗi của F001 đều vẽ lại ngay bằng ngôn ngữ mới (FR-401); header Home/Profile chỉ cần nhận `language` và `onLanguageSelected` giống `LoginRoute` (cách truyền xuống — § 5.3). Màn Awards nhận `language` và header (có `ShellHeader` mang `onLanguageSelected`) theo cùng đường như Home. Nhãn trợ năng (TalkBack) đổi theo vì dùng cùng string resources (FR-403).
 - Chuỗi mới (FR-003): snackbar "Sắp ra mắt", thông báo lỗi tải (popup) cùng nút "Đóng" và "Thử lại", gợi ý "Kéo xuống để tải lại", "Chưa có giải thưởng", chữ tĩnh của Home và chữ của Profile đều phải có đủ VN (`values/`), EN (`values-en/`), JA (`values-ja/`); chỉ thêm khoá, không đổi tên/xoá khoá cũ. EN/JA do agent soạn; JA kèm chú thích `<!-- JA draft: pending native review -->` theo quy ước hiện có; các dòng mẫu EN/JA trong SQL của event/awards (F003/F004 sở hữu) mang chú thích SQL "pending native review".
-- Chữ bản địa hoá lấy từ Supabase (FR-404): Home render lại event (địa điểm, ghi chú tường thuật) và danh sách giải (tên, mô tả) theo ngôn ngữ mới. Việc chọn trường theo `AppLanguage` và lùi về VN từng trường khi thiếu là logic của F003/F004 (xem spec của hai feature đó); F002 chỉ bảo đảm ngôn ngữ hiện tại đổi ngay và mọi nơi nhận được giá trị mới. Đổi ngôn ngữ không phải là một lần kích hoạt tải lại (dữ liệu chỉ tải khi vào màn đã đăng nhập, kéo để làm mới hoặc bấm Thử lại — clarifications.md).
+- Chuỗi mới của Awards (FR-004): mọi chuỗi UI mới của màn Awards (ví dụ tiêu đề "Hệ thống giải thưởng SAA 2025", nhãn "Số lượng giải thưởng", "Giá trị giải thưởng", nhãn ô chọn giải; danh sách đầy đủ do F004 chốt) có đủ VN, EN, JA theo cùng quy ước khoá và chú thích như FR-003. EN/JA do agent soạn, chờ người bản ngữ duyệt. Nhãn thương hiệu giữ tiếng Anh ở cả ba ngôn ngữ, gồm "Awards" (tên tab) và "Sun* Annual Awards 2025" (BR-004).
+- Chữ bản địa hoá lấy từ Supabase (FR-404): Home render lại event (địa điểm, ghi chú tường thuật) và danh sách giải (tên, mô tả) theo ngôn ngữ mới. Việc chọn trường theo `AppLanguage` và lùi về VN từng trường khi thiếu là logic của F003/F004 (xem spec của hai feature đó); F002 chỉ bảo đảm ngôn ngữ hiện tại đổi ngay và mọi nơi nhận được giá trị mới. Đổi ngôn ngữ không phải là một lần kích hoạt tải lại (BR-007).
+- Chữ động của Awards (FR-406): tên giải, mô tả, đơn vị số lượng (`quantity_unit_vn/en/ja`) và ghi chú giá trị (`note_vn/en/ja` của từng dòng giải thưởng) đổi theo ngôn ngữ mới; trường thiếu EN/JA lùi về VN từng trường, các trường khác vẫn theo ngôn ngữ mới. Logic chọn trường thuộc F004 (dùng `LocalizedText#pick`), F002 không lặp lại.
+- Tiền trên Awards (FR-407): số tiền giải hiện VN "15.000.000 VNĐ", EN và JA "15,000,000 VND" và đổi ngay khi đổi ngôn ngữ. Bộ định dạng thuộc F004 (clarifications.md, Session 2026-12-03); F002 chỉ cấp `AppLanguage` hiện tại, không giữ mẫu định dạng nào.
 - Ngày sự kiện (FR-405): hiển thị theo ngôn ngữ (VN 26/12/2026, EN Dec 26, 2026, JA 2026年12月26日; ngày UTC+7, không kèm giờ) do F003 định dạng; F002 cấp `AppLanguage` hiện tại và locale của `ProvideAppLocale`, không giữ mẫu định dạng nào.
+- Giữ trạng thái Awards (FR-408): đổi ngôn ngữ không đổi giải đang chọn và không đưa màn về đầu trang (BR-006); lựa chọn giải do `AwardsViewModel` (F004) giữ, vị trí cuộn do vỏ F001 giữ (`awardsScroll`); F002 không đọc cũng không ghi chúng.
 **Request** · param `language` *(một trong `VN` \| `EN` \| `JA`)*
 **BE** · `LanguageViewModel#onLanguageSelected` đặt ngay ngôn ngữ trong bộ nhớ (bỏ qua nếu trùng ngôn ngữ đang dùng) rồi xếp lựa chọn vào hàng đợi ghi; một coroutine ghi tuần tự gọi `LanguageRepository#setLanguage` để lưu vào DataStore. Trạng thái trong bộ nhớ là chuẩn của phiên: ghi lỗi không hoàn lại.
 **Rule**
 - **BR-003 — Lựa chọn được lưu cục bộ ngay khi chọn.** Chỉ lưu trên thiết bị, không gửi lên server và không gắn với tài khoản.
-- **BR-004 — Đổi ngôn ngữ thì mọi chữ hiển thị đổi theo, trừ "ROOT FURTHER".** Dòng ROOT FURTHER trên Login, logo ảnh ROOT FURTHER trên Home và các nhãn tiếng Anh thương hiệu trên Home ("Coming soon", "DAYS", "HOURS", "MINUTES", "ABOUT AWARD", "ABOUT KUDOS", tên tab "SAA 2025", "Awards", "Kudos", "Profile") giữ nguyên ở cả ba ngôn ngữ (functional-spec.md § 3 D005); mô tả, bản quyền, chữ tĩnh còn lại và chữ bản địa hoá của Home, Profile tạm, hộp thoại và thông báo lỗi đều đổi.
-- **BR-005 — Ngôn ngữ chỉ có một nguồn sự thật: một trạng thái trong bộ nhớ và một khoá lưu DataStore cho cả Login, Home và Profile tạm.** Chọn ở màn nào cũng ghi cùng nguồn; không có tuỳ chọn riêng theo màn, nên đổi ở Home thì Profile tạm và Login (sau khi đăng xuất) dùng cùng ngôn ngữ đó.
+- **BR-004 — Đổi ngôn ngữ thì mọi chữ hiển thị đổi theo, trừ "ROOT FURTHER".** Dòng ROOT FURTHER trên Login, logo ảnh ROOT FURTHER trên Home và các nhãn tiếng Anh thương hiệu ("Coming soon", "DAYS", "HOURS", "MINUTES", "ABOUT AWARD", "ABOUT KUDOS", tên tab "SAA 2025", "Awards", "Kudos", "Profile", và tiêu đề "Sun* Annual Awards 2025" trên Awards) giữ nguyên ở cả ba ngôn ngữ (functional-spec.md § 3 D005); mô tả, bản quyền, chữ tĩnh còn lại và chữ bản địa hoá của Home, Awards, Profile tạm, hộp thoại và thông báo lỗi đều đổi.
+- **BR-005 — Ngôn ngữ chỉ có một nguồn sự thật: một trạng thái trong bộ nhớ và một khoá lưu DataStore cho cả Login, Home, Awards và Profile tạm.** Chọn ở màn nào cũng ghi cùng nguồn; không có tuỳ chọn riêng theo màn, nên đổi ở Home thì Awards, Profile tạm và Login (sau khi đăng xuất) dùng cùng ngôn ngữ đó.
+- **BR-006 — Giải đang chọn trên Awards xác định theo danh tính giải, không theo tên hiển thị.** Vì vậy đổi ngôn ngữ (tên giải đổi chữ) không đổi giải đang chọn, và vị trí cuộn giữ nguyên; chỉ việc chọn giải mới (F004) mới cuộn tới khối ảnh giải. Danh tính giải và việc giữ trạng thái theo phiên do F004/F001 triển khai.
+- **BR-007 — Đổi ngôn ngữ không bao giờ kích hoạt tải lại dữ liệu.** Home tải khi vào vỏ đã đăng nhập, Awards tải ở lần mở tab đầu tiên trong phiên (hai lần tải tách biệt — clarifications.md, Session 2026-12-03); sau đó chỉ kéo để làm mới hoặc Thử lại mới tải lại. Nội dung đã đọc đủ ba ngôn ngữ trong một lần tải nên đổi ngôn ngữ chỉ chọn lại trường ở phía máy.
 **Result**
 - Ghi lựa chọn ngôn ngữ vào kho lưu cục bộ (DataStore, khoá `app_language`, giá trị là locale tag `vi`/`en`/`ja`) — không có bảng DB. Chọn hai lần liên tiếp thì thứ tự ghi theo thứ tự chọn, lần cuối thắng.
-- User sees: dropdown và toàn bộ chữ (kể cả nội dung từ Supabase) đổi sang ngôn ngữ mới, không cần khởi động lại app và không mất trạng thái màn đang xem.
+- User sees: dropdown và toàn bộ chữ (kể cả nội dung từ Supabase) đổi sang ngôn ngữ mới, không cần khởi động lại app và không mất trạng thái màn đang xem; trên Awards thì giải đang chọn, vị trí cuộn không đổi.
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/language/LanguageViewModel.kt:43-60` → `android/app/src/main/java/com/thanhdnv/saa/language/LanguageRepository.kt:32-34` → `android/app/src/main/java/com/thanhdnv/saa/language/ProvideAppLocale.kt:20-37`
 
 <!-- No diagram: below threshold — ghi một kho cục bộ, đồng bộ từ góc nhìn người dùng. -->
@@ -91,7 +102,7 @@ Home và Profile tạm: header đã đăng nhập dùng chung (`ShellHeader`) (M
 **BE** · `LanguageViewModel#init` đọc `LanguageRepository#language` (luồng DataStore, đổi locale tag đã lưu thành `AppLanguage`) và đặt ngôn ngữ hiện tại. `MainActivity` giữ splash và không vẽ gì cho tới khi ngôn ngữ đã nạp, nên khung đầu tiên (Login hoặc Home) đã đúng ngôn ngữ.
 **Rule**
 - **BR-001 — Mở app thì dùng ngôn ngữ đã lưu, chưa có hoặc không hợp lệ thì dùng VN.** Giá trị đã lưu phải khớp một locale tag của ba ngôn ngữ (BR-002) mới được dùng; thiếu, hỏng hoặc đọc kho lỗi (IO) đều ra `VN`.
-**Result** · read-only — **không ghi dữ liệu**; màn Login hoặc Home (do F001 chọn theo phiên) hiện bằng ngôn ngữ đã khôi phục. Mở lại app vào thẳng Home thì Home và nội dung bản địa hoá của nó cũng theo ngôn ngữ đã lưu.
+**Result** · read-only — **không ghi dữ liệu**; màn Login hoặc Home (do F001 chọn theo phiên) hiện bằng ngôn ngữ đã khôi phục. Mở lại app vào thẳng Home thì Home và nội dung bản địa hoá của nó cũng theo ngôn ngữ đã lưu; lần đầu mở tab Awards trong phiên cũng hiện theo ngôn ngữ này.
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/language/LanguageViewModel.kt:31-42` → `android/app/src/main/java/com/thanhdnv/saa/language/LanguageRepository.kt:25-30` → `android/app/src/main/java/com/thanhdnv/saa/language/AppLanguage.kt:13-16`
 
 <!-- No diagram: below threshold — một lần đọc cục bộ, không rẽ nhánh nào ngoài giá trị mặc định. -->
@@ -101,16 +112,20 @@ Home và Profile tạm: header đã đăng nhập dùng chung (`ShellHeader`) (M
 | Action | Scenario | Behavior |
 |---|---|---|
 | A1 | Chạm ra ngoài danh sách đang mở | Đóng danh sách, giữ nguyên ngôn ngữ |
-| A1 | Danh sách đang mở rồi chuyển Home ↔ Profile tạm bằng thanh tab | Danh sách đóng, không mang trạng thái mở sang màn kia `[INFERRED]` |
-| A1 | Popup lỗi tải của F003 đang mở | Popup chặn thao tác nên chưa mở được dropdown; đóng popup rồi mới chọn được |
+| A1 | Danh sách đang mở rồi chuyển Home ↔ Awards ↔ Profile tạm bằng thanh tab | Danh sách đóng, không mang trạng thái mở sang màn kia `[INFERRED]` |
+| A1 | Popup lỗi tải của F003 (Home) hoặc của Awards (F004) đang mở | Popup chặn thao tác nên chưa mở được dropdown; đóng popup rồi mới chọn được |
+| A1 | Đang cuộn xuống giữa trang Awards hoặc Home | Header ghim ở trên cùng nên dropdown vẫn thấy và bấm được ở mọi vị trí cuộn (FR-104); mở popup rồi chọn ngôn ngữ không làm đổi vị trí cuộn |
 | A2 | Chọn lại đúng ngôn ngữ đang dùng | Đóng danh sách, không đổi gì |
 | A2 | Chọn hai ngôn ngữ liên tiếp rất nhanh | Áp dụng lựa chọn sau cùng, ghi theo thứ tự, không lỗi |
 | A2 | Ghi DataStore thất bại | Giữ ngôn ngữ mới trong phiên hiện tại; lần mở sau có thể về giá trị cũ hoặc VN `[INFERRED]` |
 | A2 | Đổi ngôn ngữ khi F001 đang đăng nhập hoặc đang hiện lỗi | Không huỷ đăng nhập; thông báo lỗi vẽ lại bằng ngôn ngữ mới (F001 giữ loại lỗi, không giữ chuỗi đã dịch) |
-| A2 | Đổi ngôn ngữ khi khối event/giải thưởng đang tải | Spinner giữ nguyên; khi dữ liệu về thì hiện theo ngôn ngữ mới; đổi ngôn ngữ không kích hoạt tải lại |
-| A2 | Đổi ngôn ngữ khi khối đã tải lỗi và popup lỗi đã đóng | Khối giữ trạng thái trống; gợi ý "Kéo xuống để tải lại" vẽ lại bằng ngôn ngữ mới; không tải lại |
-| A2 | Trường bản địa hoá từ Supabase thiếu ở ngôn ngữ vừa chọn | Trường đó lùi về VN, các trường khác vẫn theo ngôn ngữ mới (logic thuộc F003/F004) |
+| A2 | Đổi ngôn ngữ khi khối event/giải thưởng của Home hoặc danh sách giải của Awards đang tải | Spinner giữ nguyên; khi dữ liệu về thì hiện theo ngôn ngữ mới; đổi ngôn ngữ không kích hoạt tải lại (BR-007) |
+| A2 | Đổi ngôn ngữ khi khối đã tải lỗi và popup lỗi đã đóng (Home hoặc Awards) | Khối giữ trạng thái trống; gợi ý "Kéo xuống để tải lại" vẽ lại bằng ngôn ngữ mới; không tải lại |
+| A2 | Trường bản địa hoá từ Supabase thiếu ở ngôn ngữ vừa chọn (gồm đơn vị số lượng, ghi chú giá trị trên Awards) | Trường đó lùi về VN, các trường khác vẫn theo ngôn ngữ mới (logic thuộc F003/F004) |
 | A2 | Snackbar "Sắp ra mắt" đang hiện lúc đổi ngôn ngữ | Giữ chuỗi cũ tới khi tắt, lần hiện sau dùng ngôn ngữ mới (đã chốt, clarifications.md) |
+| A2 | Đổi ngôn ngữ trên Awards khi đang xem một giải ở giữa trang | Giữ giải đang chọn và vị trí cuộn; chữ và tiền vẽ lại; không cuộn về đầu (BR-006) |
+| A2 | Đổi ngôn ngữ ở Home hoặc Profile tạm khi tab Awards chưa mở lần nào trong phiên | Không tải Awards; lần mở tab đầu tiên tải và hiện theo ngôn ngữ đang dùng (BR-007) |
+| A2 | Giải có nhiều dòng giá trị (Signature 2025 - Creator) | Cả hai dòng đổi dấu phân cách và hậu tố tiền cùng lúc (FR-407) |
 | A3 | Giá trị đã lưu hỏng hoặc ngoài danh sách | Dùng VN (BR-001) |
 | A1-A3 | Gọi từ trạng thái chưa đăng nhập | Cho phép; không cần phiên (A0 § 4.4) |
 
@@ -120,7 +135,7 @@ Home và Profile tạm: header đã đăng nhập dùng chung (`ShellHeader`) (M
 
 | Component | Responsibility | Used in | File |
 |---|---|---|---|
-| `LanguageSelector` | Vùng dropdown (cờ + mã + mũi tên) và popup menu chọn neo dưới dropdown; dùng ở header Login và header Home/Profile tạm (`ShellHeader`) | A1, A2 | `android/app/src/main/java/com/thanhdnv/saa/ui/login/LanguageSelector.kt` |
+| `LanguageSelector` | Vùng dropdown (cờ + mã + mũi tên) và popup menu chọn neo dưới dropdown; dùng ở header Login, header Home/Awards/Profile tạm (`ShellHeader`) | A1, A2 | `android/app/src/main/java/com/thanhdnv/saa/ui/login/LanguageSelector.kt` |
 | `LanguageOptions` (`flagRes`, `accessibleName`) | Cờ tạm của từng ngôn ngữ và tên đọc cho TalkBack theo ngôn ngữ đang dùng | A1, A2 | `android/app/src/main/java/com/thanhdnv/saa/ui/login/LanguageOptions.kt` |
 | `LanguageViewModel` | Giữ ngôn ngữ hiện tại trong bộ nhớ (null tới khi nạp xong), xếp hàng ghi để lựa chọn nhanh không đảo thứ tự | A2, A3 | `android/app/src/main/java/com/thanhdnv/saa/language/LanguageViewModel.kt` |
 | `LanguageRepository` / `DataStoreLanguageRepository` | Lưu và đọc ngôn ngữ trong kho cục bộ DataStore; giá trị thiếu/hỏng ra VN | A2, A3 | `android/app/src/main/java/com/thanhdnv/saa/language/LanguageRepository.kt` |
@@ -148,7 +163,7 @@ None.
 #### Bin 3 — cross-cutting, belongs to no single action
 
 **A0 · FR-601 — Chọn ngôn ngữ không yêu cầu đăng nhập.**
-Rule cắt ngang (cross-cutting), áp dụng cho A1, A2 và A3: dropdown luôn bật trên màn Login và không đòi phiên Supabase; trên Home/Profile tạm cũng không bị chặn thêm điều kiện nào. Không phải rule riêng của một action.
+Rule cắt ngang (cross-cutting), áp dụng cho A1, A2 và A3: dropdown luôn bật trên màn Login và không đòi phiên Supabase; trên Home/Profile tạm/Awards cũng không bị chặn thêm điều kiện nào. Không phải rule riêng của một action.
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/language/LanguageViewModel.kt:23-27`
 
 ### 4.5 Algorithms & Integrations
@@ -174,6 +189,12 @@ Ngôn ngữ mặc định và danh sách ngôn ngữ nằm ở functional-spec.m
 - **SC-003** *(A1, A2)* Header Home và Profile tạm có dropdown cùng cờ/mã/popup như Login; đổi ở Home thì Profile tạm và Login (sau đăng xuất) cũng ở ngôn ngữ đó (covers FR-102, FR-204, BR-005)
 - **SC-004** *(A2)* Đổi ngôn ngữ trên Home thì chữ tĩnh, snackbar, thông báo lỗi tải, "Chưa có giải thưởng" và nội dung event/giải thưởng từ Supabase đều hiện theo ngôn ngữ mới; không còn khoá chuỗi trống ở cả ba ngôn ngữ; các nhãn thương hiệu tiếng Anh giữ nguyên (covers FR-003, FR-404, BR-004)
 - **SC-005** *(A2)* Ngày sự kiện hiện đúng VN 26/12/2026, EN Dec 26, 2026, JA 2026年12月26日 và đổi ngay khi chọn ngôn ngữ khác (covers FR-405; định dạng do F003 triển khai)
+- **SC-006** *(A1, A2)* Header Awards có dropdown cùng cờ/mã/popup như Login; đổi ở Awards thì Home, Profile tạm và Login (sau đăng xuất) cũng ở ngôn ngữ đó (covers FR-103, FR-205, BR-005)
+- **SC-007** *(A2)* Đổi ngôn ngữ trên Awards thì tên, mô tả, đơn vị số lượng, ghi chú giá trị và chuỗi UI mới hiện theo ngôn ngữ mới; tiền đổi giữa "15.000.000 VNĐ" (VN) và "15,000,000 VND" (EN/JA); trường thiếu bản dịch lùi về VN (covers FR-004, FR-406, FR-407)
+- **SC-008** *(A2)* Trên Awards, chọn giải rồi cuộn giữa trang và đổi ngôn ngữ thì giải đang chọn, vị trí cuộn không đổi và không có lần tải dữ liệu nào (covers FR-408, BR-006, BR-007)
+- **SC-009** *(A1)* Trên Home và Awards, cuộn giữa trang rồi mở dropdown ở header ghim: dropdown vẫn thấy và bấm được, chọn ngôn ngữ xong vị trí cuộn không đổi; tester chụp thiết bị (covers FR-104)
+
+Kiểm thử theo `visual-contract` (clarifications.md, Session 2026-12-03): phần giao diện do `tester` so ảnh chụp thiết bị với Figma; phần Awards của feature này không thêm logic mới nên không có RED-first riêng, mọi kiểm thử logic (chọn giải, định dạng tiền/số lượng) thuộc F004.
 
 #### US001 *(A1, A2)*
 
@@ -203,6 +224,16 @@ Ngôn ngữ mặc định và danh sách ngôn ngữ nằm ở functional-spec.m
 2. **Given** một trường của giải chưa có bản JA, **When** chọn JA, **Then** trường đó hiện bằng VN còn các trường khác hiện bằng JA.
 3. **Given** đang ở Profile tạm bằng EN, **When** chọn JA ở header Profile, **Then** chữ Profile (email giữ nguyên, nút Đăng xuất, hộp thoại xác nhận) hiện bằng tiếng Nhật.
 
+#### US004 *(A1, A2)*
+
+**Independent Test:** Đăng nhập, mở tab Awards, chọn một giải rồi cuộn xuống giữa trang; cuộn lên đầu, mở dropdown ở header, chọn EN rồi JA; quan sát chữ, tiền, giải đang chọn và vị trí cuộn.
+
+**Acceptance Scenarios:**
+
+1. **Given** Awards đang ở VN và hiện giải MVP với "15.000.000 VNĐ", **When** chọn EN ở header Awards, **Then** dropdown hiện "EN", tên, mô tả, đơn vị, ghi chú giá trị chuyển sang tiếng Anh, tiền hiện "15,000,000 VND" và vẫn là giải MVP.
+2. **Given** ghi chú giá trị của một giải chưa có bản JA, **When** chọn JA, **Then** ghi chú đó hiện bằng VN còn các chữ khác hiện bằng JA.
+3. **Given** Awards đang cuộn giữa trang, **When** đổi ngôn ngữ, **Then** vị trí cuộn không đổi và không có lần tải dữ liệu nào.
+
 ### 5.2 Assumptions
 
 - *(A1)* Danh sách mở ra dạng popup menu neo ngay dưới dropdown — đã chốt cho Login (Session 2026-12-01) và xác nhận dùng lại cho Home/Profile (Session 2026-12-02; xem functional-spec.md § 3 D004).
@@ -210,6 +241,8 @@ Ngôn ngữ mặc định và danh sách ngôn ngữ nằm ở functional-spec.m
 - *(A1, A2)* Header Home và Profile tạm dùng chung một composable header nên chỉ có một chỗ đặt `LanguageSelector` cho cả hai màn; vùng của F002 trên mỗi màn vẫn được ghi riêng.
 - *(A2)* Các chuỗi mới được thêm theo quy ước của `strings.xml`: giữ nguyên khoá cũ, thêm khoá mới vào cả ba file ngôn ngữ.
 - *(A2)* Tên handler ở § 2 là tên thật trong code. Header Home/Profile đã có code (`ShellHeader`), `LanguageSelector` dùng nguyên không sửa.
+- *(A1, A2)* Header Awards dùng lại `LanguageSelector` không sửa; Awards dùng lại `ShellHeader` do vỏ truyền vào qua tham số `header` (`SignedInShellRoute.kt:69-77`), nên vùng ô chọn nhúng đúng `LanguageSelector`.
+- *(A2)* Dữ liệu Awards (kể cả `award_prizes`) được đọc đủ cột `_vn/_en/_ja` trong một lần tải như Home, nên BR-007 giữ được cho Awards (F004 đã triển khai: `SupabaseAwardRepository`).
 
 ### 5.3 Unresolved Questions
 
@@ -218,8 +251,10 @@ Ngôn ngữ mặc định và danh sách ngôn ngữ nằm ở functional-spec.m
 3. **Hộp thoại hệ thống** *(A2)*: hộp chọn tài khoản Google có đi theo ngôn ngữ app hay ngôn ngữ thiết bị — chưa kiểm chứng (nay có thể kiểm bằng thiết bị thật).
 4. **Nguồn cờ vector tạm** *(A1)*: cờ United Kingdom và Japan đã có trong tài nguyên (`ic_flag_gb`, `ic_flag_jp`) nhưng nguồn/giấy phép chưa ghi; thay khi designer giao tài sản.
 5. ~~**Nội dung Supabase đủ ba ngôn ngữ trong một lần đọc** *(A2)*~~ **Đã chốt**: `SupabaseEventRepository` và `SupabaseAwardRepository` đọc đủ cột `_vn/_en/_ja` của mỗi dòng; `LocalizedText#pick` chọn theo `AppLanguage` ở phía máy và lùi về VN, nên đổi ngôn ngữ không gọi lại backend.
+6. **Mã vùng của ô chọn ngôn ngữ trên Awards** *(A1)*: cấp `REG###` (theo từng màn) và `SCR###` của Awards lúc promote; trước đó ghi "TBD" ở mọi bảng tham chiếu.
+7. ~~**Quy ước chú thích bản nháp EN/JA của Awards** *(A2)*~~ **Đã chốt** (clarifications.md, Session 2026-12-03 spec gaps): giữ quy ước hiện có — `<!-- JA draft: pending native review -->` trong strings.xml và chú thích SQL "pending native review" (functional-spec.md § 3 D006); dòng `<!-- TODO: native review -->` ở feature-list.md không còn dùng, đồng bộ khi reconcile.
 
-Đã giải quyết so với bản trước: cơ chế áp dụng ngôn ngữ là `ProvideAppLocale` (ghi đè locale trong Compose, không tạo lại Activity); khoá DataStore là `app_language`; Home/Profile dùng popup như Login; đổi ngôn ngữ không kích hoạt tải lại.
+Đã giải quyết so với bản trước: cơ chế áp dụng ngôn ngữ là `ProvideAppLocale` (ghi đè locale trong Compose, không tạo lại Activity); khoá DataStore là `app_language`; Home/Profile dùng popup như Login; đổi ngôn ngữ không kích hoạt tải lại. Plan này không thêm câu hỏi kỹ thuật về cơ chế.
 
 ### 5.4 Source References
 
@@ -230,15 +265,17 @@ Ngôn ngữ mặc định và danh sách ngôn ngữ nằm ở functional-spec.m
 | A2 | 3 | `LanguageViewModel#onLanguageSelected` | `android/app/src/main/java/com/thanhdnv/saa/language/LanguageViewModel.kt:43-60` | Đặt ngôn ngữ trong bộ nhớ và xếp hàng ghi |
 | A2, A3 | 4 | `DataStoreLanguageRepository` | `android/app/src/main/java/com/thanhdnv/saa/language/LanguageRepository.kt:23-39` | Ghi/đọc locale tag, mặc định VN khi hỏng |
 | A2 | 5 | `ProvideAppLocale` | `android/app/src/main/java/com/thanhdnv/saa/language/ProvideAppLocale.kt:20-37` | Áp locale cho mọi màn bên trong |
-| A3 | 6 | `MainActivity` | `android/app/src/main/java/com/thanhdnv/saa/MainActivity.kt:33-82` | Giữ splash tới khi biết ngôn ngữ; bọc `AppRoot` trong `ProvideAppLocale`; truyền ngôn ngữ vào Login và vỏ đã đăng nhập |
+| A3 | 6 | `MainActivity` | `android/app/src/main/java/com/thanhdnv/saa/MainActivity.kt:34-84` | Giữ splash tới khi biết ngôn ngữ; bọc `AppRoot` trong `ProvideAppLocale`; truyền ngôn ngữ vào Login và vỏ đã đăng nhập |
 | A1, A2 | 7 | `ShellHeader` | `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/ShellHeader.kt:36-92` | Header dùng chung của Home và Profile tạm, nhúng `LanguageSelector` (SCR002/REG001, SCR003/REG001) |
 | A2 | 8 | `LocalizedText#pick` | `android/app/src/main/java/com/thanhdnv/saa/content/LocalizedText.kt:6-16` | Chọn trường Supabase theo ngôn ngữ, lùi về VN |
+
+Phần Awards (header, chuỗi mới, định dạng tiền) chưa có code nên chưa có dòng nào ở bảng này.
 
 #### Data Flow
 
 ```text
-Chọn ở Login/Home/Profile -> LanguageViewModel#onLanguageSelected -> trạng thái trong bộ nhớ (đổi ngay) + hàng đợi -> LanguageRepository#setLanguage -> DataStore app_language (derived from § 3, A2)
-Trạng thái ngôn ngữ -> MainActivity -> ProvideAppLocale -> Login/Home/Profile vẽ lại chuỗi + F003/F004 chọn trường Supabase theo ngôn ngữ (derived from § 3, A2)
+Chọn ở Login/Home/Awards/Profile -> LanguageViewModel#onLanguageSelected -> trạng thái trong bộ nhớ (đổi ngay) + hàng đợi -> LanguageRepository#setLanguage -> DataStore app_language (derived from § 3, A2)
+Trạng thái ngôn ngữ -> MainActivity -> ProvideAppLocale -> Login/Home/Awards/Profile vẽ lại chuỗi + F003/F004 chọn trường Supabase và định dạng tiền/ngày theo ngôn ngữ, không tải lại (derived from § 3, A2)
 App khởi động -> LanguageViewModel#init -> LanguageRepository#language (đọc) -> ngôn ngữ hiện tại, mặc định VN -> splash tắt, vẽ màn đầu (derived from § 3, A3)
 ```
 
@@ -249,5 +286,5 @@ App khởi động -> LanguageViewModel#init -> LanguageRepository#language (đ�
 | System Overview | TBD (draft) | TBD (draft) | [ ] |
 | Architecture | [architecture.md](../../system/architecture.md) | — | [ ] |
 | Feature List | [feature-list.md](../../generated/feature-list.md) | F002 | [x] |
-| Screens | [functional-spec.md § 6](./functional-spec.md#6-screens) | SCR001/REG001, SCR002/REG001, SCR003/REG001 | [ ] |
-| User Stories | [functional-spec.md § 7](./functional-spec.md#7-user-stories) | US001, US002, US003 | [x] |
+| Screens | [functional-spec.md § 6](./functional-spec.md#6-screens) | SCR001/REG001, SCR002/REG001, SCR003/REG001, SCR004/REG001 | [ ] |
+| User Stories | [functional-spec.md § 7](./functional-spec.md#7-user-stories) | US001, US002, US003, US004 | [x] |
