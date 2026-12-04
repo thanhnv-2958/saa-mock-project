@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR004_Awards, JA. Key names mirror values/strings_awards.xml (frozen: plans/261203-0945-awards-screen/integration-contract.md § 2). Brand labels ("Sun* Annual Awards 2025", "Awards") are not in this file. -->
+<resources>
+    <!-- JA draft: pending native review -->
+    <string name="awards_kudos_banner_title">称賛と感謝のシステム</string>
+    <string name="awards_title">SAA 2025 アワード体系</string>
+    <string name="awards_quantity_label">受賞数</string>
+    <string name="awards_prize_label">賞金・副賞</string>
+    <string name="awards_selector_a11y">%1$s を選択中。タップして別のアワードを選択</string>
+</resources>

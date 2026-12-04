@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR004_Awards. VN = default locale, copied verbatim from the design ([iOS] Award_MVP b2BuS8HYIt); the a11y text is an agent draft.
+     Key names are a frozen contract (plans/261203-0945-awards-screen/integration-contract.md section 2): never rename or remove.
+     EN / JA live in values-en / values-ja (phase 06). Reused from strings_home.xml: home_awards_eyebrow, home_awards_empty,
+     home_reload_hint, home_kudos_*, a11y_home_loading. -->
+<resources>
+    <string name="awards_kudos_banner_title">Hệ thống ghi nhận và cảm ơn</string>
+    <string name="awards_title">Hệ thống giải thưởng SAA 2025</string>
+    <string name="awards_quantity_label">Số lượng giải thưởng</string>
+    <string name="awards_prize_label">Giá trị giải thưởng</string>
+    <string name="awards_selector_a11y">Đang chọn %1$s. Chạm để chọn giải thưởng khác</string>
+</resources>
