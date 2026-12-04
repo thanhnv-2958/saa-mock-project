@@ -7,7 +7,7 @@
 
 ## What Happened
 
-Plan `261203-0945-awards-screen` đi từ spec tới delivery trong hai ngày: 8 phase, 8 commit trên `feat/home-saa` (`bb79fbd..48e4e15`), đã push, branch đang khớp `origin/feat/home-saa`. Màn Awards có selector chọn giải, số lượng và giải thưởng lấy từ bảng `award_prizes` mới, tab Awards trong shell, và pinned header cho cả Home lẫn Awards.
+Plan `261203-0945-awards-screen` đi từ spec tới delivery trong hai ngày: 8 phase, 8 commit trên `feat/home-awards` (`bb79fbd..48e4e15`), đã push. Lúc đầu commit nhầm lên `feat/home-saa` (đã merge qua PR #2) rồi chuyển sang `feat/home-awards`; `feat/home-saa` được trả về `24668f1`. Màn Awards có selector chọn giải, số lượng và giải thưởng lấy từ bảng `award_prizes` mới, tab Awards trong shell, và pinned header cho cả Home lẫn Awards.
 
 Giữa chừng lộ ra một lỗi có sẵn, không thuộc plan (C-1): cold start có session lưu thì Home bật popup "Không tải được dữ liệu". Nếu không sửa, Awards sẽ hiện "Chưa có giải thưởng" như dữ liệu thật. Sửa bằng `awaitSessionReady()` và cổng chờ trong `BlockLoader`.
 

@@ -634,7 +634,7 @@ Theo clarifications: phần UI theo `visual-contract` (tester so ảnh chụp th
 
 ### 5.4 Source References
 
-Đối chiếu với mã trên nhánh `feat/home-saa` (2026-12-04, sau khi giao màn Awards).
+Đối chiếu với mã trên nhánh `feat/home-awards` (2026-12-04, sau khi giao màn Awards).
 
 | Action | Symbol | Path | Purpose |
 |---|---|---|---|

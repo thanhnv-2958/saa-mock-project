@@ -489,7 +489,7 @@ Các mục đã được mã nguồn trả lời (thư mục `android/app/src/ma
 
 ### 5.4 Source References
 
-Đối chiếu với mã trên nhánh `feat/home-saa` (2026-12-04). Ánh xạ tên thiết kế sang tên trong mã: `GoogleSignInClient` ≈ `GoogleIdTokenProvider`, `AuthGate` ≈ `AppRootViewModel`, `AuthRepository#signInWithGoogleIdToken` ≈ `signInWithGoogle`, `AuthRepository#currentSession` ≈ `sessionState`; `LoginViewModel`, `AuthRepository` và `SignedInShellViewModel` trùng tên. Không có `ProfileViewModel` và `SignedInShellViewModel#onDataSessionRejected`. Phần của plan awards-screen (tab Awards, `onBack`, `openAwards`) đã có mã và nằm ở các dòng dưới.
+Đối chiếu với mã trên nhánh `feat/home-awards` (2026-12-04). Ánh xạ tên thiết kế sang tên trong mã: `GoogleSignInClient` ≈ `GoogleIdTokenProvider`, `AuthGate` ≈ `AppRootViewModel`, `AuthRepository#signInWithGoogleIdToken` ≈ `signInWithGoogle`, `AuthRepository#currentSession` ≈ `sessionState`; `LoginViewModel`, `AuthRepository` và `SignedInShellViewModel` trùng tên. Không có `ProfileViewModel` và `SignedInShellViewModel#onDataSessionRejected`. Phần của plan awards-screen (tab Awards, `onBack`, `openAwards`) đã có mã và nằm ở các dòng dưới.
 
 | Action | Symbol | Path | Purpose |
 |---|---|---|---|

@@ -7,7 +7,7 @@ lang: vi
 
 # Permissions
 
-Mô hình phân quyền, đối chiếu với mã và migration trên nhánh `feat/home-saa` (2026-12-04, sau khi giao màn Awards). Mã `PERM###` chưa được cấp, mọi chỗ cần mã ghi `TBD (draft)`. Lý do chọn mô hình thuộc về ADR, không ghi ở đây. Không dùng RBAC.
+Mô hình phân quyền, đối chiếu với mã và migration trên nhánh `feat/home-awards` (2026-12-04, sau khi giao màn Awards). Mã `PERM###` chưa được cấp, mọi chỗ cần mã ghi `TBD (draft)`. Lý do chọn mô hình thuộc về ADR, không ghi ở đây. Không dùng RBAC.
 
 ## 1. Mô hình phân quyền
 

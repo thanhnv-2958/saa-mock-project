@@ -7,7 +7,7 @@ lang: vi
 
 # System Architecture
 
-Kiến trúc, đối chiếu với mã trên nhánh `feat/home-saa` (2026-12-04, sau khi giao màn Awards). Mục còn ghi `TBD (draft)` là chưa quyết định. Lý do chọn kiến trúc thuộc về ADR, không ghi ở đây.
+Kiến trúc, đối chiếu với mã trên nhánh `feat/home-awards` (2026-12-04, sau khi giao màn Awards). Mục còn ghi `TBD (draft)` là chưa quyết định. Lý do chọn kiến trúc thuộc về ADR, không ghi ở đây.
 
 ## 1. Tổng quan
 

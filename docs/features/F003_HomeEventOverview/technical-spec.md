@@ -479,7 +479,7 @@ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY      # đã có, đọc từ android/loca
 
 ### 5.4 Source References
 
-Đối chiếu với mã trên nhánh `feat/home-saa` (2026-12-04). Tên thiết kế → tên trong mã: `HomeViewModel#loadEvent` → `EventRepository#loadEvent` (do `BlockLoader` gọi), `onLoadErrorAction` → `onErrorRetry` / `onErrorClose`, `onUnbuiltDestinationTapped` → `ComingSoonSnackbar#show`, `HomeScreen` → `HomeRoute` + `HomeContent`, `HomeShell` → `SignedInShellRoute`, `LoadErrorPopup` → `LoadErrorDialog`, `onAboutAwardClick` → `SignedInShellRoute#openAwards`.
+Đối chiếu với mã trên nhánh `feat/home-awards` (2026-12-04). Tên thiết kế → tên trong mã: `HomeViewModel#loadEvent` → `EventRepository#loadEvent` (do `BlockLoader` gọi), `onLoadErrorAction` → `onErrorRetry` / `onErrorClose`, `onUnbuiltDestinationTapped` → `ComingSoonSnackbar#show`, `HomeScreen` → `HomeRoute` + `HomeContent`, `HomeShell` → `SignedInShellRoute`, `LoadErrorPopup` → `LoadErrorDialog`, `onAboutAwardClick` → `SignedInShellRoute#openAwards`.
 
 | Action | Symbol | Path | Purpose |
 |---|---|---|---|

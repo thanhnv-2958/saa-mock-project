@@ -2,7 +2,7 @@
 
 **Project**: SAA Mock Project — ứng dụng Android (Kotlin + Jetpack Compose) cùng backend Supabase chạy local
 **Generated**: 2026-12-02
-**Analysis Scope**: Màn Login (MoMorph [iOS] Login 8HGlvYGJWq), màn Home SAA 2025 (MoMorph [iOS] Home OuH1BUTYT0, thay Home tạm) màn Profile tạm và màn Awards (MoMorph [iOS] Award_MVP b2BuS8HYIt); đăng ký lúc promote từ bản nháp spec (cả bốn màn đã có code trên nhánh `feat/home-saa`).
+**Analysis Scope**: Màn Login (MoMorph [iOS] Login 8HGlvYGJWq), màn Home SAA 2025 (MoMorph [iOS] Home OuH1BUTYT0, thay Home tạm) màn Profile tạm và màn Awards (MoMorph [iOS] Award_MVP b2BuS8HYIt); đăng ký lúc promote từ bản nháp spec (cả bốn màn đã có code trên nhánh `feat/home-awards`).
 
 **Code Format**: All codes MUST follow `SCR###_NameSlug` format (e.g., SCR001_LoginForm, SCR002_Dashboard) | `SCR###/REG###` for region-scoped references within a composite screen
 
