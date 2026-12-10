@@ -2,7 +2,6 @@ package com.thanhdnv.saa.ui.kudos.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,24 +11,18 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,29 +86,4 @@ private fun KudosStars(count: Int, modifier: Modifier = Modifier) {
             )
         }
     }
-}
-
-/**
- * "mm_media_danh hiệu" (45x9, light-gold 0.23 border, pill): dark teal fill (the design lays 50% #092432 over the Root Further
- * artwork; the raster is too small to matter), 6 Bold white text with a thin shadow.
- */
-@Composable
-private fun KudosTitleChip(text: String) {
-    val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(50)
-    Text(
-        text = text,
-        modifier = Modifier
-            .widthIn(min = 45.dp, max = 58.dp)
-            .heightIn(min = 9.dp)
-            .clip(shape)
-            .background(colors.tertiaryContainer)
-            .border(0.231.dp, colors.primary, shape)
-            .padding(horizontal = 3.dp),
-        style = kudosText(6.sp, 9.sp, FontWeight.Bold, 0.038.sp).copy(shadow = Shadow(Color.Black, blurRadius = 1f)),
-        color = colors.onBackground,
-        textAlign = TextAlign.Center,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
 }
