@@ -182,15 +182,18 @@ class SignedInShellAwardsTabTest {
     }
 
     @Test
-    fun kudosDetailOnAwardsShowsOneComingSoonSnackbar() {
+    fun kudosDetailOnAwardsOpensKudosAtTheTopWithoutAToast() {
         shell.launch()
         shell.awaitHome()
+        shell.openKudosTab()
+        shell.scrollKudosDown()
         shell.openAwardsTab()
 
         compose.onNode(hasText(shell.text(R.string.home_kudos_detail)) and hasClickAction()).performScrollTo().performClick()
 
-        shell.waitFor { shell.count(hasText(comingSoon())) == 1 }
-        shell.letSnackbarTimeOut(comingSoon())
-        shell.tab(TAB_AWARDS).assertIsSelected()
+        shell.waitForNode(kudosLoaded)
+        shell.tab(SignedInShellTestHarness.TAB_KUDOS).assertIsSelected()
+        assertEquals(0f, shell.pageScrollValue())
+        assertEquals(0, shell.count(hasText(comingSoon())))
     }
 }

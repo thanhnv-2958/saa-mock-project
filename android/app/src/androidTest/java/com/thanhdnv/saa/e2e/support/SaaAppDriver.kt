@@ -30,7 +30,7 @@ import org.junit.runners.model.Statement
 class SaaAppDriver : TestRule {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val app = instrumentation.targetContext.applicationContext as SaaApplication
-    private val compose = createEmptyComposeRule()
+    internal val compose = createEmptyComposeRule()
 
     val device: UiDevice = UiDevice.getInstance(instrumentation)
     val screens = SaaScreens(compose, app)
@@ -95,7 +95,11 @@ class SaaAppDriver : TestRule {
         screens.tapLogin()
         assertTrue("picker not opened", picker.awaitOpen())
         picker.chooseAccount(account)
-        assertTrue("Home not shown after sign-in", awaitHomeAfterAccountTap())
+        // Diagnostics are built only after the wait: a string argument would be evaluated before it.
+        if (!awaitHomeAfterAccountTap()) {
+            val screen = screens.describeScreen()
+            throw AssertionError("Home not shown after sign-in; picker open=${picker.isOpen()}; on screen: $screen")
+        }
     }
 
     fun awaitHomeAfterAccountTap(): Boolean =
