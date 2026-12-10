@@ -1,7 +1,7 @@
 ---
 status: draft
 authored_by: takumi
-created: 2026-12-03
+created: 2026-12-09
 lang: vi
 ---
 
@@ -11,9 +11,9 @@ lang: vi
 ## 1. Overview
 
 **Problem:** Sunner mở app SAA 2025 muốn nắm hệ thống giải thưởng của sự kiện: có những giải nào, mỗi giải vinh danh ai, có bao nhiêu giải và giá trị bao nhiêu, mà không phải tìm ở nơi khác. Home chỉ cho xem lướt từng thẻ cắt 3 dòng, chưa đủ để biết số lượng và giá trị.
-**Solution:** Giữ vùng "Hệ thống giải thưởng" trên Home (danh sách thẻ cuộn ngang) và thêm màn Awards ở tab Awards: ô chọn giải mở popup menu để chọn 1 trong 6 giải, rồi xem ảnh, tên, mô tả giữ ngắt đoạn, số lượng 2 chữ số kèm đơn vị và 1..n dòng giá trị (số tiền theo ngôn ngữ kèm ghi chú), cuối màn là khối Sun* Kudos tĩnh. "Chi tiết" trên thẻ Home mở Awards với đúng giải đó. Awards tải dữ liệu RIÊNG ở lần mở tab đầu tiên, có spinner, popup lỗi Đóng/Thử lại, gợi ý "Kéo xuống để tải lại", kéo để làm mới và trạng thái rỗng "Chưa có giải thưởng" của riêng nó; Home giữ nguyên cách tải của mình.
-**Scope:** 6 giải thưởng seed sẵn (Top Talent, Top Project, Top Project Leader, Best Manager, Signature 2025 - Creator, MVP) với tên, mô tả, đơn vị, ghi chú ba ngôn ngữ, số lượng và dòng giá trị; ảnh đóng gói trong app theo image key; vùng Awards trên Home; màn Awards (header màn, ô chọn và popup menu, nội dung giải, khối Kudos tái dùng); định dạng số lượng và tiền; trạng thái tải, lỗi, thử lại, rỗng của từng nơi; mô tả giữ ngắt đoạn trên Awards và thành khoảng trắng trên thẻ Home; quyền đọc cho người đã đăng nhập.
-**Non-Scope:** Khung màn Home, header và thanh tab dùng chung, ABOUT AWARD, thao tác kéo để làm mới của Home, popup lỗi chung, khối Kudos và cơ chế snackbar dùng chung (F003_HomeEventOverview); tab Awards trong lớp vỏ đã đăng nhập, nút Back, việc giữ giải đang chọn và vị trí cuộn trong phiên, lệnh tải đầu tiên của Home và xử lý lỗi 401 (F001_SunnerAuthentication); chọn ngôn ngữ và ô chọn ngôn ngữ trên header Awards (F002_DisplayLanguage); nội dung và đích của Kudos "Chi tiết" (chưa làm, vẫn "Sắp ra mắt"); bộ nhớ đệm offline; tagline ngắn của web Homepage.
+**Solution:** Giữ vùng "Hệ thống giải thưởng" trên Home (danh sách thẻ cuộn ngang) và thêm màn Awards ở tab Awards: ô chọn giải mở popup menu để chọn 1 trong 6 giải, rồi xem ảnh, tên, mô tả giữ ngắt đoạn, số lượng 2 chữ số kèm đơn vị và 1..n dòng giá trị (số tiền theo ngôn ngữ kèm ghi chú), cuối màn là khối Sun* Kudos tĩnh có nút "Chi tiết ↗" mở tab Kudos. "Chi tiết" trên thẻ Home mở Awards với đúng giải đó. Awards tải dữ liệu RIÊNG ở lần mở tab đầu tiên, có spinner, popup lỗi Đóng/Thử lại, gợi ý "Kéo xuống để tải lại", kéo để làm mới và trạng thái rỗng "Chưa có giải thưởng" của riêng nó; Home giữ nguyên cách tải của mình.
+**Scope:** 6 giải thưởng seed sẵn (Top Talent, Top Project, Top Project Leader, Best Manager, Signature 2025 - Creator, MVP) với tên, mô tả, đơn vị, ghi chú ba ngôn ngữ, số lượng và dòng giá trị; ảnh đóng gói trong app theo image key; vùng Awards trên Home; màn Awards (header màn, ô chọn và popup menu, nội dung giải, khối Kudos tái dùng, F004 chỉ nối nút "Chi tiết" của khối sang tab Kudos); định dạng số lượng và tiền; trạng thái tải, lỗi, thử lại, rỗng của từng nơi; mô tả giữ ngắt đoạn trên Awards và thành khoảng trắng trên thẻ Home; quyền đọc cho người đã đăng nhập.
+**Non-Scope:** Khung màn Home, header và thanh tab dùng chung, ABOUT AWARD, thao tác kéo để làm mới của Home, popup lỗi chung, khối Kudos và cơ chế snackbar dùng chung (F003_HomeEventOverview); tab Awards trong lớp vỏ đã đăng nhập, nút Back, việc giữ giải đang chọn và vị trí cuộn trong phiên, lệnh tải đầu tiên của Home và xử lý lỗi 401 (F001_SunnerAuthentication); chọn ngôn ngữ và ô chọn ngôn ngữ trên header Awards (F002_DisplayLanguage); nội dung màn Kudos và lệnh mở tab Kudos (F005_KudosBoard, F001_SunnerAuthentication; F004 chỉ gọi lệnh đó từ nút "Chi tiết" của khối Kudos trên Awards); bộ nhớ đệm offline; tagline ngắn của web Homepage.
 
 **Actors**
 
@@ -26,8 +26,8 @@ lang: vi
 | ID | Capability | What the user can do | User Stories | Requirements | Business Rules | Screens |
 |----|------------|------------------------|-----------------|---------------|-------------------|---------|
 | CAP-01 | Duyệt hệ thống giải thưởng trên Home | Xem danh sách thẻ giải theo ngôn ngữ đang chọn, thấy trạng thái tải/lỗi/rỗng và tải lại được | US001, US002 | FR-001, FR-002, FR-101, FR-201, FR-202, FR-203, FR-204, FR-205, FR-206, FR-207, FR-215, FR-402, FR-403, FR-404, FR-405, FR-406, FR-407, FR-601, FR-602 | BR-001, BR-002, BR-003, BR-004, BR-009, DEC-001, SM-001 | SCR002/REG002 |
-| CAP-02 | Mở màn Awards đúng giải từ điểm vào | Bấm "Chi tiết" trên thẻ để sang Awards đúng giải đó; bấm tab Awards hoặc ABOUT AWARD để sang Awards với giải đầu tiên | US003, US006 | FR-102, FR-401 | BR-008 | SCR004_Awards |
-| CAP-03 | Chọn giải và xem chi tiết trên màn Awards | Chọn 1 trong 6 giải ở ô chọn, xem ảnh, mô tả, số lượng, giá trị theo ngôn ngữ, thấy trạng thái tải/lỗi/rỗng của màn và tải lại được | US004, US005, US007 | FR-003, FR-004, FR-005, FR-006, FR-007, FR-208, FR-209, FR-210, FR-211, FR-212, FR-213, FR-214, FR-216, FR-217, FR-218, FR-408, FR-409, FR-410, FR-411, FR-412 | BR-005, BR-006, BR-007, DEC-002 | SCR004_Awards |
+| CAP-02 | Mở màn Awards đúng giải từ điểm vào | Bấm "Chi tiết" trên thẻ để sang Awards đúng giải đó; bấm tab Awards hoặc ABOUT AWARD để sang Awards với giải đầu tiên | US003, US006 | FR-102, FR-401 | BR-008 | — |
+| CAP-03 | Chọn giải và xem chi tiết trên màn Awards | Chọn 1 trong 6 giải ở ô chọn, xem ảnh, mô tả, số lượng, giá trị theo ngôn ngữ, thấy trạng thái tải/lỗi/rỗng của màn và tải lại được; bấm "Chi tiết" của khối Kudos ở cuối màn để sang tab Kudos | US004, US005, US007 | FR-003, FR-004, FR-005, FR-006, FR-007, FR-208, FR-209, FR-210, FR-211, FR-212, FR-213, FR-214, FR-216, FR-217, FR-218, FR-408, FR-409, FR-410, FR-411, FR-412 | BR-005, BR-006, BR-007, DEC-002 | SCR004_Awards |
 
 **Quy ước ghi mã:** mỗi mã FR/BR/DEC/SM chỉ ghi ở một CAP (CAP chủ). Mã dùng chung cho nhiều CAP ghi ở CAP-01 (BR-001, BR-002, BR-003, FR-406, FR-601, FR-602, SM-001) hoặc CAP-02 (BR-008), dù CAP-03 cũng áp dụng; các action ở technical-spec.md § 2 ghi đủ nơi dùng.
 
@@ -49,6 +49,7 @@ lang: vi
 | D012 | Header chung trên Awards cuộn cùng nội dung hay ghim | **Đã chốt, đổi** (clarifications.md, Session 2026-12-03 (spec gaps, Stage 1.5 Step 3), quyết định của người dùng): ghim ở trên cùng, cả Awards lẫn Home (thay mặc định "header cuộn cùng nội dung" của Home do F003 sở hữu); Profile không đổi. Trong suốt ở đầu trang; khi nội dung đã cuộn lên dưới header thì có lớp nền bán trong suốt màu nền ứng dụng phía sau, liền với lớp phủ thanh trạng thái hiện có. Lệch thiết kế đã được chấp nhận (FR-218) | Ô chọn ngôn ngữ, tìm kiếm, chuông luôn dùng được khi đang cuộn | no |
 | D013 | Giải đang chọn không còn trong dữ liệu sau khi làm mới (hoặc đích của "Chi tiết" không còn) | **Đã chốt** (clarifications.md, Session 2026-12-03 (spec gaps, Stage 1.5 Step 3)): về giải đầu theo `sort_order` và cuộn lên đầu (BR-008) | Không để màn rơi vào trạng thái không có giải đang chọn | no |
 | D014 | Cách ghi ngắt dòng trong mô tả | **Đã chốt** (clarifications.md, Session 2026-12-03 (spec gaps, Stage 1.5 Step 3)): `\n` là xuống dòng, `\n\n` là một dòng trống, đặt theo từng giải đúng bản render Figma (Top Talent theo bản render web); EN/JA theo cùng cấu trúc đoạn (FR-006) | Dữ liệu MoMorph V1 mất ngắt dòng nên phải lấy từ ảnh render | no |
+| D015 | Nút "Chi tiết" của khối Kudos trên màn Awards dẫn tới đâu | **Đã chốt** (clarifications.md, Session 2026-12-09 sau Study, Rest Point 1; thay cho quyết định cũ "chưa làm, vẫn "Sắp ra mắt""): mở tab Kudos, cuộn lên đầu, giữ bộ lọc Kudos và trang carousel Highlight đang có (chốt thêm ở clarifications.md, Session 2026-12-09 (spec gaps, Stage 1.5 Step 3), mục "Remaining defaults" (2)); không snackbar, và toast đang hiện (nếu có) vẫn tự mất theo thời gian của nó (FR-412) | Màn Kudos đã có trong plan này (F005_KudosBoard); cùng cách với nút nổi "S", ABOUT KUDOS và "Chi tiết" của khối Kudos trên Home | no |
 
 ## 4. Requirements
 
@@ -101,7 +102,7 @@ lang: vi
 - **FR-409** Trong lúc tải, màn Awards hiện spinner thay cho nội dung giải; tải lỗi thì hiện popup "Đóng"/"Thử lại" giống Home, chỉ nói về lần tải của Awards (lỗi event không hiện); sau "Đóng" khi chưa có dữ liệu, phần giữa của màn trống kèm gợi ý "Kéo xuống để tải lại".
 - **FR-410** Kéo xuống ở đầu màn Awards thì tải lại danh sách giải (chỉ phần Awards); nội dung cũ vẫn hiện trong lúc tải và khi tải lại lỗi; bỏ qua khi đang tải.
 - **FR-411** Khi không có giải nào, màn Awards hiện dòng "Chưa có giải thưởng"; đây không phải lỗi nên không có popup.
-- **FR-412** Bấm "Chi tiết" của khối Kudos ở Awards thì hiện snackbar "Sắp ra mắt" (bản địa hoá) và vẫn ở Awards.
+- **FR-412** Bấm "Chi tiết" của khối Kudos ở Awards thì mở tab Kudos ở đầu trang, bộ lọc Kudos và trang carousel Highlight đang có giữ nguyên, không hiện snackbar mới (toast đang hiện tự mất theo thời gian của nó); quay lại tab Awards thì dữ liệu, giải đang chọn và vị trí cuộn của Awards như cũ (F001 giữ theo phiên). *(Đổi so với bản đã ship: trước đây hiện snackbar "Sắp ra mắt" và ở lại Awards.)*
 
 ### Security (6xx)
 
@@ -128,7 +129,7 @@ lang: vi
 | Screen Name | SCR### | What User Sees | What User Can Do |
 |-------------|--------|-----------------|-------------------|
 | Home — vùng Awards (khung màn thuộc F003_HomeEventOverview) | SCR002/REG002 | Header "Sun* Annual Awards 2025" / "Hệ thống giải thưởng", rồi danh sách thẻ giải cuộn ngang; mỗi thẻ có ảnh, tên, mô tả cắt 3 dòng (ngắt đoạn thành khoảng trắng) và "Chi tiết ↗"; hoặc spinner, dòng "Chưa có giải thưởng", hoặc (chỉ khi chưa có dữ liệu) vùng rỗng kèm gợi ý "Kéo xuống để tải lại" sau khi đóng popup lỗi | Vuốt ngang xem các thẻ; bấm "Chi tiết ↗" thì sang màn Awards đúng giải đó; kéo để làm mới Home (thao tác của F003) |
-| Awards (màn mới, F004 sở hữu khung màn) | SCR004_Awards | Header màn "Sun* Annual Awards 2025" / "Hệ thống giải thưởng SAA 2025", ô chọn giải, ảnh giải, tên, mô tả giữ ngắt đoạn, "Số lượng giải thưởng" (2 chữ số + đơn vị), "Giá trị giải thưởng" (1..n dòng), khối Sun* Kudos ở cuối; hoặc spinner, "Chưa có giải thưởng", phần trống kèm "Kéo xuống để tải lại" | Bấm ô chọn rồi chọn 1 trong 6 giải; cuộn xem; kéo để làm mới; bấm "Chi tiết ↗" của Kudos thì thấy "Sắp ra mắt"; header chung (ghim ở trên cùng, không cuộn theo nội dung), ô chọn ngôn ngữ, thanh tab dưới do F003, F002, F001 sở hữu |
+| Awards (màn mới, F004 sở hữu khung màn) | SCR004_Awards | Header màn "Sun* Annual Awards 2025" / "Hệ thống giải thưởng SAA 2025", ô chọn giải, ảnh giải, tên, mô tả giữ ngắt đoạn, "Số lượng giải thưởng" (2 chữ số + đơn vị), "Giá trị giải thưởng" (1..n dòng), khối Sun* Kudos ở cuối; hoặc spinner, "Chưa có giải thưởng", phần trống kèm "Kéo xuống để tải lại" | Bấm ô chọn rồi chọn 1 trong 6 giải; cuộn xem; kéo để làm mới; bấm "Chi tiết ↗" của Kudos thì sang tab Kudos ở đầu trang; header chung (ghim ở trên cùng, không cuộn theo nội dung), ô chọn ngôn ngữ, thanh tab dưới do F003, F002, F001 sở hữu |
 
 Vùng trên Home gồm hai phần theo thiết kế MoMorph Home: header vùng (mục 4.1, chỉ để đọc) và danh sách thẻ cuộn ngang (mục 4.2). Popup lỗi do F003 hiện chứ không nằm trong vùng. Màn Awards theo thiết kế MoMorph [iOS] Award_MVP (b2BuS8HYIt) và các màn award khác cùng template (FQoJZLkG_d, QQvsfK3yaK, 7y195PPTxQ, O98TwiHaJe); Top Talent không có màn iOS nên dùng nội dung của màn web zFYDgyj_pD; danh sách mở ra của ô chọn không có thiết kế. Không mô tả giá trị hình ảnh ở đây; so khớp hình ảnh với Figma do tester thực hiện.
 
@@ -137,7 +138,7 @@ Vùng trên Home gồm hai phần theo thiết kế MoMorph Home: header vùng (
 1. Sunner đăng nhập xong (hoặc mở app khi còn phiên); app tải dữ liệu Home một lần ở nền.
 2. Sunner ở Home, cuộn xuống "Hệ thống giải thưởng", dưới đoạn giới thiệu Root Further; thấy các thẻ Top Talent, Top Project, Top Project Leader… và vuốt ngang tới MVP. Đổi ngôn ngữ ở header thì tên và mô tả các thẻ đổi ngay.
 3. Sunner bấm "Chi tiết ↗" trên thẻ Top Project; app sang màn Awards (tab Awards) với Top Project được chọn, ở đầu trang. Lần mở Awards đầu tiên này thấy spinner rồi nội dung, vì Awards tải dữ liệu riêng của mình.
-4. Sunner đọc ảnh, tên, mô tả, "Số lượng giải thưởng" 02 Tập thể và "Giá trị giải thưởng" 15.000.000 VNĐ cho mỗi giải thưởng; cuộn xuống thấy khối Sun* Kudos tĩnh.
+4. Sunner đọc ảnh, tên, mô tả, "Số lượng giải thưởng" 02 Tập thể và "Giá trị giải thưởng" 15.000.000 VNĐ cho mỗi giải thưởng; cuộn xuống thấy khối Sun* Kudos tĩnh; bấm "Chi tiết ↗" của khối thì sang tab Kudos ở đầu trang (bộ lọc Kudos giữ nguyên), quay lại tab Awards thì mọi thứ như cũ.
 5. Sunner cuộn lên, bấm ô chọn; popup menu bật dưới ô với 6 giải, Top Project được tô sáng; chọn Signature 2025 - Creator thì menu đóng, nội dung đổi và màn cuộn tới khối ảnh giải; thấy 2 dòng giá trị (5.000.000 cho cá nhân, 8.000.000 cho tập thể).
 6. Sunner đổi ngôn ngữ sang EN: tiền hiện "5,000,000 VND", đơn vị và ghi chú đổi theo, giải vẫn là Signature.
 7. Sunner sang Home rồi quay lại tab Awards: không tải lại, giải đang chọn và vị trí cuộn như cũ (do F001). Bấm ABOUT AWARD trên Home thì Awards mở với giải đầu tiên ở đầu trang.
@@ -209,7 +210,7 @@ Vùng trên Home gồm hai phần theo thiết kế MoMorph Home: header vùng (
 - [ ] "Số lượng giải thưởng" hiện số 2 chữ số (01, 02, 10) kèm đơn vị đúng ngôn ngữ.
 - [ ] "Giá trị giải thưởng" có 1 khối cho giải 1 dòng, 2 khối cho Signature 2025 - Creator; số tiền VN "15.000.000 VNĐ", EN/JA "15,000,000 VND", kèm ghi chú đúng ngôn ngữ.
 - [ ] Đổi ngôn ngữ thì mọi chữ đổi ngay, giải đang chọn giữ nguyên; trường thiếu bản dịch hiện bản VN.
-- [ ] Cuối màn là khối Sun* Kudos tĩnh; bấm "Chi tiết ↗" của khối thì hiện "Sắp ra mắt" và vẫn ở Awards.
+- [ ] Cuối màn là khối Sun* Kudos tĩnh; bấm "Chi tiết ↗" của khối thì sang tab Kudos ở đầu trang, bộ lọc Kudos giữ nguyên, không snackbar. *(Đổi so với bản đã ship.)*
 - [ ] Giải không có dòng giá trị thì khối "Giá trị giải thưởng" ẩn hẳn (không nhãn, không dòng), không lỗi.
 - [ ] Mô tả hiện `\n` là xuống dòng và `\n\n` là một dòng trống, đúng vị trí theo bản render Figma của từng giải.
 - [ ] Header chung ghim ở trên cùng khi cuộn: trong suốt ở đầu trang, đã cuộn thì có lớp nền mờ phía sau (F003 định nghĩa).
@@ -311,6 +312,10 @@ Vùng trên Home gồm hai phần theo thiết kế MoMorph Home: header vùng (
 
 **Given** Awards đang hiện một giải, **When** Sunner cuộn xuống đọc mô tả, **Then** header chung vẫn ở trên cùng; ở đầu trang header trong suốt, khi nội dung đã cuộn lên dưới header thì có lớp nền mờ phía sau, ô chọn ngôn ngữ, tìm kiếm, chuông vẫn dùng được.
 
+### US005_ViewAwardDetail — Happy Path: "Chi tiết" của khối Kudos mở tab Kudos
+
+**Given** Awards đang hiện một giải và Sunner đã cuộn tới khối Kudos ở cuối, **When** Sunner bấm "Chi tiết ↗" của khối, **Then** app sang tab Kudos ở đầu trang với bộ lọc Kudos như đang có, không snackbar; khi Sunner quay lại tab Awards bằng thanh tab thì giải đang chọn và vị trí cuộn như cũ.
+
 ### US006_OpenAwardsFromTabOrAbout — Happy Path
 
 **Given** Sunner ở Home và đang chưa mở Awards trong phiên, **When** Sunner bấm tab Awards, **Then** Awards mở với giải đầu tiên (Top Talent) ở đầu trang.
@@ -374,7 +379,9 @@ Vùng trên Home gồm hai phần theo thiết kế MoMorph Home: header vùng (
 | Làm mới xong mà giải đang chọn không còn trong dữ liệu | Về giải đầu tiên theo thứ tự hiển thị và cuộn lên đầu (D013) | "None — silent handling" |
 | Kéo để làm mới khi đang có dữ liệu | Nội dung cũ vẫn hiện trong lúc làm mới, chỉ có chỉ báo kéo để làm mới ở đầu trang | "None — silent handling" |
 | Kéo để làm mới lỗi khi đang có dữ liệu | Popup hiện; nội dung cũ vẫn hiện; sau "Đóng" vẫn là nội dung cũ, không trạng thái rỗng, không gợi ý | "Không tải được dữ liệu. Vui lòng thử lại." |
-| Bấm "Chi tiết ↗" của khối Kudos liên tiếp | Một snackbar, không xếp chồng; vẫn ở màn hiện tại | "Sắp ra mắt" |
+| Bấm "Chi tiết ↗" của khối Kudos liên tiếp | Mở tab Kudos một lần (tab đã đổi); không snackbar | "None — silent handling" |
+| Bấm "Chi tiết ↗" của khối Kudos khi Awards đang tải, lỗi hoặc rỗng | Vẫn sang tab Kudos (khối luôn hiện, nút không phụ thuộc dữ liệu Awards); trạng thái tải của Awards không đổi | "None — silent handling" |
+| Bấm "Chi tiết ↗" của khối Kudos khi Kudos chưa tải | Sang Kudos, thấy spinner rồi nội dung do màn Kudos tự tải (F005_KudosBoard) | "None — silent handling" |
 | Bấm "Chi tiết" trên thẻ Home mà giải của thẻ không còn trong dữ liệu Awards khi tải xong | Màn hiện giải đầu tiên ở đầu trang (D013) | "None — silent handling" |
 | Awards chưa có dữ liệu (đang tải, lỗi, rỗng) | Ô chọn và khối chi tiết ẩn; header chung, banner, tiêu đề màn và khối Kudos vẫn hiện (D008) | "None — silent handling" |
 | Cuộn trên Awards (hoặc Home) khi header ghim | Header đứng yên ở trên cùng; trong suốt ở đầu trang, có lớp nền mờ khi nội dung đã cuộn lên dưới header; chỉ báo kéo để làm mới vẫn thấy được dưới header (D012) | "None — silent handling" |
@@ -420,7 +427,7 @@ Vùng trên Home gồm hai phần theo thiết kế MoMorph Home: header vùng (
 - **FR-409** → Awards tải thì có spinner; lỗi thì popup Đóng/Thử lại; sau Đóng khi chưa có dữ liệu thấy "Kéo xuống để tải lại"; lỗi riêng của event không hiện popup trên Awards.
 - **FR-410** → Kéo xuống trên Awards thì chỉ Awards tải lại; nội dung cũ không biến mất, kể cả khi lỗi.
 - **FR-411** → Dữ liệu trống thì Awards thấy "Chưa có giải thưởng", không popup.
-- **FR-412** → Bấm "Chi tiết ↗" của khối Kudos trên Awards thì hiện "Sắp ra mắt" và vẫn ở Awards.
+- **FR-412** → Bấm "Chi tiết ↗" của khối Kudos trên Awards thì sang tab Kudos ở đầu trang, bộ lọc Kudos giữ nguyên, không snackbar; quay lại Awards thì giải đang chọn và vị trí cuộn như cũ.
 - **FR-601** → Chưa đăng nhập thì đọc được 0 dòng ở cả hai bảng; người đã đăng nhập không thêm/sửa/xoá được qua API.
 - **FR-602** → Khi 401 lúc tải (Home hoặc Awards) chỉ thấy hộp thoại phiên hết hạn của F001, không popup lỗi.
 
@@ -442,9 +449,10 @@ Vùng trên Home gồm hai phần theo thiết kế MoMorph Home: header vùng (
 
 | Dependency | Type | Why this feature needs it | Evidence |
 |------------|------|-----------------------------|----------|
-| F003_HomeEventOverview | feature | Giữ khung màn Home chứa vùng Awards, thao tác kéo để làm mới Home, popup lỗi chung (đọc trạng thái tải của Home), nút ABOUT AWARD (đích là Awards), header và thanh tab dùng chung, khối Kudos dùng lại trên Awards, cơ chế snackbar "Sắp ra mắt" | SCR002_Home, FR-101, FR-102, FR-214, FR-403, FR-407, FR-412 |
+| F003_HomeEventOverview | feature | Giữ khung màn Home chứa vùng Awards, thao tác kéo để làm mới Home, popup lỗi chung (đọc trạng thái tải của Home), nút ABOUT AWARD (đích là Awards), header và thanh tab dùng chung, khối Kudos dùng lại trên Awards | SCR002_Home, FR-101, FR-102, FR-214, FR-403, FR-407 |
 | F002_DisplayLanguage | feature | Cung cấp ngôn ngữ đang chọn, chuỗi tĩnh VN/EN/JA, kiểu popup menu của ô chọn ngôn ngữ mà ô chọn giải bắt chước, và ô chọn ngôn ngữ trên header Awards | FR-205, FR-206, FR-210, FR-406 |
-| F001_SunnerAuthentication | feature | Giữ lớp vỏ đã đăng nhập: lệnh tải đầu tiên của Home, tab Awards, nút Back, việc giữ giải đang chọn và vị trí cuộn trong phiên (đặt lại khi đăng xuất), kiểm tra phiên và hộp thoại phiên hết hạn khi 401; quyền đọc dữ liệu giải gắn với phiên | FR-102, FR-407, FR-408, FR-601, FR-602 |
+| F001_SunnerAuthentication | feature | Giữ lớp vỏ đã đăng nhập: lệnh tải đầu tiên của Home, tab Awards, nút Back, việc giữ giải đang chọn và vị trí cuộn trong phiên (đặt lại khi đăng xuất), lệnh mở tab Kudos (cuộn lên đầu, giữ bộ lọc) mà "Chi tiết" của khối Kudos trên Awards gọi, kiểm tra phiên và hộp thoại phiên hết hạn khi 401; quyền đọc dữ liệu giải gắn với phiên | FR-102, FR-407, FR-408, FR-412, FR-601, FR-602 |
+| F005_KudosBoard | feature | Sở hữu màn Kudos là đích của "Chi tiết" khối Kudos trên Awards, gồm lần tải đầu của tab Kudos và bộ lọc mà việc mở từ Awards giữ nguyên | FR-412 |
 | Supabase local stack | infrastructure | Lưu bảng giải thưởng, bảng dòng giá trị, chính sách chỉ đọc và dữ liệu seed | FR-001, FR-002, FR-004, FR-005, FR-601 |
 | Văn bản giải thưởng từ Figma (award-texts-from-figma.md) | data | Nguồn nguyên văn tên, mô tả VN, số lượng, đơn vị, giá trị của 6 giải | FR-002, FR-004, FR-005 |
 | Ảnh giải thưởng xuất từ Figma vào app | data | Mỗi image key cần một ảnh có sẵn trong app, cộng một nền chung; ảnh giải trên Awards có cỡ gần bằng ảnh thẻ Home nên dùng lại cùng ánh xạ ảnh (`AwardImageResolver`) cho cả hai màn | FR-204, BR-002 |

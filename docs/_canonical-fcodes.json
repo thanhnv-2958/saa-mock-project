@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T07:01:34Z",
-  "plan": "261203-0945-awards-screen",
+  "generated_at": "2026-12-09T09:22:55Z",
+  "plan": "261209-1000-kudos-screen",
   "features": [
     {
       "fcode": "F001",
@@ -31,7 +31,8 @@
           "SCR001/REG001",
           "SCR002/REG001",
           "SCR003/REG001",
-          "SCR004/REG001"
+          "SCR004/REG001",
+          "SCR005/REG001"
         ],
         "user_stories": [],
         "routes": [],
@@ -67,6 +68,40 @@
         "screens": [
           "SCR002/REG002",
           "SCR004_Awards"
+        ],
+        "user_stories": [],
+        "routes": [],
+        "models": [],
+        "bl": [],
+        "perms": []
+      }
+    },
+    {
+      "fcode": "F005",
+      "name": "Kudos Board",
+      "slug": "F005_KudosBoard",
+      "priority": "P0",
+      "type": "mixed",
+      "related": {
+        "screens": [
+          "SCR005_Kudos"
+        ],
+        "user_stories": [],
+        "routes": [],
+        "models": [],
+        "bl": [],
+        "perms": []
+      }
+    },
+    {
+      "fcode": "F006",
+      "name": "Kudos Heart",
+      "slug": "F006_KudosHeart",
+      "priority": "P0",
+      "type": "mixed",
+      "related": {
+        "screens": [
+          "SCR005/REG002"
         ],
         "user_stories": [],
         "routes": [],

@@ -1,16 +1,16 @@
 ---
 status: implemented
-authored_by: takumi
-created: 2026-12-03
-lang: vi
 fcode: F003
+authored_by: takumi
+created: 2026-12-09
+lang: vi
 ---
 
 # F003_HomeEventOverview
 
 ## 1. Technical Overview
 
-Feature dựng khung màn Home (`SCR002_Home`) cho Sunner đã đăng nhập trên app Android (Kotlin, Compose) và bảng `event` một dòng trên Supabase local. Khi Sunner vào lớp vỏ đã đăng nhập (F001), app đọc bản ghi event qua supabase-kt (PostgREST) cùng lúc với danh sách giải thưởng của F004 cho khối Awards trên Home; sau đó chỉ tải lại khi kéo để làm mới hoặc bấm Thử lại, và chuyển tab (kể cả sang Awards rồi về) không tải lại. Lỗi tải hiện trong một popup chung do feature này sở hữu (F004 đưa trạng thái tải của khối Awards trên Home vào); lỗi phiên hết hạn (401) đi vào hộp thoại của F001 thay vì popup. Nút ABOUT AWARD (A8) không còn hiện snackbar mà yêu cầu vỏ đã đăng nhập (F001) chuyển sang tab Awards với giải đầu tiên được chọn và cuộn lên đầu; màn Awards (SCR004_Awards) có lần tải riêng do F004 sở hữu, chạy ở lần đầu mở tab trong phiên, nên không đụng tới `HomeState` của Home. Header, thanh tab dưới và khối Kudos của Home được màn Awards dùng lại. Header ghim ở trên cùng, không cuộn theo nội dung *(đổi so với bản đã ship: trước đây cuộn cùng nội dung; lệch thiết kế đã chấp nhận — `FR-217`, `DEC-009`, functional § 3 D008)*. Đếm ngược tính ở phía máy mỗi phút từ thời điểm bắt đầu; ngày hiển thị theo UTC+7 và theo định dạng của ngôn ngữ đang chọn. Phần còn lại của Home (đoạn chủ đề, khối Kudos, header, nút nổi, thanh tab dưới) là nội dung tĩnh trong tài nguyên string và drawable; vùng Awards (F004) và ô chọn ngôn ngữ (F002) do feature khác sở hữu; lớp vỏ, trạng thái tab đang chọn và nút Back thuộc F001. Mã nguồn đã có; tên handler bên dưới là tên thiết kế, ánh xạ sang tên trong mã ở § 5.4.
+Feature dựng khung màn Home (`SCR002_Home`) cho Sunner đã đăng nhập trên app Android (Kotlin, Compose) và bảng `event` một dòng trên Supabase local. Khi Sunner vào lớp vỏ đã đăng nhập (F001), app đọc bản ghi event qua supabase-kt (PostgREST) cùng lúc với danh sách giải thưởng của F004 cho khối Awards trên Home; sau đó chỉ tải lại khi kéo để làm mới hoặc bấm Thử lại, và chuyển tab (kể cả sang Awards hoặc Kudos rồi về) không tải lại. Lỗi tải hiện trong một popup chung do feature này sở hữu (F004 đưa trạng thái tải của khối Awards trên Home vào); lỗi phiên hết hạn (401) đi vào hộp thoại của F001 thay vì popup. Nút ABOUT AWARD (A8) không còn hiện snackbar mà yêu cầu vỏ đã đăng nhập (F001) chuyển sang tab Awards với giải đầu tiên được chọn và cuộn lên đầu; màn Awards (SCR004_Awards) có lần tải riêng do F004 sở hữu, chạy ở lần đầu mở tab trong phiên, nên không đụng tới `HomeState` của Home. Ba lối vào Kudos (A9) — phần S của nút nổi, nút ABOUT KUDOS ở hero và "Chi tiết" của khối Kudos — cũng không còn hiện snackbar: chúng yêu cầu vỏ đã đăng nhập (F001) qua lambda `openKudos` chuyển sang tab Kudos, cuộn lên đầu và giữ bộ lọc Kudos đang chọn; màn Kudos (SCR005_Kudos) do F005 sở hữu và có lần tải riêng, nên Home không tải lại và `HomeState` không đổi. Phần bút của nút nổi, tìm kiếm và chuông vẫn ra "Sắp ra mắt", nay qua chỗ hiện toast chung của vỏ (F001). Giao diện Home không đổi. Header, thanh tab dưới và khối Kudos của Home được màn Awards dùng lại. Header ghim ở trên cùng, không cuộn theo nội dung *(đổi so với bản đã ship: trước đây cuộn cùng nội dung; lệch thiết kế đã chấp nhận — `FR-217`, `DEC-009`, functional § 3 D008)*. Đếm ngược tính ở phía máy mỗi phút từ thời điểm bắt đầu; ngày hiển thị theo UTC+7 và theo định dạng của ngôn ngữ đang chọn. Phần còn lại của Home (đoạn chủ đề, khối Kudos, header, nút nổi, thanh tab dưới) là nội dung tĩnh trong tài nguyên string và drawable; vùng Awards (F004) và ô chọn ngôn ngữ (F002) do feature khác sở hữu; lớp vỏ, trạng thái tab đang chọn và nút Back thuộc F001. Mã nguồn đã có; tên handler bên dưới là tên thiết kế, ánh xạ sang tên trong mã ở § 5.4; riêng A9 là hành động dự kiến, chưa có mã.
 
 ```mermaid
 flowchart LR
@@ -26,6 +26,7 @@ flowchart LR
         A6[A6 staticRender]
         A7[A7 pullToRefresh]
         A8[A8 openAwardsFromAboutAward]
+        A9[A9 openKudosFromHome]
     end
     S --> A1
     S --> A2
@@ -35,12 +36,14 @@ flowchart LR
     S --> A6
     S --> A7
     S --> A8
+    S --> A9
     A1 -->|read| T1[(event)]
     A2 -.->|dùng dữ liệu của A1| A1
     A3 -.->|Thử lại| A1
     A7 -.->|tải lại| A1
-    A5 -.->|tab Kudos| A4
+    A5 -.->|tab Kudos| KU[Kudos F005]
     A8 -.->|giải đầu, cuộn đầu| AW[Awards F004]
+    A9 -.->|cuộn đầu, giữ bộ lọc| KU
 ```
 
 ## 2. Action Index
@@ -51,11 +54,12 @@ flowchart LR
 | **A1** | `EventRepository#loadEvent` *(tên thiết kế `HomeViewModel#loadEvent`)* | `GET` `/rest/v1/event` | FR-201, FR-204, FR-205, FR-206, FR-213, FR-214, FR-216, BR-002, BR-003, BR-005, BR-007, DEC-001, DEC-006, SM-001, INT-001, US001, US003 | — *(read-only)* | § 3.1 |
 | **A2** | `CountdownCalculator#remaining` | — | FR-202, FR-203, BR-001, DEC-002, US002 | — *(no persistence)* | § 3.1 |
 | **A3** | `HomeViewModel#onErrorRetry` / `HomeViewModel#onErrorClose` *(tên thiết kế `onLoadErrorAction`)* | — | FR-206, FR-215, BR-006, DEC-007, US003 | — *(no persistence)* | § 3.1 |
-| **A4** | `ComingSoonSnackbar#show` *(tên thiết kế `onUnbuiltDestinationTapped`)* | — | FR-401, FR-402, BR-004, DEC-003, US005 | — *(no persistence)* | § 3.2 |
+| **A4** | `ComingSoonSnackbar#show` *(tên thiết kế `onUnbuiltDestinationTapped`; kế hoạch F001: qua chỗ hiện toast chung của vỏ, tên TBD (draft))* | — | FR-401, FR-402, BR-004, DEC-003, US005 | — *(no persistence)* | § 3.2 |
 | **A5** | `SignedInShellViewModel#onTabSelected` *(tên thiết kế `HomeShell#onTabSelected`)* | — | FR-102, FR-103, FR-105, FR-212, DEC-005, US006 | — *(no persistence)* | § 3.2 |
 | **A6** | `HomeContent` *(tên thiết kế `HomeScreen#render`)* | — | FR-201, FR-207, FR-208, FR-209, FR-210, FR-211, FR-217, DEC-004, DEC-009, US004 | — *(no persistence)* | § 3.2 |
 | **A7** | `HomeViewModel#onPullToRefresh` | — | FR-217, FR-403, BR-008, US007 | — *(no persistence)* | § 3.2 |
 | **A8** | `SignedInShellRoute#openAwards` *(tên thiết kế `onAboutAwardClick`; `SignedInShellTabBody` gọi)* | — | FR-404, BR-009, DEC-008, US008 | — *(no persistence)* | § 3.2 |
+| **A9** | `SignedInShellRoute#openKudos` *(planned; tên thiết kế `onOpenKudos`; `SignedInShellTabBody` và nút nổi gọi)* | — | FR-405, FR-406, BR-010, DEC-010, US009 | — *(no persistence)* | § 3.2 |
 
 ## 3. Actions
 
@@ -71,7 +75,7 @@ flowchart LR
 **BE** · supabase-kt đọc bảng `event` qua PostgREST; chính sách chỉ đọc cho người đã đăng nhập chạy ở phía Supabase *(A0)*. Ghép chữ và định dạng ngày theo ngôn ngữ đang chọn ngay ở phía app, không gọi lại máy chủ khi đổi ngôn ngữ. Handler này được gọi khi vào lớp vỏ đã đăng nhập, khi A3 Thử lại và khi A7 kéo để làm mới. Mỗi lần gọi, `BlockLoader` chờ `AuthRepository#awaitSessionReady` (tối đa 3 giây) trước khi đọc: nếu `false` (không còn phiên, hoặc phiên chưa nạp xong sau 3 giây) thì yêu cầu không được gửi và khối sang lỗi như mất mạng (popup A3), thay vì gửi một yêu cầu `anon` trả `200 []` rồi bị coi là "không có dòng" (lỗi cold start). `SupabaseEventRepository` chỉ ghi log số dòng nhận được khi khác 1, không ghi nội dung.
 **Rule** · quyết định lúc nào tải, khối event hiện gì và lỗi đi đâu:
 
-- **BR-007 — Dữ liệu của Home tải khi vào lớp vỏ đã đăng nhập, rồi chỉ khi kéo để làm mới hoặc Thử lại; không tải lại khi chuyển tab (kể cả sang Awards rồi về) hay khi quay lại từ nền.** Dữ liệu và vị trí cuộn nằm ở trạng thái gắn với lớp vỏ của F001 nên giữ nguyên khi chuyển Home, Profile và Awards. Màn Awards có lần tải riêng của F004, chạy ở lần đầu mở tab Awards trong phiên (tab, ABOUT AWARD hoặc "Chi tiết" của thẻ giải); lần tải đó, popup, Thử lại và kéo để làm mới của Awards không đi qua `HomeState` và không làm đổi hai khối của Home (FR-216).
+- **BR-007 — Dữ liệu của Home tải khi vào lớp vỏ đã đăng nhập, rồi chỉ khi kéo để làm mới hoặc Thử lại; không tải lại khi chuyển tab (kể cả sang Awards hoặc Kudos rồi về) hay khi quay lại từ nền.** Dữ liệu và vị trí cuộn nằm ở trạng thái gắn với lớp vỏ của F001 nên giữ nguyên khi chuyển Home, Profile, Awards và Kudos. Màn Awards có lần tải riêng của F004, chạy ở lần đầu mở tab Awards trong phiên (tab, ABOUT AWARD hoặc "Chi tiết" của thẻ giải); lần tải đó, popup, Thử lại và kéo để làm mới của Awards không đi qua `HomeState` và không làm đổi hai khối của Home (FR-216). Màn Kudos cũng có lần tải riêng (F005), chạy ở lần đầu mở tab Kudos trong phiên (tab, phần S của nút nổi, ABOUT KUDOS hoặc "Chi tiết" của khối Kudos), và cũng không đi qua `HomeState` (FR-406, xem A9).
 - **BR-002 — Ngày sự kiện là ngày theo UTC+7 bất kể múi giờ của máy, định dạng theo ngôn ngữ, không có giờ.** Thời điểm bắt đầu là một mốc tuyệt đối; khi định dạng thì ép múi giờ UTC+7 rồi lấy ngày: VN `dd/MM/yyyy` (26/12/2026), EN `MMM d, yyyy` (Dec 26, 2026), JA `yyyy年M月d日` (2026年12月26日).
 - **BR-003 — Chữ lấy từ event dùng ngôn ngữ đang chọn, thiếu thì dùng VN.** Mỗi trường địa điểm và ghi chú tường thuật có ba cột VN/EN/JA; cột trống của ngôn ngữ đang chọn thì lùi về cột VN.
 - **BR-005 — Bảng event giữ đúng một dòng và app chỉ đọc dòng đó.** Không có cờ "hiện hành"; không có dòng nào được coi là lỗi (xem DEC-001).
@@ -145,18 +149,19 @@ flowchart LR
 `FR-401` `FR-402` `BR-004` `DEC-003` `US005` · `SCR002_Home`
 
 **Who** · Sunner đang xem Home
-**FE** · Các điểm chạm: ABOUT KUDOS, Chi tiết của khối Kudos, hai phần của nút nổi, nút tìm kiếm và chuông ở header; tab Kudos đi qua A5 rồi vào đây. ABOUT AWARD (A8), tab Awards (A5) và "Chi tiết" của thẻ giải (vùng Awards, thuộc F004) không còn vào đây vì đã có đích thật. Kết quả là một snackbar bản địa hoá "Sắp ra mắt" (VN) / "Coming soon" (EN) / bản JA do agent soạn.
+**FE** · Các điểm chạm còn lại: phần bút của nút nổi, nút tìm kiếm và chuông ở header. ABOUT AWARD (A8), tab Awards và tab Kudos (A5), ABOUT KUDOS, "Chi tiết" của khối Kudos và phần S của nút nổi (A9), cùng "Chi tiết" của thẻ giải (vùng Awards, thuộc F004), không còn vào đây vì đã có đích thật. Kết quả là một snackbar bản địa hoá "Sắp ra mắt" (VN) / "Coming soon" (EN) / bản JA do agent soạn.
 **Request** · không có yêu cầu mạng
-**BE** · `SignedInShellRoute` đọc chuỗi theo ngôn ngữ đang chọn ngay lúc bấm rồi gọi `ComingSoonSnackbar#show`; cờ `showing` đặt đồng bộ nên bấm lặp (kể cả trong cùng một khung hình) không xếp hàng thêm.
+**BE** · `SignedInShellRoute` đọc chuỗi theo ngôn ngữ đang chọn ngay lúc bấm rồi gọi `ComingSoonSnackbar#show`; cờ `showing` đặt đồng bộ nên bấm lặp (kể cả trong cùng một khung hình) không xếp hàng thêm. Kế hoạch (F001): `ComingSoonSnackbar` được thay bằng một chỗ hiện toast chung của vỏ, dùng cho "Sắp ra mắt", Copy Link và lỗi thả tim (F005, F006); trên Home chỉ còn "Sắp ra mắt" dùng chỗ này, cách chỗ hiện chung xử lý một toast mới khi toast khác đang hiện đã chốt ở F001: toast mới khác chữ thay toast đang hiện, cùng chữ bỏ qua, không hàng đợi.
 **Rule** · quyết định điểm chạm nào cho ra snackbar:
 
-- **BR-004 — Chỉ có một snackbar "Sắp ra mắt" tại một thời điểm, bấm thêm khi đang hiện thì không tạo thêm; đổi ngôn ngữ không làm đổi chữ của snackbar đang hiện.** Snackbar hiện tại được thay hoặc giữ nguyên; không có hàng đợi.
+- **BR-004 — Chỉ có một snackbar "Sắp ra mắt" tại một thời điểm, bấm thêm khi đang hiện thì không tạo thêm; đổi ngôn ngữ không làm đổi chữ của snackbar đang hiện.** Snackbar hiện tại được thay hoặc giữ nguyên; không có hàng đợi. Giữ nguyên cho "Sắp ra mắt" trên Home; việc định lại quy tắc "bấm khi đang hiện thì bỏ qua" cho nhiều loại toast thuộc F001.
 
 | DEC | subtype | Condition | What the user sees | Source |
 |---|---|---|---|---|
 | **DEC-003** | interaction | chạm một trong các điểm chạm ở rung FE trên | snackbar "Sắp ra mắt", ở lại Home `android/app/src/main/java/com/thanhdnv/saa/ui/shell/ComingSoonSnackbar.kt:15-39` |
 | **DEC-003** | interaction | chạm một đích đã có (tab Profile, xem A5; ô chọn ngôn ngữ, thuộc F002) | không có snackbar; đích đó tự xử lý `android/app/src/main/java/com/thanhdnv/saa/ui/shell/ComingSoonSnackbar.kt:15-39` |
 | **DEC-003** | interaction | chạm ABOUT AWARD (A8) hoặc tab Awards (A5), nay là đích đã có | không có snackbar; chuyển sang Awards `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:56-60`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/ShellTabMapping.kt:6-11` |
+| **DEC-003** | interaction | chạm tab Kudos (A5), ABOUT KUDOS, "Chi tiết" của khối Kudos hoặc phần S của nút nổi (A9), nay là đích đã có | không có snackbar; chuyển sang Kudos TBD (draft) |
 
 **Result** · không ghi gì. Người dùng thấy snackbar và vẫn ở Home.
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/ui/shell/ComingSoonSnackbar.kt:15-39` → `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:53-55`
@@ -168,15 +173,15 @@ flowchart LR
 `FR-102` `FR-103` `FR-105` `FR-212` `DEC-005` `US006` · `SCR002_Home`
 
 **Who** · Sunner đang xem Home
-**FE** · Thanh tab dưới cố định gồm SAA 2025 (đang chọn), Awards, Kudos, Profile; thanh này dùng chung với màn Profile tạm của F001 (tab Profile đang chọn ở đó) và với màn Awards của F004 (tab Awards đang chọn ở đó). Nhãn tab giữ tiếng Anh ở cả ba ngôn ngữ.
+**FE** · Thanh tab dưới cố định gồm SAA 2025 (đang chọn), Awards, Kudos, Profile; thanh này dùng chung với màn Profile tạm của F001 (tab Profile đang chọn ở đó) và với màn Awards của F004 (tab Awards đang chọn ở đó) và màn Kudos của F005 (tab Kudos đang chọn ở đó). Nhãn tab giữ tiếng Anh ở cả ba ngôn ngữ.
 **Request** · không có yêu cầu mạng
-**BE** · `SignedInShellRoute` nhận tab được chạm; tab Kudos (không có đích trong `ShellTabMapping`) chuyển cho A4; tab Profile, SAA 2025 và Awards gọi `SignedInShellViewModel#onTabSelected` của lớp vỏ đã đăng nhập (F001). Trạng thái tab đang chọn là `SelectedTab { Home, Awards, Profile }` (không lưu, về Home khi đăng nhập hoặc mở app); giải đang chọn của Awards nằm ở `AwardsViewModel` (F004) và vị trí cuộn là `awardsScroll` của vỏ, cả hai giữ khi đổi tab; màn Awards do F004 sở hữu. Hành vi Back do F001 giữ (Back trên Awards về Home); chuyển tab không tải lại dữ liệu của Home (BR-007 ở A1).
+**BE** · `SignedInShellRoute` nhận tab được chạm; trong mã hiện tại tab Kudos không có đích trong `ShellTabMapping` nên chuyển cho A4; kế hoạch (F001): `ShellTabMapping` ánh xạ tab Kudos sang `SelectedTab.Kudos`, nên cả bốn tab (SAA 2025, Awards, Kudos, Profile) gọi `SignedInShellViewModel#onTabSelected` của lớp vỏ đã đăng nhập (F001) và không còn tab nào chuyển cho A4. Trạng thái tab đang chọn là `SelectedTab { Home, Awards, Profile }` trong mã hiện tại (kế hoạch F001 thêm `Kudos`; không lưu, về Home khi đăng nhập hoặc mở app); giải đang chọn của Awards nằm ở `AwardsViewModel` (F004) và vị trí cuộn là `awardsScroll` của vỏ, cả hai giữ khi đổi tab; vị trí cuộn, bộ lọc và trang carousel của Kudos cũng giữ khi đổi tab bằng thanh tab dưới (F001, F005); màn Awards do F004 và màn Kudos do F005 sở hữu. Hành vi Back do F001 giữ (Back trên Awards và trên Kudos về Home); chuyển tab không tải lại dữ liệu của Home (BR-007 ở A1).
 **Rule** · quyết định kết quả theo tab:
 
 | DEC | subtype | Condition | What the user sees | Source |
 |---|---|---|---|---|
 | **DEC-005** | interaction | chạm tab SAA 2025 (đang chọn) | không có gì thay đổi `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:79-90` |
-| **DEC-005** | interaction | chạm tab Kudos | snackbar "Sắp ra mắt" (qua A4) `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:79-90` |
+| **DEC-005** | interaction | chạm tab Kudos | chuyển sang màn Kudos (giữ vị trí cuộn, bộ lọc và trang carousel của Kudos nếu đã mở trong phiên; lần đầu thì ở đầu trang, dữ liệu do F005 tải riêng); không có snackbar TBD (draft) |
 | **DEC-005** | interaction | chạm tab Awards | chuyển sang màn Awards (giữ giải đang chọn và vị trí cuộn của Awards nếu đã mở trong phiên; lần đầu thì giải đầu tiên); không có snackbar `android/app/src/main/java/com/thanhdnv/saa/ui/shell/ShellTabMapping.kt:6-18` |
 | **DEC-005** | interaction | chạm tab Profile | chuyển sang Profile tạm của F001 `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:79-90` |
 
@@ -244,6 +249,28 @@ flowchart LR
 **Result** · không ghi gì ở DB. Người dùng thấy màn Awards ở giải đầu tiên, đầu trang; quay về Home (Back hoặc tab SAA 2025) thì dữ liệu và vị trí cuộn của Home như cũ.
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:43` → `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:56-60` → `android/app/src/main/java/com/thanhdnv/saa/awards/AwardsViewModel.kt:62-76`
 
+---
+
+#### A9 · Open Kudos from the S button, ABOUT KUDOS and the Kudos block's "Chi tiết"
+`—` → `HomeFab` (phần S) / `HomeContent` (`onTap`) → `SignedInShellTabBody` → `SignedInShellRoute#openKudos` *(planned)*
+`FR-405` `FR-406` `BR-010` `DEC-010` `US009` · `SCR002_Home` `SCR005_Kudos`
+
+**Who** · Sunner đang xem Home
+**FE** · Ba điểm chạm trên Home: phần S của nút nổi (nút nổi chỉ vẽ khi đang ở Home; phần bút vẫn ra "Sắp ra mắt", A4), nút ABOUT KUDOS trong hero (nhãn giữ tiếng Anh ở cả ba ngôn ngữ) và nút "Chi tiết" của khối Sun* Kudos. Chạm thì app chuyển sang tab Kudos, cuộn lên đầu và giữ nguyên bộ lọc Kudos đang chọn (nếu có); không còn snackbar "Sắp ra mắt". Home không đổi giao diện: cùng ba nút, cùng vị trí, cùng nhãn. Màn đích là SCR005_Kudos, do F005 sở hữu.
+**Request** · không có yêu cầu mạng của riêng handler này; nếu đây là lần mở đầu tiên của tab Kudos trong phiên thì lần tải riêng của Kudos (F005) bắt đầu từ việc mở tab
+**BE** · Mã hiện tại: phần S gọi `onKudosClick = showComingSoon` (`SignedInShellRoute.kt:96`); ABOUT KUDOS (`HomeTapTarget.AboutKudos`) và "Chi tiết" (`HomeTapTarget.KudosDetail`) cùng rơi vào `onComingSoon()` trong `SignedInShellTabBody` (`:43`). Kế hoạch: `SignedInShellTabBody` đổi cả hai giá trị enum đó thành `onOpenKudos()` và nút nổi nhận `openKudos` cho phần S; lambda `openKudos` của `SignedInShellRoute` (cùng kiểu `openAwards`, do F001 cung cấp) yêu cầu cuộn lên đầu (cách yêu cầu và vị trí cuộn Kudos do vỏ giữ, F001 định — TBD (draft)) rồi gọi `SignedInShellViewModel#onTabSelected(SelectedTab.Kudos)` (F001). Không gọi `HomeViewModel`, không chạm `HomeState`. `HomeTapTarget.FabPen` và `FabKudos` là giá trị enum không dùng ở đâu, bỏ qua.
+**Rule** · quyết định lối vào Kudos từ Home luôn đặt gì và có tải gì:
+
+- **BR-010 — Ba lối vào Kudos từ Home luôn đưa Sunner sang tab Kudos ở đầu trang, giữ bộ lọc Kudos đang chọn và không đụng tới dữ liệu của Home.** Khác với đổi tab bằng thanh tab dưới (giữ cả vị trí cuộn, A5), lối vào từ Home luôn cuộn lên đầu; bộ lọc hashtag và Phòng ban giữ như cũ; Home không tải lại, `HomeState` và popup của Home không đổi; lỗi hay làm mới trên Kudos do F005 xử lý (FR-406).
+
+| DEC | subtype | Condition | What the user sees | Source |
+|---|---|---|---|---|
+| **DEC-010** | flow | tab Kudos chưa được mở trong phiên này | sang Kudos; Kudos tự tải dữ liệu riêng (F005) rồi hiện ở đầu trang, chưa có bộ lọc; Home không tải lại TBD (draft) |
+| **DEC-010** | flow | tab Kudos đã được mở và đang giữ dữ liệu (kể cả đang cuộn giữa trang hoặc đang có bộ lọc) | sang Kudos; cuộn lên đầu, bộ lọc giữ nguyên, không tải lại TBD (draft) |
+
+**Result** · không ghi gì ở DB. Người dùng thấy màn Kudos ở đầu trang; quay về Home (Back hoặc tab SAA 2025) thì dữ liệu và vị trí cuộn của Home như cũ.
+**Source:** TBD (draft)
+
 ### 3.3 Edge cases
 
 | Action | Scenario | Behavior |
@@ -256,7 +283,7 @@ flowchart LR
 | A1 · A7 | Kéo hoặc Thử lại khi đang có lần tải chạy | Bỏ qua, chỉ một lần tải tại một thời điểm |
 | A1 | Cột ngôn ngữ đang chọn của một trường bị trống | Lùi về cột VN cho trường đó |
 | A1 | Múi giờ máy khác UTC+7 | Ngày vẫn là ngày theo UTC+7 |
-| A1 | Chuyển tab Home và Profile, hoặc quay lại từ nền | Không tải lại; dữ liệu và vị trí cuộn giữ nguyên |
+| A1 | Chuyển tab (Home, Profile, Awards, Kudos), hoặc quay lại từ nền | Không tải lại; dữ liệu và vị trí cuộn giữ nguyên |
 | A2 | Giờ hiện tại bằng hoặc qua thời điểm bắt đầu | Ba ô 00, ẩn nhãn "Coming soon" |
 | A2 | Số ngày còn lại lớn hơn 99 | Ô DAYS hiện đủ chữ số |
 | A2 | App quay lại foreground sau thời gian dài ở nền | Tính lại từ giờ hiện tại, không tải lại dữ liệu |
@@ -269,10 +296,16 @@ flowchart LR
 | A4 · A5 | Bấm liên tiếp nhiều đích chưa có | Một snackbar duy nhất, không xếp chồng |
 | A4 | Đổi ngôn ngữ khi snackbar đang hiện | Snackbar giữ chữ cũ tới khi tự biến mất |
 | A5 | Bấm tab SAA 2025 đang chọn | Không làm gì |
+| A5 | Bấm tab Kudos | Sang Kudos, giữ vị trí cuộn, bộ lọc và trang carousel nếu đã mở trong phiên (F001, F005); không có snackbar |
 | A8 | Bấm ABOUT AWARD khi chưa mở tab Awards trong phiên | Sang Awards; Awards tải riêng rồi hiện giải đầu tiên (F004); Home không tải lại |
 | A8 | Bấm ABOUT AWARD khi Awards đang giữ giải khác | Đặt lại giải đầu tiên, cuộn lên đầu, không tải lại Awards |
 | A8 · A1 · A3 | Awards tải lỗi hoặc làm mới lỗi | Popup và gợi ý của Awards do F004 xử lý; `HomeState` và popup của Home không đổi |
 | A8 · A5 | Back hoặc tab SAA 2025 từ Awards | Về Home, dữ liệu và vị trí cuộn của Home như cũ (Back do F001 xử lý) |
+| A9 | Bấm phần S, ABOUT KUDOS hoặc "Chi tiết" khi chưa mở tab Kudos trong phiên | Sang Kudos; Kudos tải riêng rồi hiện ở đầu trang (F005); Home không tải lại |
+| A9 | Bấm một trong ba nút đó khi Kudos đang giữ cuộn giữa trang và có bộ lọc | Cuộn lên đầu, giữ bộ lọc, không tải lại Kudos |
+| A9 · A1 · A3 | Kudos tải lỗi hoặc làm mới lỗi | Popup và gợi ý của Kudos do F005 xử lý; `HomeState` và popup của Home không đổi |
+| A9 · A5 | Back hoặc tab SAA 2025 từ Kudos | Về Home, dữ liệu và vị trí cuộn của Home như cũ (Back do F001 xử lý) |
+| A9 · A4 | Snackbar "Sắp ra mắt" đang hiện (bấm bút, tìm kiếm hoặc chuông) rồi bấm phần S | Sang Kudos; snackbar do vỏ giữ nên tự biến mất theo thời gian của nó (đã chốt, xem § 5.3 mục 9) |
 | A0 | Back trên Home hoặc Profile | Thoát app hoặc về Home theo F001 (A0 — § 4.4) |
 | A1-A7 | Người chưa đăng nhập tới được Home | Không xảy ra: app chỉ vào Home khi có phiên; nếu gọi thẳng thì chính sách chỉ đọc từ chối (A0 — § 4.4) |
 
@@ -289,7 +322,8 @@ flowchart LR
 | `LoadErrorDialog` *(tên thiết kế `LoadErrorPopup`)* | Popup lỗi tải dùng chung cho event và awards của Home, nút Đóng và Thử lại; F004 có thể dùng lại thành phần giao diện này cho lần tải riêng của Awards | A3 | `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/LoadErrorDialog.kt` |
 | `PinnedHeaderScreen` | Khung trang dùng chung của Home và Awards: header ghim, trang cuộn bên dưới, chỉ báo kéo để làm mới ngay dưới header, lớp nền mờ của header khi đã cuộn (`SCRIM_ALPHA` dùng chung với `StatusBarScrim`); header nhận mọi chạm trong vùng của nó; đo header cùng lượt bố cục với trang | A6, A7 | `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/PinnedHeaderScreen.kt`, `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/StatusBarScrim.kt` |
 | `HomeActionButton` | Nút nhãn + mũi tên ra ngoài (hai nút hero ABOUT AWARD / ABOUT KUDOS, "Chi tiết" của khối Kudos và của thẻ giải): ở kiểu Filled và Outlined (hero, khối Kudos) padding ngang danh nghĩa (12 / 10dp) chỉ co xuống sàn 4dp khi việc đó cho hiện đủ nhãn; ở cỡ chữ lớn mà nhãn vẫn không vừa thì giữ padding danh nghĩa và cắt nhãn bằng "…" | A6 | `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/HomeActionButton.kt` |
-| `SignedInShellRoute`, `ShellHeader`, `ShellBottomBar` *(tên thiết kế `HomeShell`)* | Header và thanh tab dưới dùng chung với Profile tạm của F001; chuyển tab; snackbar `ComingSoonSnackbar`; ABOUT AWARD chuyển sang Awards qua `openAwards` (A8); `ShellHeader`, `ShellBottomBar` và `KudosSection` được màn Awards của F004 dùng lại nguyên | A4, A5, A6, A8 | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt`, `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/ShellHeader.kt`, `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/ShellBottomBar.kt` |
+| `SignedInShellRoute`, `ShellHeader`, `ShellBottomBar` *(tên thiết kế `HomeShell`)* | Header và thanh tab dưới dùng chung với Profile tạm của F001; chuyển tab; snackbar `ComingSoonSnackbar`; ABOUT AWARD chuyển sang Awards qua `openAwards` (A8); ABOUT KUDOS, "Chi tiết" của khối Kudos và phần S của nút nổi chuyển sang Kudos qua `openKudos` (A9, dự kiến; lambda do F001 cung cấp); `ComingSoonSnackbar` sẽ được thay bằng chỗ hiện toast chung của vỏ (F001); `ShellHeader`, `ShellBottomBar` và `KudosSection` được màn Awards của F004 dùng lại nguyên | A4, A5, A6, A8, A9 | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt`, `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/ShellHeader.kt`, `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/ShellBottomBar.kt` |
+| `HomeFab`, `HomeHeroSection`, `KudosSection` | Ba điểm chạm lối vào Kudos: phần S của nút nổi, nút ABOUT KUDOS ở hero, nút "Chi tiết" của khối Kudos; phần bút của nút nổi vẫn là điểm chạm "Sắp ra mắt" | A4, A6, A9 | `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/HomeFab.kt`, `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/HomeHeroSection.kt`, `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/KudosSection.kt` |
 
 ### 4.2 Data Model
 
@@ -361,7 +395,7 @@ Chính sách bảo mật hàng cho vai trò authenticated chỉ có quyền sele
 **Source:** `backend/supabase/migrations/20261202061510_create_event_table.sql:22-34` → `backend/supabase/tests/database/event_rls.test.sql:6-99`
 
 **A0 · FR-101 / FR-104 — Home là màn đích sau đăng nhập và Back đi theo lớp vỏ.**
-Lớp vỏ đã đăng nhập (F001) chọn giữa Login và Home theo trạng thái phiên, giữ trạng thái tab đang chọn (Home, Awards hoặc Profile, không lưu, về Home khi đăng nhập hoặc mở app) và xử lý Back: Back trên Profile về Home, Back trên Home thoát app; Back trên Awards cũng về Home (cùng quy tắc với Profile). Feature này cung cấp màn Home làm đích, không sở hữu logic này. Kiểm tra phiên khi quay lại foreground cũng chạy ở lớp vỏ đó và không chạy khi chỉ chuyển tab.
+Lớp vỏ đã đăng nhập (F001) chọn giữa Login và Home theo trạng thái phiên, giữ trạng thái tab đang chọn (Home, Awards hoặc Profile trong mã hiện tại, kế hoạch F001 thêm Kudos; không lưu, về Home khi đăng nhập hoặc mở app) và xử lý Back: Back trên Profile về Home, Back trên Home thoát app; Back trên Awards và (kế hoạch) Back trên Kudos cũng về Home (cùng quy tắc với Profile). Feature này cung cấp màn Home làm đích, không sở hữu logic này. Kiểm tra phiên khi quay lại foreground cũng chạy ở lớp vỏ đó và không chạy khi chỉ chuyển tab.
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:39-90` → `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellViewModel.kt:63-90`
 
 ### 4.5 Algorithms & Integrations
@@ -396,10 +430,11 @@ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY      # đã có, đọc từ android/loca
 - **SC-002** *(A1)* Với múi giờ máy khác UTC+7, ngày hiển thị vẫn là ngày theo UTC+7 và đúng định dạng VN, EN, JA; chọn cột ngôn ngữ đúng và lùi về VN khi thiếu; unit test RED-first (covers FR-204, FR-205, BR-002, BR-003)
 - **SC-003** *(A1, A3, A7)* Khối event đi đúng Loading, Loaded, Refreshing, ErrorPopup, ErrorDismissed, RefreshErrorPopup; làm mới thất bại khi đang có dữ liệu thì giữ dữ liệu cũ; không có dòng nào coi là lỗi; 401 không vào popup mà chuyển cho F001; lần tải khi đang tải bị bỏ qua; unit test RED-first với nguồn dữ liệu giả lập ở ranh giới repository (covers FR-206, FR-214, FR-215, BR-005, BR-008, DEC-001, DEC-006, SM-001)
 - **SC-004** *(A3)* Logic popup: một popup duy nhất khi cả hai khối lỗi; Thử lại chỉ tải lại phần lỗi; Đóng để lại trạng thái trống kèm gợi ý; lỗi mới hiện lại popup; unit test RED-first (covers FR-206, FR-215, BR-006, DEC-007)
-- **SC-005** *(A1, A5)* Tải một lần khi vào lớp vỏ; chuyển tab (kể cả sang Awards rồi về Home) và quay lại từ nền không tải lại; kéo để làm mới tải lại cả hai khối của Home; unit test RED-first (covers FR-213, FR-403, BR-007)
+- **SC-005** *(A1, A5)* Tải một lần khi vào lớp vỏ; chuyển tab (kể cả sang Awards hoặc Kudos rồi về Home) và quay lại từ nền không tải lại; kéo để làm mới tải lại cả hai khối của Home; unit test RED-first (covers FR-213, FR-403, BR-007)
 - **SC-006** *(A0)* pgTAP: người đã đăng nhập select được đúng một dòng event; người ẩn danh đọc 0 dòng; insert, update, delete đều bị từ chối; dữ liệu mẫu có đủ ba ngôn ngữ (covers FR-001, FR-002, FR-601)
-- **SC-007** *(A4, A5, A6)* Visual-contract: tester so ảnh chụp màn hình với MoMorph ở đầu trang, cuối trang (header đứng yên khi cuộn), trạng thái đang tải, popup lỗi, trạng thái sau khi Đóng và trạng thái đếm ngược 00; kiểm snackbar không xếp chồng và giữ chữ cũ khi đổi ngôn ngữ; ABOUT KUDOS, Chi tiết của Kudos, nút nổi, tìm kiếm, chuông và tab Kudos vẫn ra snackbar (covers FR-201, FR-207 đến FR-212, FR-215, FR-401, FR-402)
-- **SC-009** *(A5, A8, A1)* Unit test RED-first: ABOUT AWARD đổi tab sang Awards và yêu cầu giải đầu tiên cùng cuộn lên đầu, kể cả khi trước đó đang chọn giải khác (không phải lần giữ của đổi tab); tab Awards không hiện snackbar; tab Kudos vẫn hiện; mở Awards, lỗi hay làm mới trên Awards không làm đổi `HomeState` và không bật popup của Home. Test E2E đường Home sang Awards sang đổi giải trên thiết bị A22 do F004 sở hữu (covers FR-105, FR-216, FR-404, BR-009, DEC-003, DEC-005, DEC-008)
+- **SC-007** *(A4, A5, A6)* Visual-contract: tester so ảnh chụp màn hình với MoMorph ở đầu trang, cuối trang (header đứng yên khi cuộn), trạng thái đang tải, popup lỗi, trạng thái sau khi Đóng và trạng thái đếm ngược 00; kiểm snackbar không xếp chồng và giữ chữ cũ khi đổi ngôn ngữ; phần bút của nút nổi, tìm kiếm và chuông vẫn ra snackbar; giao diện Home không đổi so với bản đã duyệt sau khi ba lối vào Kudos đổi đích (covers FR-201, FR-207 đến FR-212, FR-215, FR-401, FR-402)
+- **SC-009** *(A5, A8, A1)* Unit test RED-first: ABOUT AWARD đổi tab sang Awards và yêu cầu giải đầu tiên cùng cuộn lên đầu, kể cả khi trước đó đang chọn giải khác (không phải lần giữ của đổi tab); tab Awards và tab Kudos không hiện snackbar; mở Awards, lỗi hay làm mới trên Awards không làm đổi `HomeState` và không bật popup của Home. Test E2E đường Home sang Awards sang đổi giải trên thiết bị A22 do F004 sở hữu (covers FR-105, FR-216, FR-404, BR-009, DEC-003, DEC-005, DEC-008)
+- **SC-011** *(A9, A4)* Unit test RED-first: phần S của nút nổi, ABOUT KUDOS và "Chi tiết" của khối Kudos đều gọi `openKudos` đúng một lần và không gọi snackbar; phần bút, tìm kiếm và chuông vẫn ra snackbar; `openKudos` chọn tab Kudos, yêu cầu cuộn lên đầu và không đặt lại bộ lọc Kudos; không đụng `HomeState`; mở Kudos hay lỗi trên Kudos không bật popup của Home. Visual-contract: tester chụp thiết bị Home (không đổi) và Kudos mở ở đầu trang từ cả ba lối vào. Đường E2E Home sang Kudos sang lọc sang thả tim trên thiết bị A22 do F005 sở hữu, F003 cung cấp lối vào phần S (covers FR-405, FR-406, BR-010, DEC-003, DEC-010)
 - **SC-008** *(A5)* E2E trên thiết bị A22: Home sang Profile tạm sang Đăng xuất, và Back từ Profile về Home (đường đi do F001 sở hữu, feature này cung cấp tab Profile) (covers FR-103, FR-104)
 - **SC-010** *(A6, A7)* Visual-contract: tester chụp thiết bị khi cuộn Home — header đứng yên ở trên cùng, trong suốt ở đầu trang, lớp nền mờ phía sau khi đã cuộn và liền với lớp phủ thanh trạng thái; chỉ báo kéo để làm mới thấy được dưới header. Figma không vẽ trạng thái đã cuộn nên đối chiếu theo quyết định trong clarifications.md chứ không theo ảnh Figma; Profile không đổi (covers FR-209, FR-217, DEC-009)
 
@@ -431,7 +466,7 @@ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY      # đã có, đọc từ android/loca
 #### US005 *(A4)*
 **Independent Test:** Chạm lần lượt từng điểm chạm chưa có đích và chạm liên tiếp.
 **Acceptance Scenarios:**
-1. **Given** Home đang mở, **When** chạm ABOUT KUDOS, **Then** có một snackbar "Sắp ra mắt".
+1. **Given** Home đang mở, **When** chạm phần bút của nút nổi, **Then** có một snackbar "Sắp ra mắt".
 2. **Given** snackbar đang hiện, **When** chạm thêm một điểm chạm khác, **Then** vẫn chỉ có một snackbar.
 
 #### US006 *(A5)*
@@ -439,7 +474,7 @@ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY      # đã có, đọc từ android/loca
 **Acceptance Scenarios:**
 1. **Given** Home đang mở, **When** chạm tab SAA 2025, **Then** không có thay đổi nào.
 2. **Given** Home đã cuộn giữa trang, **When** chạm tab Profile (hoặc Awards) rồi quay lại Home, **Then** dữ liệu và vị trí cuộn như cũ, không tải lại.
-3. **Given** Home đang mở, **When** chạm tab Awards, **Then** sang màn Awards và không có snackbar; chạm tab Kudos thì có snackbar "Sắp ra mắt".
+3. **Given** Home đang mở, **When** chạm tab Awards, **Then** sang màn Awards và không có snackbar; chạm tab Kudos thì sang màn Kudos và cũng không có snackbar.
 
 #### US007 *(A7)*
 **Independent Test:** Kéo xuống trên Home khi đã có dữ liệu và khi đang tải.
@@ -455,6 +490,14 @@ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY      # đã có, đọc từ android/loca
 2. **Given** Awards đang chọn giải thứ ba, **When** về Home rồi chạm ABOUT AWARD, **Then** giải đầu tiên được chọn và cuộn lên đầu.
 3. **Given** lần tải riêng của Awards lỗi, **When** về Home, **Then** `HomeState` và popup của Home không đổi.
 
+#### US009 *(A9)*
+**Independent Test:** Cho vỏ đã đăng nhập ở tab Home, chạm lần lượt phần S của nút nổi, ABOUT KUDOS và "Chi tiết" của khối Kudos (mỗi lần từ Home), cả khi Kudos đã mở trong phiên và đang cuộn giữa trang với một bộ lọc; kiểm tab đang chọn, cuộn, bộ lọc, `HomeState` và snackbar.
+**Acceptance Scenarios:**
+1. **Given** tab Kudos chưa mở trong phiên, **When** chạm một trong ba nút, **Then** tab Kudos đang chọn, hiện ở đầu trang, không có snackbar, `HomeState` không đổi.
+2. **Given** Kudos đang cuộn giữa trang và có bộ lọc, **When** về Home rồi chạm lại một trong ba nút, **Then** Kudos cuộn lên đầu và bộ lọc giữ nguyên.
+3. **Given** Home đang mở, **When** chạm phần bút của nút nổi, tìm kiếm hoặc chuông, **Then** vẫn có snackbar "Sắp ra mắt" và ở lại Home.
+4. **Given** lần tải riêng của Kudos lỗi, **When** về Home, **Then** `HomeState` và popup của Home không đổi.
+
 ### 5.2 Assumptions
 
 - *(A1, A2)* Thời điểm bắt đầu dùng cho đếm ngược là cột `start_time` của bản ghi event (dữ liệu mẫu 2026-12-26 00:00 +07), không phải hằng số trong app; clarifications.md chỉ nói thẳng "đếm tới 2026-12-26 00:00 +07" và "event có thời điểm bắt đầu".
@@ -464,7 +507,10 @@ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY      # đã có, đọc từ android/loca
 - *(A2)* Đếm ngược dựa vào đồng hồ máy; không có đồng bộ giờ với máy chủ.
 - *(A4, A6)* Mọi ảnh và logo của Home được xuất từ Figma vào drawable và đóng gói trong app; không dùng thư viện tải ảnh (theo cách làm đã chọn cho ảnh giải thưởng).
 - *(A8)* "Giải đầu tiên" là giải đứng đầu danh sách theo thứ tự của F004 (`sort_order`); khi Awards chưa có dữ liệu, việc chọn giải đầu diễn ra khi lần tải riêng của Awards xong (do F004 định nghĩa, suy luận từ clarifications.md, chưa có mã).
-- *(A8, A5)* Header, thanh tab dưới và khối Kudos được màn Awards dùng lại nguyên nên các đích chưa xây trong đó (tìm kiếm, chuông, tab Kudos, Chi tiết của Kudos) cũng ra "Sắp ra mắt" như trên Home; suy luận từ clarifications.md, chưa có mã.
+- *(A8, A5)* Header, thanh tab dưới và khối Kudos được màn Awards dùng lại nguyên nên các đích chưa xây trong đó (tìm kiếm, chuông) cũng ra "Sắp ra mắt" như trên Home; tab Kudos mở Kudos (F001) và "Chi tiết" của khối Kudos trên Awards đổi đích sang Kudos (F004 sở hữu thay đổi này); suy luận từ clarifications.md, chưa có mã.
+- *(A9)* Ba lối vào chỉ mở tab Kudos, không chọn bộ lọc hay vị trí đích nào khác (không có kiểu `openAt` như Awards); clarifications.md (Session 2026-12-09, sau Study) chỉ nói "scrolled to top, filters kept"; chưa có mã.
+- *(A9)* Vị trí cuộn Kudos và cách yêu cầu cuộn lên đầu do vỏ giữ (F001), cùng kiểu `awardsScroll` / `openAwards`; suy luận từ Study, chưa có mã.
+- *(A4, A9)* Trên Home chỉ "Sắp ra mắt" còn dùng chỗ hiện toast; Copy Link và lỗi thả tim chỉ có trên màn Kudos (F005, F006) nên hành vi A4 trong phạm vi Home không đổi; suy luận từ clarifications.md, chưa có mã.
 - *(A3, A6)* EN/JA của chữ tĩnh, snackbar, popup lỗi, gợi ý "Kéo xuống để tải lại" và dữ liệu event do agent soạn, chờ người bản ngữ duyệt (đánh dấu TODO native review trong tài nguyên string).
 
 ### 5.3 Unresolved Questions
@@ -477,9 +523,12 @@ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY      # đã có, đọc từ android/loca
 6. ~~**Cách snackbar không xếp chồng** *(A4)*~~ **Đã chốt**: giữ snackbar đang hiện; `ComingSoonSnackbar#show` bỏ qua lần bấm mới cho tới khi cái cũ biến mất.
 7. ~~**Header Home cuộn cùng nội dung hay ghim** *(A6, A7)*~~ **Đã chốt, đổi so với bản đã ship** (clarifications.md, Session 2026-12-03 spec gaps, quyết định của người dùng; thay mặc định "(4) header cuộn cùng nội dung" của plan home-screen): ghim ở trên cùng, cả Home lẫn Awards; Profile không đổi (`FR-217`, `DEC-009`, functional § 3 D008). Cách dựng (xếp lớp header trên vùng cuộn, vị trí chỉ báo kéo để làm mới, cuộn tự động không bị header che) do planner quyết khi cài đặt; làm đồng bộ với Awards (F004).
 
+8. ~~**Trang carousel Highlight khi vào Kudos từ Home** *(A9)*~~ **Đã chốt** (clarifications.md của plan kudos-screen, Session 2026-12-09 (spec gaps, Stage 1.5 Step 3); functional § 3 D010): giữ trang đã chọn; chỉ cuộn lên đầu, bộ lọc và trang carousel giữ nguyên.
+9. ~~**Snackbar "Sắp ra mắt" đang hiện khi chuyển sang Kudos** *(A4, A9)*~~ **Đã chốt** (cùng phiên; functional § 3 D011): giữ; toast do vỏ giữ nên tự mất theo thời gian của nó, như hiện tại với ABOUT AWARD.
+
 ### 5.4 Source References
 
-Đối chiếu với mã trên nhánh `feat/home-awards` (2026-12-04). Tên thiết kế → tên trong mã: `HomeViewModel#loadEvent` → `EventRepository#loadEvent` (do `BlockLoader` gọi), `onLoadErrorAction` → `onErrorRetry` / `onErrorClose`, `onUnbuiltDestinationTapped` → `ComingSoonSnackbar#show`, `HomeScreen` → `HomeRoute` + `HomeContent`, `HomeShell` → `SignedInShellRoute`, `LoadErrorPopup` → `LoadErrorDialog`, `onAboutAwardClick` → `SignedInShellRoute#openAwards`.
+Đối chiếu với mã trên nhánh `feat/home-kudos` (2026-12-09, trước khi cài đặt delta Kudos; các dòng trích dẫn đã kiểm tra còn nằm trong file). Tên thiết kế → tên trong mã: `HomeViewModel#loadEvent` → `EventRepository#loadEvent` (do `BlockLoader` gọi), `onLoadErrorAction` → `onErrorRetry` / `onErrorClose`, `onUnbuiltDestinationTapped` → `ComingSoonSnackbar#show`, `HomeScreen` → `HomeRoute` + `HomeContent`, `HomeShell` → `SignedInShellRoute`, `LoadErrorPopup` → `LoadErrorDialog`, `onAboutAwardClick` → `SignedInShellRoute#openAwards`, `onOpenKudos` → `SignedInShellRoute#openKudos` (dự kiến, chưa có mã).
 
 | Action | Symbol | Path | Purpose |
 |---|---|---|---|
@@ -490,6 +539,8 @@ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY      # đã có, đọc từ android/loca
 | A1, A2 | `EventDateFormatter` | `android/app/src/main/java/com/thanhdnv/saa/home/EventDateFormatter.kt:10-23` | Ngày theo UTC+7, định dạng theo ngôn ngữ |
 | A4 | `ComingSoonSnackbar` | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/ComingSoonSnackbar.kt:15-39` | Snackbar "Sắp ra mắt", không xếp chồng |
 | A5, A6 | `SignedInShellRoute`, `ShellBottomBar` | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:39-133`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:21-67` | Tab, header, FAB, hộp thoại, thân từng tab |
+| A5 | `BottomTab#destination` | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/ShellTabMapping.kt:6-18` | `BottomTab.Kudos -> null` (chưa có đích; F001 đổi) |
+| A9 | Điểm gọi hiện tại của ba lối vào (sẽ đổi sang `openKudos`) | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:91-99`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:43`, `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/HomeHeroSection.kt:51-56`, `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/HomeContent.kt:60`, `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/HomeFab.kt:34-53` | Phần S → `onKudosClick = showComingSoon`; ABOUT KUDOS và "Chi tiết" → `onComingSoon()` |
 | A6, A7 | `HomeContent`, `HomeUiMapper` | `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/HomeContent.kt:26-63`, `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/PinnedHeaderScreen.kt:32-133` | Khung Home, header ghim, kéo để làm mới, ánh xạ trạng thái sang UI |
 | A0 | Bảng `event`, RLS, REVOKE | `backend/supabase/migrations/20261202061510_create_event_table.sql:5-34` | Schema và chính sách chỉ đọc |
 | A0 | Dữ liệu mẫu | `backend/supabase/seed.sql:16-26` | Một dòng SAA 2025 (chỉ nạp khi `supabase db reset`) |
@@ -501,6 +552,7 @@ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY      # đã có, đọc từ android/loca
 Vào lớp vỏ đã đăng nhập, Thử lại hoặc kéo để làm mới -> HomeViewModel/BlockLoader -> awaitSessionReady -> EventRepository#loadEvent -> supabase-kt đọc event (PostgREST + phiên đăng nhập) -> bản ghi event -> chọn chữ theo ngôn ngữ, định dạng ngày UTC+7 theo ngôn ngữ -> khối event hiện
 Lỗi (không phải 401) -> popup chung (A3) -> Thử lại: tải lại phần lỗi; Đóng: "--", dòng trống, gợi ý kéo xuống
 Lỗi 401 -> hộp thoại phiên hết hạn của F001 (không popup)
+Chạm phần S của nút nổi, ABOUT KUDOS hoặc "Chi tiết" của khối Kudos -> SignedInShellRoute#openKudos (cuộn đầu rồi onTabSelected(Kudos), bộ lọc giữ nguyên) -> màn Kudos của F005 (lần tải riêng, không qua HomeState); Home giữ nguyên dữ liệu và vị trí cuộn
 Chạm ABOUT AWARD -> SignedInShellRoute#openAwards (AwardsViewModel#openAt(null) rồi onTabSelected(Awards): giải đầu tiên, cuộn đầu) -> màn Awards của F004 (lần tải riêng, không qua HomeState); Home giữ nguyên dữ liệu và vị trí cuộn
 Bản ghi event (start_time) + giờ máy -> CountdownCalculator#remaining -> ngày, giờ, phút -> ba ô đếm ngược; về 0 thì ẩn nhãn "Coming soon"
 ```
@@ -512,6 +564,6 @@ Bản ghi event (start_time) + giờ máy -> CountdownCalculator#remaining -> ng
 | Architecture | [architecture.md](../../system/architecture.md) | TBD (draft) | [ ] |
 | Feature List | [feature-list.md](../../generated/feature-list.md) | F003 | [x] |
 | Entities | TBD (draft) | TBD (draft) | [ ] |
-| Screens | [functional-spec.md § 6](./functional-spec.md#6-screens) | SCR002_Home | [ ] |
+| Screens | [functional-spec.md § 6](./functional-spec.md#6-screens) | SCR002_Home, SCR005_Kudos | [ ] |
 | User Stories | TBD (draft) | TBD (draft) | [ ] |
 | Permissions Matrix | TBD (draft) | TBD (draft) | [ ] |

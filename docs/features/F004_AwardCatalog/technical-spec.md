@@ -1,9 +1,9 @@
 ---
 status: implemented
-authored_by: takumi
-created: 2026-12-03
-lang: vi
 fcode: F004
+authored_by: takumi
+created: 2026-12-09
+lang: vi
 ---
 
 # F004_AwardCatalog
@@ -14,9 +14,11 @@ Feature chạy trên app Android (Kotlin + Jetpack Compose) và backend Supabase
 
 Home và Awards tải RIÊNG, mỗi tab một lần tải của mình (clarifications.md, hai câu cuối của Session 2026-12-03, thay cho câu "dùng chung một lần tải"): Home giữ nguyên lần tải event + awards khi vào vỏ; Awards có lần tải awards riêng ở lần mở tab đầu tiên trong phiên (tab Awards, ABOUT AWARD hoặc "Chi tiết" trên thẻ), với spinner, popup Đóng/Thử lại, gợi ý "Kéo xuống để tải lại", kéo để làm mới và trạng thái rỗng của riêng nó. Lỗi `event` không bao giờ hiện popup trên Awards. Đăng xuất làm cả hai về trạng thái chưa tải.
 
-Feature sở hữu: vùng Awards trên Home (`SCR002/REG002`), khung màn Awards mới (bare ref `SCR004_Awards`, mã `SCR###` cấp lúc promote), các cột và bảng dữ liệu giải, quy tắc chọn giải, định dạng số lượng và tiền, và việc thẻ Home hiển thị `\n` thành khoảng trắng. Không thuộc feature: tab Awards, nút Back, vòng đời giữ lựa chọn và vị trí cuộn trong phiên, kiểm tra phiên và xử lý 401 (F001_SunnerAuthentication); nút ABOUT AWARD, header/thanh tab dùng chung, khối Kudos, popup lỗi, snackbar "Sắp ra mắt" (F003_HomeEventOverview); ô chọn ngôn ngữ trên header Awards (F002_DisplayLanguage, vùng `SCR004_Awards` của F002).
+Feature sở hữu: vùng Awards trên Home (`SCR002/REG002`), khung màn Awards mới (bare ref `SCR004_Awards`, mã `SCR###` cấp lúc promote), các cột và bảng dữ liệu giải, quy tắc chọn giải, định dạng số lượng và tiền, và việc thẻ Home hiển thị `\n` thành khoảng trắng. Không thuộc feature: màn Kudos và lệnh mở tab Kudos `openKudos` (F005_KudosBoard, F001_SunnerAuthentication); tab Awards, nút Back, vòng đời giữ lựa chọn và vị trí cuộn trong phiên, kiểm tra phiên và xử lý 401 (F001_SunnerAuthentication); nút ABOUT AWARD, header/thanh tab dùng chung, khối Kudos, popup lỗi, snackbar "Sắp ra mắt" (F003_HomeEventOverview); ô chọn ngôn ngữ trên header Awards (F002_DisplayLanguage, vùng `SCR004_Awards` của F002).
 
 **Thay đổi so với bản đã ship (quyết định cũ bị thay):** (1) "số lượng và giá trị không lưu, thêm cùng màn Award Detail" (FR-003) đổi thành: lưu bằng cột `awards.quantity`, `awards.quantity_unit_*` và bảng `award_prizes`, hiện trên màn Awards, vẫn không hiện trên Home. (2) "Chi tiết" trên thẻ Home không còn hiện snackbar "Sắp ra mắt" mà mở Awards với đúng giải đó (FR-401, US003). (3) Câu "một lần tải dùng chung với Home" ở feature-list.md và ở các spec F001/F003 nháp đã bị thay bằng tải riêng. (4) Header chung ghim ở trên cùng Awards (và Home, F003) thay cho "cuộn cùng nội dung" (`FR-218`, functional § 3 D012; lệch thiết kế đã chấp nhận).
+
+**Thay đổi của plan kudos-screen (2026-12-09, clarifications.md của plan này, Session 2026-12-09 sau Study, và hàng F004 của feature-list.md):** nút "Chi tiết ↗" của khối Kudos tĩnh trên màn Awards không còn hiện snackbar "Sắp ra mắt" mà mở tab Kudos (`FR-412`, A12) qua lệnh `openKudos` của vỏ (F001 cung cấp, cùng kiểu `openAwards`): cuộn Kudos lên đầu trang, giữ nguyên bộ lọc Kudos và trang carousel Highlight đang có (toast đang hiện tự mất theo thời gian của nó). Đây là delta duy nhất của F004 trong plan này: dữ liệu Awards, việc chọn giải, định dạng và giao diện không đổi; khối `KudosSection` và chữ ký `AwardsBody`/`AwardsRoute` không đổi, chỉ giá trị F001/vỏ truyền vào `onKudosDetailClick` đổi. Màn Kudos, lần tải đầu của nó và quy tắc giữ trạng thái Kudos trong phiên thuộc F005_KudosBoard và F001_SunnerAuthentication, F004 không sở hữu.
 
 **Tên trong mã:** phần đã ship không có `AwardListViewModel` hay `AwardListStateReducer`; khối awards của Home dùng `HomeViewModel`, `BlockLoader`, `BlockState` của F003 và `AwardRepository`. Phần màn Awards đã có mã: `AwardsViewModel`, `AwardsSelection`, `AwardsUiMapper`, `AwardDetailFormatter`, `AwardsRoute` + `AwardsBody` (không có `AwardsScreen`; ô chọn là `AwardsSelector`). Bảng ánh xạ tên thiết kế sang tên trong mã ở § 5.4.
 
@@ -36,7 +38,7 @@ Feature sở hữu: vùng Awards trên Home (`SCR002/REG002`), khung màn Awards
 | **A9** | `AwardsViewModel#onErrorClose` | — | FR-206, FR-409, SM-001, US007 | — *(read-only)* | § 3.3 |
 | **A10** | `AwardsSelection#select` *(gọi qua `AwardsViewModel#onAwardSelected`)* | — | FR-209, FR-210, BR-008, US004 | — *(read-only)* | § 3.3 |
 | **A11** | `AwardsUiMapper#toUi` + `AwardDetailFormatter` | — | FR-208, FR-211, FR-212, FR-213, FR-217, FR-218, FR-406, BR-001, BR-002, BR-005, BR-006, BR-007, ALG-001, US005 | — *(read-only)* | § 3.3 |
-| **A12** | `AwardsBody` — khối Kudos tĩnh (`KudosSection`), tham số `onKudosDetailClick` | — | FR-214, FR-412, US005 | — *(read-only)* | § 3.3 |
+| **A12** | `AwardsBody` — khối Kudos tĩnh (`KudosSection`), tham số `onKudosDetailClick` (nối sang `openKudos` — *planned*) | — | FR-214, FR-412, US005 | — *(read-only)* | § 3.3 |
 
 ## 3. Actions
 
@@ -129,7 +131,7 @@ Feature sở hữu: vùng Awards trên Home (`SCR002/REG002`), khung màn Awards
 **Who** · Sunner đã đăng nhập đang ở Home, danh sách thẻ đã hiện *(gate A0 — § 4.4)*
 **FE** · Link "Chi tiết ↗" ở chân mỗi thẻ. **Thay đổi:** bản đã ship hiện snackbar "Sắp ra mắt" và ở lại Home; bản này mở màn Awards với đúng giải của thẻ được bấm (`FR-401`). Link vẫn nằm ở thẻ (vùng `SCR002/REG002` của F004); việc chuyển sang tab Awards do vỏ của F001 thực hiện.
 **BE** · `AwardCard` gọi `onDetailClick`; `SignedInShellTabBody` nối lệnh này vào `onOpenAwards` với id giải của thẻ (`AwardCardUi.key = AwardRecord.id`; không dùng `image_key` vì không duy nhất). `SignedInShellRoute` (`openAwards`) gọi `AwardsViewModel#openAt(awardId)` (A6) rồi `SignedInShellViewModel#onTabSelected(SelectedTab.Awards)`; link này không còn gọi `ComingSoonSnackbar#show`.
-**Rule** · Không dùng snackbar nữa cho link này; khối Kudos "Chi tiết" (Home và Awards) vẫn là "Sắp ra mắt" (`FR-412`, A12; cơ chế snackbar của F003). Bấm liên tiếp chỉ mở Awards một lần vì tab đã đổi.
+**Rule** · Không dùng snackbar nữa cho link này; "Chi tiết" của khối Kudos trên Awards cũng không còn snackbar mà mở tab Kudos (`FR-412`, A12; "Chi tiết" của khối Kudos trên Home do F003 nối cùng lệnh). Bấm liên tiếp chỉ mở Awards một lần vì tab đã đổi.
 **Result** · read-only — **không ghi dữ liệu**; người dùng sang màn Awards, đang chọn giải vừa bấm và đã cuộn lên đầu, đúng `US003`.
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:43-44` → `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:56-60`
 
@@ -256,10 +258,10 @@ Feature sở hữu: vùng Awards trên Home (`SCR002/REG002`), khung màn Awards
 `FR-214` `FR-412` `US005` · `SCR004_Awards`
 
 **Who** · Sunner đã đăng nhập đang ở màn Awards, ở bất kỳ trạng thái tải nào *(gate A0 — § 4.4)*
-**FE** · Cuối màn luôn có khối "Phong trào ghi nhận" / "Sun* Kudos", ảnh banner, đoạn "ĐIỂM MỚI CỦA SAA 2025" và nút "Chi tiết ↗" (`FR-214`). Bấm nút thì hiện snackbar "Sắp ra mắt" và ở lại Awards (`FR-412`). Nội dung giống hệt khối Kudos của Home vì dùng lại cùng component, không có logic riêng và không phụ thuộc dữ liệu tải.
-**BE** · `AwardsBody` gọi `KudosSection` của F003 (`android/app/src/main/java/com/thanhdnv/saa/ui/home/components/KudosSection.kt:27-42` — cũng đang dùng cho Home) và `SignedInShellTabBody` nối `onKudosDetailClick` vào cơ chế snackbar "Sắp ra mắt" dùng chung của F003; F004 không tự dựng khối hay snackbar.
-**Rule** · Không điều hướng. Bấm lặp không xếp chồng snackbar — do cơ chế chung của F003.
-**Result** · read-only — **không ghi dữ liệu**; người dùng thấy khối Kudos và snackbar khi bấm, đúng `US005` (xem trọn màn Awards).
+**FE** · Cuối màn luôn có khối "Phong trào ghi nhận" / "Sun* Kudos", ảnh banner, đoạn "ĐIỂM MỚI CỦA SAA 2025" và nút "Chi tiết ↗" (`FR-214`). Bấm nút thì sang tab Kudos ở đầu trang, bộ lọc Kudos và trang carousel Highlight đang có giữ nguyên, không snackbar mới (`FR-412`). **Thay đổi:** bản đã ship hiện snackbar "Sắp ra mắt" và ở lại Awards. Nội dung khối giống hệt khối Kudos của Home vì dùng lại cùng component, không có logic riêng và không phụ thuộc dữ liệu tải.
+**BE** · `AwardsBody` gọi `KudosSection` của F003 (`android/app/src/main/java/com/thanhdnv/saa/ui/home/components/KudosSection.kt:27-42` — cũng đang dùng cho Home) và `SignedInShellTabBody` hiện nối `onKudosDetailClick = onComingSoon` (`android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:54`). Kế hoạch *(planned)*: `SignedInShellTabBody` nối `onKudosDetailClick` vào lambda `onOpenKudos` (tên thiết kế; vỏ của F001 gọi `SignedInShellRoute#openKudos`, cùng kiểu `openAwards`; F003 nối cùng lệnh cho ba lối vào trên Home); `AwardsBody`, `AwardsRoute` và `KudosSection` không đổi chữ ký. F004 không tự dựng khối, snackbar hay điều hướng.
+**Rule** · Chỉ chuyển tab một chiều sang Kudos qua `openKudos`: cuộn Kudos lên đầu, giữ bộ lọc và trang carousel (cách đặt lại vị trí cuộn và giữ bộ lọc do vỏ của F001 định; màn đích và lần tải đầu của Kudos do F005_KudosBoard). Không còn snackbar nào trên Awards từ khối này. Bấm lặp chỉ mở Kudos một lần vì tab đã đổi. Khối hiện ở mọi trạng thái tải của Awards (`FR-214`) nên nút bấm được cả khi Awards đang tải, lỗi hoặc rỗng và không đụng tới `AwardsState`.
+**Result** · read-only — **không ghi dữ liệu của F004**; người dùng thấy khối Kudos ở cuối Awards và khi bấm thì sang tab Kudos ở đầu trang; quay lại tab Awards bằng thanh tab thì giải đang chọn, dữ liệu và vị trí cuộn như cũ (F001 giữ theo phiên), đúng `US005` (xem trọn màn Awards).
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/ui/awards/components/AwardsBody.kt:93-95` → `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:48-56`
 
 <!-- No diagram: below threshold — dùng lại component, một sự kiện UI. -->
@@ -307,7 +309,9 @@ Feature sở hữu: vùng Awards trên Home (`SCR002/REG002`), khung màn Awards
 | A11 | Tên hoặc mô tả hoặc đơn vị hoặc ghi chú EN/JA thiếu | Từng trường lùi về VN (`BR-001`) |
 | A11 | Image key lạ | Nền giải thưởng chung (`BR-002`) |
 | A8 · A11 | Cuộn khi header ghim | Header đứng yên ở trên cùng; trong suốt ở đầu trang, có lớp nền mờ khi nội dung đã cuộn lên dưới header; chỉ báo kéo để làm mới thấy được dưới header; cuộn tự động tới khối ảnh giải không bị header che (`FR-218`) |
-| A12 | Bấm "Chi tiết" của Kudos liên tiếp | Một snackbar, không xếp chồng |
+| A12 | Bấm "Chi tiết" của Kudos liên tiếp | Mở Kudos một lần (tab đã đổi), không snackbar |
+| A12 | Bấm "Chi tiết" của Kudos khi Awards đang tải, lỗi hoặc rỗng | Vẫn sang Kudos (khối luôn hiện, nút không phụ thuộc dữ liệu Awards); trạng thái tải của Awards không đổi |
+| A12 | Bấm "Chi tiết" của Kudos khi Kudos chưa tải (lần mở tab đầu) | Sang Kudos; màn Kudos tự tải (F005_KudosBoard sở hữu lần tải), Awards không bị ảnh hưởng |
 | A1-A12 | Gọi khi chưa đăng nhập | Không xảy ra từ UI (vỏ chỉ mở sau đăng nhập); nếu gọi thẳng API thì `anon` đọc được 0 dòng, ghi bị chặn (A0 § 4.4) |
 
 ## 4. Shared Foundation
@@ -519,7 +523,7 @@ Theo clarifications: phần UI theo `visual-contract` (tester so ảnh chụp th
 - **SC-003** *(A1, A2, A3)* Quy trạng thái danh sách Home: vào lớp vỏ → `Loading`; có dòng → `Success`; không dòng → `Empty` (không phải lỗi); lỗi → `Error`; 401 → `SessionRejected` (không popup); `Error` + đóng → `ErrorDismissed`; thử lại hoặc kéo để làm mới khi chưa có dữ liệu → `Loading`; kéo để làm mới khi đã có dữ liệu → `Refreshing` (danh sách cũ giữ nguyên), lỗi → `RefreshFailed`, đóng → `Success` (không rỗng, không gợi ý); tải lại khi đang `Loading` hoặc `Refreshing` bị bỏ qua (unit test RED-first) (covers FR-402, FR-403, FR-404, FR-206, FR-407, FR-602, DEC-001, SM-001)
 - **SC-004** *(A0)* pgTAP của `awards`: `anon` đọc được 0 dòng; người đã đăng nhập đọc đủ 6 dòng đúng thứ tự `sort_order`; không vai trò nào thêm/sửa/xoá được qua API (bị chặn bởi RLS và REVOKE) (covers FR-002, FR-601, BR-004, BR-003)
 - **SC-005** *(A1, A4)* Visual: ảnh chụp vùng Awards trên Home (header, thẻ, mô tả cắt 3 dòng + "…", link "Chi tiết ↗", dòng rỗng và gợi ý sau "Đóng") so với Figma, do tester đánh giá; thẻ Home không đổi hình sau khi mô tả có `\n` (covers FR-201, FR-202, FR-203, FR-215)
-- **SC-006** *(A5, A12)* Bấm "Chi tiết" trên thẻ Home mở Awards với đúng giải (đối chiếu SC-008); bấm "Chi tiết" của khối Kudos trên Awards hiện snackbar "Sắp ra mắt", không rời Awards (covers FR-401, FR-412)
+- **SC-006** *(A5, A12)* Bấm "Chi tiết" trên thẻ Home mở Awards với đúng giải (đối chiếu SC-008); bấm "Chi tiết" của khối Kudos trên Awards gọi `openKudos` đúng một lần và không gọi snackbar (unit test RED-first cho chỗ nối ở vỏ; cuộn lên đầu và giữ bộ lọc do `openKudos` của F001 kiểm; visual-contract: tester chụp thiết bị Kudos mở từ Awards, Awards giữ giải đang chọn khi quay lại) (covers FR-401, FR-412)
 - **SC-007** *(A11)* Định dạng: số lượng 1/2/10 ra "01"/"02"/"10"; 15000000 ra "15.000.000 VNĐ" ở VN và "15,000,000 VND" ở EN/JA; dòng giá trị theo `award_prizes` (1 dòng, 2 dòng của Signature) (unit test RED-first) (covers FR-212, FR-213, BR-005, BR-006, BR-007, ALG-001)
 - **SC-008** *(A5, A6, A10)* Chọn giải: mặc định giải đầu; điểm vào từ tab/ABOUT AWARD ra giải đầu, từ "Chi tiết" ra đúng id của thẻ (kể cả `image_key` trùng); chọn từ menu đổi id; đổi ngôn ngữ giữ id; id không còn (sau làm mới, hoặc id đích của "Chi tiết") thì về giải đầu; đều kèm cờ cuộn đúng, gồm cuộn lên đầu khi lùi về giải đầu (unit test RED-first) (covers FR-102, FR-209, FR-210, FR-401, BR-008)
 - **SC-009** *(A7, A8, A9)* Trạng thái riêng của Awards: tải chỉ ở lần mở đầu và không tải lại khi mở tab lần nữa; lỗi event không mở popup Awards; Thử lại/kéo để làm mới chỉ tải awards; đăng xuất đưa về `Idle`; mỗi lần tải chờ phiên sẵn sàng, không có phiên thì không gửi yêu cầu (unit test RED-first) (covers FR-216, FR-408, FR-409, FR-410, FR-411, DEC-002, SM-001)
@@ -578,7 +582,7 @@ Theo clarifications: phần UI theo `visual-contract` (tester so ảnh chụp th
 1. **Given** giải MVP đang chọn ở VN, **When** xem màn, **Then** thấy ảnh, tên, mô tả giữ ngắt đoạn, "Số lượng giải thưởng" 01 Cá nhân, "Giá trị giải thưởng" 15.000.000 VNĐ cho giải cá nhân, rồi khối Kudos ở cuối.
 2. **Given** Signature 2025 - Creator đang chọn, **When** xem màn, **Then** có 2 dòng giá trị: 5.000.000 VNĐ cho giải cá nhân và 8.000.000 VNĐ cho giải tập thể.
 3. **Given** một giải đang xem, **When** đổi sang EN, **Then** tiền hiện dạng "15,000,000 VND", đơn vị và ghi chú đổi ngôn ngữ ngay, giải đang chọn giữ nguyên.
-4. **Given** khối Kudos ở cuối, **When** bấm "Chi tiết ↗", **Then** snackbar "Sắp ra mắt" hiện và vẫn ở Awards.
+4. **Given** khối Kudos ở cuối, **When** bấm "Chi tiết ↗", **Then** app sang tab Kudos ở đầu trang (bộ lọc Kudos giữ nguyên), không snackbar; quay lại tab Awards thì giải đang chọn và vị trí cuộn như cũ.
 5. **Given** một giải không có dòng `award_prizes`, **When** xem màn, **Then** khối "Giá trị giải thưởng" ẩn hẳn (không nhãn, không dòng), không lỗi.
 6. **Given** Awards đang cuộn giữa trang, **When** nhìn lên đầu màn, **Then** header chung vẫn ghim; ở đầu trang trong suốt, đã cuộn thì có lớp nền mờ phía sau.
 
@@ -617,6 +621,7 @@ Theo clarifications: phần UI theo `visual-contract` (tester so ảnh chụp th
 - *(A7)* Awards dùng cùng `AwardRepository#loadAwards` với Home nên Home cũng nhận thêm dữ liệu giá trị mà bỏ qua (`AwardRecord` dùng chung); tải riêng nghĩa là hai khối trạng thái độc lập, không phải hai truy vấn khác nhau.
 - *(A7)* Tab Awards luôn tải ở lần mở đầu kể cả khi Home đã có cùng dữ liệu (theo yêu cầu "mỗi tab tải dữ liệu của mình"); không dùng lại kết quả của Home.
 - *(A10)* Thiết kế chỉ có ô chọn đóng; popup mở ra theo kiểu `LanguageSelector` (clarifications) và không có ảnh Figma để đối chiếu.
+- *(A12)* *(planned)* Đích của "Chi tiết" khối Kudos trên Awards là tab Kudos, cuộn lên đầu, giữ bộ lọc và trang carousel (clarifications.md, Session 2026-12-09 sau Study và spec gaps); chưa có mã `openKudos` nên tên `onOpenKudos` là tên thiết kế, chốt khi F001 cài đặt.
 
 ### 5.3 Unresolved Questions
 
@@ -631,10 +636,11 @@ Theo clarifications: phần UI theo `visual-contract` (tester so ảnh chụp th
 9. ~~**Khoá ngoại và hành vi xoá** *(A0)*~~ **Đã chốt**: `award_prizes.award_id` có khoá ngoại tới `awards.id` với `ON DELETE CASCADE` (dòng giá trị vô nghĩa khi thiếu giải; không có luồng xoá nào qua API), cộng ràng buộc duy nhất (`award_id`, `sort_order`).
 10. ~~**Nơi giữ lựa chọn và vị trí cuộn** *(A6)*~~ **Đã chốt (mặc định kỹ thuật, planner sở hữu)**: giải đang chọn giữ ở state phạm vi vỏ và đặt lại cùng tab; ABOUT AWARD và "Chi tiết" bàn giao bằng một lời gọi (đặt giải kèm chuyển tab); F004 chỉ cần `AwardsSelection` thuần nhận và trả id.
 11. ~~**Header ghim: cách dựng** *(A8, A11)*~~ **Đã chốt về hành vi** (clarifications.md, Session 2026-12-03 spec gaps; `FR-218`, functional § 3 D012): ghim ở trên cùng, trong suốt ở đầu trang, có lớp nền bán trong suốt màu nền ứng dụng khi đã cuộn, liền với lớp phủ thanh trạng thái hiện có. Cách dựng (xếp lớp header trên cột cuộn, cách dịch nội dung và cuộn tự động để header không che, vị trí chỉ báo kéo để làm mới) do planner quyết khi cài đặt; làm đồng bộ với Home (F003).
+12. ~~**Đích của "Chi tiết" khối Kudos trên Awards** *(A12)*~~ **Đã chốt** (clarifications.md, Session 2026-12-09 sau Study, Rest Point 1; thay cho "Sắp ra mắt" của bản đã ship): mở tab Kudos, cuộn lên đầu, giữ bộ lọc và trang carousel; functional § 3 D015, `FR-412`.
 
 ### 5.4 Source References
 
-Đối chiếu với mã trên nhánh `feat/home-awards` (2026-12-04, sau khi giao màn Awards).
+Đối chiếu với mã trên nhánh `feat/home-awards` (2026-12-04, sau khi giao màn Awards). Các dòng của A12 đã kiểm lại trên nhánh `feat/home-kudos` (2026-12-09, trước khi cài đặt delta Kudos): còn đúng.
 
 | Action | Symbol | Path | Purpose |
 |---|---|---|---|
@@ -648,6 +654,7 @@ Theo clarifications: phần UI theo `visual-contract` (tester so ảnh chụp th
 | A4, A5 | `AwardCard` | `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/AwardCard.kt:27-60` | Thẻ, mô tả 3 dòng, link "Chi tiết" |
 | A5 | `SignedInShellTabBody` (nối `onAwardDetailClick`), `SignedInShellRoute#openAwards` | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:43-44`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:56-60` | Thẻ và ABOUT AWARD đặt giải rồi chuyển sang tab Awards |
 | A12 | `KudosSection` | `android/app/src/main/java/com/thanhdnv/saa/ui/home/components/KudosSection.kt:27-42` | Khối Kudos dùng lại cho Awards |
+| A12 | `SignedInShellTabBody` (nối `onKudosDetailClick`) | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:48-56` | Hiện nối vào `onComingSoon`; sẽ đổi sang `onOpenKudos` (planned) |
 | A10 | `LanguageSelector` | `android/app/src/main/java/com/thanhdnv/saa/ui/login/LanguageSelector.kt:40-94` | Kiểu popup menu cần bắt chước |
 | A6, A10 | `AwardsSelection#openAt`, `#select`, `#reconciled` | `android/app/src/main/java/com/thanhdnv/saa/awards/AwardsSelection.kt:13-30` | Giải đang chọn theo id và yêu cầu cuộn |
 | A7, A8, A9 | `AwardsViewModel#onOpened`, `#onPullToRefresh`, `#onErrorRetry`, `#onErrorClose` | `android/app/src/main/java/com/thanhdnv/saa/awards/AwardsViewModel.kt:62-93` | Tải riêng của Awards, tải lại, đóng lỗi |
@@ -659,7 +666,7 @@ Theo clarifications: phần UI theo `visual-contract` (tester so ảnh chụp th
 | A0 | Migration số lượng + `award_prizes` | `backend/supabase/migrations/20261203071125_add_award_quantity_and_prizes.sql:35-138` | Cột mới, bảng `award_prizes`, RLS, grant, backfill |
 | A0 | pgTAP | `backend/supabase/tests/database/awards_rls.test.sql:7-198`, `backend/supabase/tests/database/award_prizes_rls.test.sql:8-145` | 36 test của `awards`, 33 test của `award_prizes` |
 
-Tên thiết kế → tên trong mã: `AwardListViewModel` → `HomeViewModel` + `BlockLoader`, `AwardListStateReducer` → `BlockState`, `AwardCardMapper` → `HomeUiMapper` + `AwardImageResolver`, `AwardsScreen` → `AwardsRoute` + `AwardsBody`, `AwardSelector` → `AwardsSelector`, `AwardsViewModel#loadOnFirstOpen` → `AwardsViewModel#onOpened`.
+Tên thiết kế → tên trong mã: `AwardListViewModel` → `HomeViewModel` + `BlockLoader`, `AwardListStateReducer` → `BlockState`, `AwardCardMapper` → `HomeUiMapper` + `AwardImageResolver`, `AwardsScreen` → `AwardsRoute` + `AwardsBody`, `AwardSelector` → `AwardsSelector`, `AwardsViewModel#loadOnFirstOpen` → `AwardsViewModel#onOpened`, `onOpenKudos` → `SignedInShellRoute#openKudos` (dự kiến, chưa có mã).
 
 #### Data Flow
 
@@ -672,6 +679,7 @@ Home: "Chi tiết" trên thẻ (id giải) -> AwardsViewModel#openAt -> AwardsSe
 Awards mở lần đầu -> AwardsViewModel#onOpened -> awaitSessionReady -> AwardRepository#loadAwards kèm award_prizes (INT-001) -> BlockState riêng -> Success | Empty | Error | SessionRejected (derived from § 3, A7)
 Success + giải đang chọn + ngôn ngữ -> AwardsUiMapper#toUi + AwardDetailFormatter -> ảnh, tên, mô tả, số lượng 2 chữ số, dòng giá trị theo ngôn ngữ (derived from § 3, A11)
 Ô chọn -> AwardsViewModel#onAwardSelected -> AwardsSelection#select -> giải đang chọn mới + cuộn tới khối ảnh (derived from § 3, A10)
+Awards: "Chi tiết" của khối Kudos -> onKudosDetailClick -> SignedInShellRoute#openKudos (dự kiến: cuộn Kudos lên đầu, giữ bộ lọc) -> tab Kudos của F005; Awards giữ nguyên dữ liệu, giải đang chọn và vị trí cuộn (derived from § 3, A12)
 ```
 
 ### 5.5 Artifact References
