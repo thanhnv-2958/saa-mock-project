@@ -23,9 +23,9 @@ reaches Home, so an authorization layer is needed before the app holds real data
 ```bash
 supabase start                       # start the stack; prints local URLs and keys
 supabase status                      # show local URLs and keys again
-supabase db reset                    # recreate the DB, re-apply supabase/migrations, then load supabase/seed.sql
+supabase db reset                    # recreate the DB, re-apply supabase/migrations, then load seed.sql and seed_kudos.sql
 supabase migration up                # apply only new migrations to a DB that is already seeded (keeps its rows)
-supabase test db                     # 108 pgTAP tests in supabase/tests/database (see Tests below)
+supabase test db                     # 317 pgTAP tests in supabase/tests/database (see Tests below)
 supabase stop                        # stop the stack (data is kept)
 ```
 
@@ -34,7 +34,8 @@ After editing `supabase/config.jsonc` or `.env`, run `supabase stop && supabase 
 ## Data tables
 
 Home and Awards read three tables in the `public` schema. Migrations in `supabase/migrations/` create them; their
-rows come from `supabase/seed.sql`. No table is written by the app.
+rows come from `supabase/seed.sql`. The app never writes these three; its only write path is the Kudos hearts
+(see Kudos data below).
 
 | Table | Feature | Columns | Rows |
 |---|---|---|---|
@@ -62,8 +63,70 @@ rows come from `supabase/seed.sql`. No table is written by the app.
 - `seed.sql` is loaded only by `supabase db reset`, after the migrations. `supabase db push` to another project does not
   load it, so the tables would be empty there: the empty `event` table makes Home show its load-error popup, and the
   empty `awards` table shows the inline "no awards" text.
-- Tests (108): `supabase/tests/database/event_rls.test.sql` (23), `awards_rls.test.sql` (36) and
-  `award_prizes_rls.test.sql` (33) check the columns, FK, policies, grants, blocked writes, the single `event` row,
-  the seed content (quantities, prizes, description line breaks) and the quantity/amount constraints;
-  `vn_text_not_blank.test.sql` (16) checks the blank-text constraints. All four read the seed rows, so run
-  `supabase db reset` first on a fresh stack.
+
+## Kudos data (F005, F006)
+
+The Kudos tab reads through five views and writes only its own hearts. Migrations create the tables empty; their rows
+come from `supabase/seed_kudos.sql`, which `supabase db reset` loads after `seed.sql` (order set in `config.jsonc`
+`db.seed.sql_paths`). Ids are `md5('kudos-seed:<kind>:<key>')::uuid`, so every reset gives the same ids.
+
+| Table | Feature | Client access (`authenticated`; `anon` gets nothing anywhere) | Seed rows |
+|---|---|---|---|
+| `sunners` | F005 | None (holds `email`) | 9, each with an `@example.invalid` email |
+| `kudos`, `kudos_hashtags`, `secret_boxes` | F005 | None | 388 kudos; 12 opened boxes, 6 unopened |
+| `hashtags` | F005 | `SELECT` every row (not personal data) | 10 (`WASSHOI` is on no kudos) |
+| `special_days` | F006 | None | One past day, 2025-10-30 (never "today") |
+| `kudos_hearts` | F006 | `SELECT`, `INSERT`, `DELETE` of its own rows (`user_id = auth.uid()`); no `UPDATE` | 29 |
+
+Read views (`20261209201000_create_kudos_read_views.sql`). They run with their owner's rights
+(`security_invoker = false`), so counts see every heart while the base tables stay closed. `SELECT` is granted to
+`authenticated` only.
+
+| View | Columns | Notes |
+|---|---|---|
+| `kudos_feed` | `id`, `sender_id`, `receiver_id`, `title`, `content`, `created_at`, `sender_`/`receiver_` `name`, `department`, `title_badge`, `kudos_received`, `hashtag_ids` uuid[], `hashtags` jsonb, `hearts_count`, `hearted_by_me`, `sent_by_me` | One row per kudos. Filter with `hashtag_ids=cs.{<id>}` and `receiver_department=eq.<code>` |
+| `kudos_spotlight_receivers` | `receiver_id`, `receiver_name`, `kudos_count`, `last_kudos_at` | One row per receiver |
+| `kudos_my_stats` | `kudos_received`, `kudos_sent`, `hearts_received`, `boxes_opened`, `boxes_unopened`, `is_special_day` | Always exactly one row: zeros when the JWT email matches no sunner |
+| `kudos_recent_gifts` | `opened_at`, `gift_name_vn`/`_en`/`_ja`, `sunner_name` | Opened boxes only |
+| `kudos_filter_departments` | `department_code` | Each sunner department once |
+
+- No view returns `email` or `user_id`. Every view column is readable by any signed-in Google account, so adding or
+  renaming one is a security decision: change `plans/261209-1000-kudos-screen/integration-contract.md` § 3 and the
+  exact column list in `kudos_views_privacy.test.sql` with it. Supabase's linter reports these as "security definer
+  view"; that warning is accepted.
+- The caller is the request's JWT, not the database role: `hearted_by_me` compares `auth.uid()`, and `sent_by_me` and
+  `kudos_my_stats` match `lower(sunners.email)` to the top-level `email` claim (never `user_metadata`).
+- `hearts_count` counts people (the number on the card and the Highlight rank). `hearts_received` adds up weights
+  (1, or 2 on a special day) of the hearts on the kudos the caller sent. `is_special_day` is the heart trigger's rule
+  (today in Asia/Ho_Chi_Minh is in `special_days`), written out inside the view: a function called in a view runs with
+  the caller's rights, and clients cannot execute `kudos_heart_weight_for`.
+- The only client write is a heart: `POST kudos_hearts {"kudos_id": "<id>"}` and `DELETE kudos_hearts?kudos_id=eq.<id>`.
+  The BEFORE INSERT trigger sets `weight` and `created_at` (client values are overwritten) and refuses a heart on your
+  own kudos (`P0001 cannot heart own kudos`). A second heart fails `23505`, and another user's `user_id` fails `42501`.
+- The seed adds 9 auth accounts (one per sunner, same email, fixed ids, no password, no identity) as heart givers.
+  Nobody can sign in as them. Their four token columns are `''` because GoTrue's user listing fails on NULL.
+- Never load `seed_kudos.sql` outside the local stack: it inserts passwordless `auth.users`. Do not run
+  `supabase db push --include-seed` and do not use it on Supabase preview branches.
+- Hosted checklist: keep the email auth provider DISABLED (heart identity and `kudos_my_stats` trust the top-level
+  JWT `email` claim; a later guard on `app_metadata.provider = 'google'` is an option), and add
+  `create index on public.kudos (created_at desc, id)` before the board grows (the feed orders by `created_at`
+  and Highlight counts hearts for every row). Full list: `docs/system/architecture.md` § 4.
+- To call the views by hand, get a session for a seeded account: `POST /auth/v1/admin/generate_link`
+  `{"type":"magiclink","email":"<seed email>"}` with the secret key, then `POST /auth/v1/verify`
+  `{"type":"magiclink","token_hash":"<hashed_token>"}` with the publishable key. Use the returned `access_token` as the
+  bearer. With the publishable key alone, every Kudos view returns 401.
+
+## Tests
+
+`supabase test db` runs 317 pgTAP tests. They read the seed rows, so run `supabase db reset` first on a fresh stack.
+
+- Home and Awards (108): `event_rls.test.sql` (23), `awards_rls.test.sql` (36) and `award_prizes_rls.test.sql` (33)
+  check the columns, FK, policies, grants, blocked writes, the single `event` row, the seed content (quantities,
+  prizes, description line breaks) and the quantity/amount constraints. `vn_text_not_blank.test.sql` (16) checks the
+  blank-text constraints.
+- Kudos (209): `kudos_base_tables.test.sql` (67) checks the closed base tables and the seed shape.
+  `kudos_hearts_rls.test.sql` (60) and `kudos_hearts_seed_and_day_boundary.test.sql` (12) check the own-row hearts,
+  the trigger, the heart seed and the midnight boundary. `kudos_views_privacy.test.sql` (45) checks the view
+  contract: exact columns, no `email`/`user_id`, owner rights, grants, anon refused, and caller flags under two JWTs.
+  `kudos_views_feed_and_stats.test.sql` (25) checks view content: Highlight order and ties, filters, Spotlight,
+  stats, the weighted heart sum, special day and gifts.
