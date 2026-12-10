@@ -22,10 +22,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The body the signed-in shell shows (F001 SM-002). Only these three are screens; the Kudos tab only shows
- * "Coming soon", so the UI-only `BottomTab` maps onto this (ShellTabMapping).
+ * The body the signed-in shell shows (F001 SM-002, A6): one per bottom-bar tab, which the UI-only `BottomTab` maps onto
+ * (ShellTabMapping).
  */
-enum class SelectedTab { Home, Awards, Profile }
+enum class SelectedTab { Home, Awards, Kudos, Profile }
 
 /**
  * Shell-local UI state. The email and the session-expired dialog come from the root state (single source: the
@@ -38,11 +38,11 @@ data class SignedInShellUiState(
 )
 
 /**
- * The signed-in shell shared by Home, Awards and Profile: selected tab and Back, logout with confirmation, the session-expired
- * OK, and the server check on every foreground. The repository calls never throw except for cancellation, so no error
- * UI exists here: offline validation is silent. A 401 during a data load, on Home or on Awards, goes through the same
- * [AuthRepository.validateSession] (called by that screen's loader); the root then shows the expired dialog over the
- * current tab only if the session became Rejected.
+ * The signed-in shell shared by Home, Awards, Kudos and Profile: selected tab and Back, logout with confirmation, the
+ * session-expired OK, and the server check on every foreground. The repository calls never throw except for
+ * cancellation, so no error UI exists here: offline validation is silent. A 401 during a data load, on Home, Awards or
+ * Kudos, goes through the same [AuthRepository.validateSession] (called by that screen's loader); the root then shows
+ * the expired dialog over the current tab only if the session became Rejected.
  */
 class SignedInShellViewModel(private val authRepository: AuthRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(SignedInShellUiState())
@@ -67,7 +67,10 @@ class SignedInShellViewModel(private val authRepository: AuthRepository) : ViewM
         _uiState.update { it.copy(selectedTab = tab) }
     }
 
-    /** System Back on Awards or Profile (DEC-010): back to Home. On Home the shell leaves Back unhandled, so the app exits. */
+    /**
+     * System Back on Awards, Kudos or Profile (DEC-010): back to Home. On Home the shell leaves Back unhandled, so the app
+     * exits.
+     */
     fun onBack() = onTabSelected(SelectedTab.Home)
 
     fun onLogoutClick() {
