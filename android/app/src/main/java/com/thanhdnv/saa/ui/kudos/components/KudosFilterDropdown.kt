@@ -1,13 +1,11 @@
 package com.thanhdnv.saa.ui.kudos.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -15,8 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,16 +23,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,8 +46,10 @@ private val FieldMinFontSize = 10.sp
  * tap calls [onSelected] (also for the selected row: the caller clears it) and closes the menu; a tap outside or Back closes it
  * without a change (the popup consumes Back). No rows (options still loading or failed) means the menu does not open.
  *
- * The design menu is as wide as the field (129, node 6891:20453) and its rows are 117 wide, so the menu is not widened: a long
- * hashtag wraps to as many lines as it needs, never ellipsized (rows grow, 40 minimum in the design, 48 here for touch). The field text is one line, 14 at most,
+ * The menu opens 4 below the visual field, left aligned and as wide as the field (129, node 6891:20453), at most 252 high (6 rows
+ * plus the 6 padding); more rows scroll inside it. It is a [Popup] with [BelowFieldPositionProvider] rather than a Material
+ * DropdownMenu, which flips above the field when the menu does not fit below. Rows are 117 wide, 40 high at least, so a long
+ * hashtag wraps to as many lines as it needs, never ellipsized (the row grows). The field text is one line, 14 at most,
  * and steps down to 10 only when the label does not fit the 87 between the padding and the arrow (EN "Department").
  */
 @Composable
@@ -106,54 +99,14 @@ internal fun KudosFilterDropdown(
                 )
                 Image(painterResource(R.drawable.ic_dropdown_arrow), contentDescription = null, modifier = Modifier.size(24.dp))
             }
-        }
-        DropdownMenu(
-            expanded = expanded && options.isNotEmpty(),
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.width(FieldWidth),
-            shape = RoundedCornerShape(8.dp),
-            containerColor = colors.surfaceContainerLowest,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            border = BorderStroke(1.dp, colors.outline),
-        ) {
-            options.forEach { option ->
-                FilterRow(option.label, option.value == selectedValue) {
-                    expanded = false
-                    onSelected(option.value)
-                }
+            if (expanded && options.isNotEmpty()) {
+                FilterMenu(
+                    options = options,
+                    selectedValue = selectedValue,
+                    onDismiss = { expanded = false },
+                    onSelected = { value -> expanded = false; onSelected(value) },
+                )
             }
         }
     }
-}
-
-@Composable
-private fun FilterRow(label: String, isSelected: Boolean, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val selectedText = stringResource(R.string.a11y_kudos_filter_selected)
-    val glow = Shadow(color = colors.secondary, blurRadius = 6f)
-    DropdownMenuItem(
-        text = {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    letterSpacing = 0.1.sp,
-                    shadow = if (isSelected) glow else null,
-                ),
-                color = colors.onSurface,
-            )
-        },
-        onClick = onClick,
-        modifier = Modifier
-            .padding(horizontal = 6.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .background(if (isSelected) colors.secondaryContainer else Color.Transparent)
-            .heightIn(min = 48.dp)
-            .semantics {
-                selected = isSelected
-                if (isSelected) stateDescription = selectedText
-            },
-        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-    )
 }
