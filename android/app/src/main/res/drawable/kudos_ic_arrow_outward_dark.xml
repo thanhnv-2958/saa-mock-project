@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MoMorph mm_media_arrow I6885:9092;89:3030 ([iOS] Sun*Kudos fO0Kt19sZZ), 16x16, exported path (page coordinates shifted into the icon box). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <group android:translateX="-2.515" android:translateY="-691.925">
+        <path
+            android:fillColor="#00101A"
+            android:pathData="M8.1829 704.133L6.30957 702.259L10.5562 698.006H7.25624V695.719H14.7229V703.186H12.4429V699.886L8.1829 704.133Z" />
+    </group>
+</vector>

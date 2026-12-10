@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR005_Kudos, EN. Key names mirror values/strings_kudos.xml (frozen: plans/261209-1000-kudos-screen/integration-contract.md section 2).
+     Block titles, "View all Kudos" and "Hashtag" stay English in every language (clarification 2026-12-09). -->
+<resources>
+    <!-- EN draft: pending native review -->
+    <string name="kudos_banner_title">Recognition and appreciation system</string>
+    <string name="kudos_send_prompt">Who do you want to send kudos to today?</string>
+
+    <!-- Same text as VN on purpose -->
+    <string name="kudos_title_highlight">HIGHLIGHT KUDOS</string>
+    <string name="kudos_title_spotlight">SPOTLIGHT BOARD</string>
+    <string name="kudos_title_all">ALL KUDOS</string>
+    <string name="kudos_view_all">View all Kudos</string>
+    <string name="kudos_filter_hashtag">Hashtag</string>
+    <!-- EN draft: pending native review -->
+    <string name="kudos_filter_department">Department</string>
+
+    <string name="kudos_page_indicator">%1$d/%2$d</string>
+    <string name="kudos_card_detail">View details</string>
+    <string name="kudos_copy_link">Copy Link</string>
+    <string name="kudos_link_copied_toast">Link copied — ready to share!</string>
+    <string name="kudos_heart_error_toast">Couldn\'t update the heart. Please try again.</string>
+    <string name="kudos_empty">There are no Kudos yet.</string>
+
+    <plurals name="kudos_spotlight_total">
+        <item quantity="one">%1$d KUDO</item>
+        <item quantity="other">%1$d KUDOS</item>
+    </plurals>
+    <!-- %1$s = time "08:30PM", %2$s = receiver name -->
+    <string name="kudos_spotlight_latest">%1$s %2$s received a new Kudos</string>
+    <string name="kudos_spotlight_search">Search Sunner</string>
+
+    <string name="kudos_stat_received">Kudos you received:</string>
+    <string name="kudos_stat_sent">Kudos you sent:</string>
+    <string name="kudos_stat_hearts">Hearts you received:</string>
+    <string name="kudos_stat_boxes_opened">Secret Boxes you opened:</string>
+    <string name="kudos_stat_boxes_unopened">Unopened Secret Boxes:</string>
+    <string name="kudos_open_gift">Open gift</string>
+    <string name="kudos_double_badge">x2</string>
+
+    <string name="kudos_gifts_title">10 LATEST SUNNERS TO RECEIVE GIFTS</string>
+    <string name="kudos_gifts_empty">No data yet</string>
+
+    <plurals name="kudos_heart_count">
+        <item quantity="one">%1$d heart</item>
+        <item quantity="other">%1$d hearts</item>
+    </plurals>
+
+    <string name="a11y_kudos_prev_page">Previous Kudos</string>
+    <string name="a11y_kudos_next_page">Next Kudos</string>
+    <string name="a11y_kudos_page">Page %1$d of %2$d</string>
+    <string name="a11y_kudos_heart_on">Hearted. Tap to remove your heart</string>
+    <string name="a11y_kudos_heart_off">Not hearted. Tap to give a heart</string>
+    <string name="a11y_kudos_heart_disabled">Your own Kudos, can\'t be hearted</string>
+    <string name="a11y_kudos_copy_link">Copy Link, Kudos sent by %1$s</string>
+    <string name="a11y_kudos_filter">%1$s. Selected: %2$s</string>
+    <string name="a11y_kudos_filter_selected">Selected</string>
+    <string name="a11y_kudos_stars">%1$d stars</string>
+    <string name="a11y_kudos_spotlight_board">Spotlight board, %1$d Kudos</string>
+    <string name="a11y_kudos_card_detail">View details of the Kudos for %1$s</string>
+</resources>

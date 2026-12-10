@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR005_Kudos, JA. Key names mirror values/strings_kudos.xml (frozen: plans/261209-1000-kudos-screen/integration-contract.md section 2).
+     Block titles, "View all Kudos" and "Hashtag" stay English in every language (clarification 2026-12-09). JA plurals use "other" only. -->
+<resources>
+    <!-- JA draft: pending native review -->
+    <string name="kudos_banner_title">称賛と感謝のシステム</string>
+    <string name="kudos_send_prompt">今日は誰に Kudos を送りますか？</string>
+
+    <!-- Same text as VN on purpose -->
+    <string name="kudos_title_highlight">HIGHLIGHT KUDOS</string>
+    <string name="kudos_title_spotlight">SPOTLIGHT BOARD</string>
+    <string name="kudos_title_all">ALL KUDOS</string>
+    <string name="kudos_view_all">View all Kudos</string>
+    <string name="kudos_filter_hashtag">Hashtag</string>
+    <!-- JA draft: pending native review -->
+    <string name="kudos_filter_department">部署</string>
+
+    <string name="kudos_page_indicator">%1$d/%2$d</string>
+    <string name="kudos_card_detail">詳細を見る</string>
+    <string name="kudos_copy_link">Copy Link</string>
+    <string name="kudos_link_copied_toast">リンクをコピーしました。共有できます！</string>
+    <string name="kudos_heart_error_toast">ハートを更新できませんでした。もう一度お試しください。</string>
+    <string name="kudos_empty">Kudos はまだありません。</string>
+
+    <plurals name="kudos_spotlight_total">
+        <item quantity="other">%1$d KUDOS</item>
+    </plurals>
+    <!-- %1$s = time "08:30PM", %2$s = receiver name -->
+    <string name="kudos_spotlight_latest">%1$s %2$s さんが新しい Kudos を受け取りました</string>
+    <string name="kudos_spotlight_search">Sunner を検索</string>
+
+    <string name="kudos_stat_received">受け取った Kudos 数：</string>
+    <string name="kudos_stat_sent">送った Kudos 数：</string>
+    <string name="kudos_stat_hearts">受け取ったハート数：</string>
+    <string name="kudos_stat_boxes_opened">開けた Secret Box 数：</string>
+    <string name="kudos_stat_boxes_unopened">未開封の Secret Box 数：</string>
+    <string name="kudos_open_gift">ギフトを開ける</string>
+    <string name="kudos_double_badge">x2</string>
+
+    <string name="kudos_gifts_title">最新のギフト獲得 SUNNER 10名</string>
+    <string name="kudos_gifts_empty">データがありません</string>
+
+    <plurals name="kudos_heart_count">
+        <item quantity="other">ハート %1$d 件</item>
+    </plurals>
+
+    <string name="a11y_kudos_prev_page">前の Kudos</string>
+    <string name="a11y_kudos_next_page">次の Kudos</string>
+    <string name="a11y_kudos_page">%2$d ページ中 %1$d ページ目</string>
+    <string name="a11y_kudos_heart_on">ハート済み。タップでハートを外す</string>
+    <string name="a11y_kudos_heart_off">ハート未済。タップでハートを付ける</string>
+    <string name="a11y_kudos_heart_disabled">自分の Kudos のため、ハートを付けられません</string>
+    <string name="a11y_kudos_copy_link">Copy Link、%1$s さんが送った Kudos</string>
+    <string name="a11y_kudos_filter">%1$s。選択中：%2$s</string>
+    <string name="a11y_kudos_filter_selected">選択済み</string>
+    <string name="a11y_kudos_stars">星 %1$d 個</string>
+    <string name="a11y_kudos_spotlight_board">Spotlight ボード、Kudos %1$d 件</string>
+    <string name="a11y_kudos_card_detail">%1$s さんへの Kudos の詳細を見る</string>
+</resources>
