@@ -66,8 +66,25 @@ class SignedInShellTabStateTest {
     }
 
     @Test
-    fun `back from profile or awards returns to home`() = runTest(dispatcher) {
-        for (tab in listOf(SelectedTab.Profile, SelectedTab.Awards)) {
+    fun `the kudos tab opens kudos, selecting it again changes nothing, and the home tab returns to home`() =
+        runTest(dispatcher) {
+            viewModel.onTabSelected(SelectedTab.Kudos)
+            advanceUntilIdle()
+            assertEquals(SelectedTab.Kudos, selectedTab)
+            val onKudos = viewModel.uiState.value
+
+            viewModel.onTabSelected(SelectedTab.Kudos)
+            advanceUntilIdle()
+            assertEquals(onKudos, viewModel.uiState.value)
+
+            viewModel.onTabSelected(SelectedTab.Home)
+            advanceUntilIdle()
+            assertEquals(SelectedTab.Home, selectedTab)
+        }
+
+    @Test
+    fun `back from profile, awards or kudos returns to home`() = runTest(dispatcher) {
+        for (tab in listOf(SelectedTab.Profile, SelectedTab.Awards, SelectedTab.Kudos)) {
             viewModel.onTabSelected(tab)
 
             viewModel.onBack()
@@ -88,7 +105,7 @@ class SignedInShellTabStateTest {
 
     @Test
     fun `a new sign-in after the session ended starts on home`() = runTest(dispatcher) {
-        for (tab in listOf(SelectedTab.Profile, SelectedTab.Awards)) {
+        for (tab in listOf(SelectedTab.Profile, SelectedTab.Awards, SelectedTab.Kudos)) {
             viewModel.onTabSelected(tab)
             advanceUntilIdle()
 
@@ -105,7 +122,7 @@ class SignedInShellTabStateTest {
     @Test
     fun `a rejected session keeps the current tab under the expired dialog`() = runTest(dispatcher) {
         val root = AppRootViewModel(repository)
-        viewModel.onTabSelected(SelectedTab.Profile)
+        viewModel.onTabSelected(SelectedTab.Kudos)
         advanceUntilIdle()
 
         // A data load got 401 (or the foreground check ran) and the server confirmed the rejection.
@@ -114,7 +131,7 @@ class SignedInShellTabStateTest {
         advanceUntilIdle()
 
         assertEquals(RootUiState.SignedIn(EMAIL, showSessionExpired = true), root.uiState.value)
-        assertEquals(SelectedTab.Profile, selectedTab)
+        assertEquals(SelectedTab.Kudos, selectedTab)
         assertEquals(0, repository.acknowledgeCalls) // nothing is cleared until the user taps OK
     }
 
@@ -123,6 +140,7 @@ class SignedInShellTabStateTest {
         viewModel.onTabSelected(SelectedTab.Profile)
         viewModel.onTabSelected(SelectedTab.Home)
         viewModel.onTabSelected(SelectedTab.Awards)
+        viewModel.onTabSelected(SelectedTab.Kudos)
         viewModel.onBack()
         viewModel.onTabSelected(SelectedTab.Profile)
         advanceUntilIdle()

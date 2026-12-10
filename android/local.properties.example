@@ -11,3 +11,7 @@ GOOGLE_WEB_CLIENT_ID=
 SUPABASE_URL=http://10.0.2.2:54321
 # Publishable (anon) key printed by `supabase status`
 SUPABASE_PUBLISHABLE_KEY=
+
+# Kudos Copy Link prefix: the app copies "<prefix>/kudos/<id>". Blank -> http://localhost (debug only);
+# release builds stop unless this is https.
+KUDOS_SHARE_URL_PREFIX=

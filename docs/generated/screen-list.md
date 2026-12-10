@@ -2,7 +2,7 @@
 
 **Project**: SAA Mock Project — ứng dụng Android (Kotlin + Jetpack Compose) cùng backend Supabase chạy local
 **Generated**: 2026-12-02
-**Analysis Scope**: Màn Login (MoMorph [iOS] Login 8HGlvYGJWq), màn Home SAA 2025 (MoMorph [iOS] Home OuH1BUTYT0, thay Home tạm) màn Profile tạm và màn Awards (MoMorph [iOS] Award_MVP b2BuS8HYIt); đăng ký lúc promote từ bản nháp spec (cả bốn màn đã có code trên nhánh `feat/home-awards`).
+**Analysis Scope**: Màn Login (MoMorph [iOS] Login 8HGlvYGJWq), màn Home SAA 2025 (MoMorph [iOS] Home OuH1BUTYT0, thay Home tạm) màn Profile tạm màn Awards (MoMorph [iOS] Award_MVP b2BuS8HYIt) và màn Kudos (MoMorph [iOS] Sun*Kudos fO0Kt19sZZ, đăng ký lúc promote plan 261209-1000-kudos-screen); đăng ký lúc promote từ bản nháp spec (cả bốn màn đã có code trên nhánh `feat/home-awards`).
 
 **Code Format**: All codes MUST follow `SCR###_NameSlug` format (e.g., SCR001_LoginForm, SCR002_Dashboard) | `SCR###/REG###` for region-scoped references within a composite screen
 
@@ -18,6 +18,7 @@
 | SCR002_Home | Home | composite | TBD (draft) | TBD (draft) |
 | SCR003_Profile | Profile | composite | TBD (draft) | TBD (draft) |
 | SCR004_Awards | Awards | composite | TBD (draft) | TBD (draft) |
+| SCR005_Kudos | Kudos | composite | TBD (draft) | TBD (draft) |
 
 ---
 
@@ -106,3 +107,27 @@
 | Code | Label | Owner | Independence Signals |
 |------|-------|-------|---------------------|
 | REG001 | Ô chọn ngôn ngữ ở header (cờ + mã + mũi tên) | F002_DisplayLanguage | distinct business workflow (chọn và lưu ngôn ngữ hiển thị, DataStore); dùng lại đúng `LanguageSelector` của Login |
+
+---
+
+## SCR005_Kudos
+
+**Feature:** F005 — Kudos Board (khung màn); F002 — Display Language Selection (vùng REG001); F006 — Kudos Heart (vùng REG002)
+**Route:** tab Kudos của vỏ đã đăng nhập (không có nav route riêng; mở bằng tab Kudos, nút nổi "S", ABOUT KUDOS hoặc "Chi tiết" của khối Kudos ở Home, "Chi tiết" của khối Kudos ở Awards)
+**Description:** Sun* Kudos (MoMorph [iOS] Sun*Kudos fO0Kt19sZZ, dropdown lọc V5GRjAdJyb): header ghim (logo SAA, ô chọn ngôn ngữ, tìm kiếm, chuông), banner và ô gửi Kudos ("Sắp ra mắt"), Highlight Kudos top 5 (carousel, nút lọc Hashtag / Phòng ban), Spotlight board (kéo, chụm thu phóng, nhấn đúp đặt lại), chỉ số cá nhân và 10 Sunner nhận quà mới nhất, 3 Kudos mới nhất kèm "View all Kudos", Copy Link kèm toast, nút tim trên thẻ, thanh tab dưới với tab Kudos đang chọn. Năm khối tải riêng từ các khung nhìn Supabase chỉ đọc lần đầu mở tab trong phiên.
+**States:** loading, empty, empty-gifts, error, error-dismissed, refreshing, refresh-failed, success (copy link toast), session-rejected, zoomed
+**Type**: composite
+
+### Related Screens
+
+- SCR002_Home: Home (navigation, tab SAA 2025 hoặc Back hệ thống thì về Home; nút nổi "S", ABOUT KUDOS và "Chi tiết" khối Kudos mở Kudos)
+- SCR004_Awards: Awards (navigation, tab Awards; "Chi tiết" khối Kudos trên Awards mở Kudos)
+- SCR003_Profile: Profile tạm (navigation, tab Profile)
+- SCR001_Login: Login (navigation, phiên hết hạn thì về Login sau khi bấm OK)
+
+### Regions
+
+| Code | Label | Owner | Independence Signals |
+|------|-------|-------|---------------------|
+| REG001 | Ô chọn ngôn ngữ ở header (cờ + mã + mũi tên) | F002_DisplayLanguage | distinct business workflow (chọn và lưu ngôn ngữ hiển thị, DataStore); dùng lại đúng `LanguageSelector` của Login |
+| REG002 | Nút tim trên thẻ Highlight và All Kudos (huy hiệu "x2" ở khối chỉ số do F005 vẽ theo cờ của F006) | F006_KudosHeart | distinct business workflow (thả/bỏ tim, ghi `kudos_hearts`, luật do DB bảo đảm: một tim mỗi người, không tự thả tim, trọng số x2 ngày đặc biệt) |

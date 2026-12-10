@@ -22,6 +22,9 @@ fun buildConfigString(value: String): String = "\"" + value.replace("\\", "\\\\"
 // Debug default: the emulator reaches the local Supabase stack on the host over http (debug network config only).
 val supabaseUrl = configValue("SUPABASE_URL", default = "http://10.0.2.2:54321")
 
+// Copy Link prefix (F005 A17): "<prefix>/kudos/<id>". The real host comes later; the http placeholder never ships.
+val kudosShareUrlPrefix = configValue("KUDOS_SHARE_URL_PREFIX", default = "http://localhost")
+
 android {
     namespace = "com.thanhdnv.saa"
     // Compose 1.13 / OkHttp 5.5 require compiling against API 37.1; targetSdk stays 36.
@@ -41,6 +44,7 @@ android {
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", buildConfigString(configValue("GOOGLE_WEB_CLIENT_ID")))
         buildConfigField("String", "SUPABASE_URL", buildConfigString(supabaseUrl))
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", buildConfigString(configValue("SUPABASE_PUBLISHABLE_KEY")))
+        buildConfigField("String", "KUDOS_SHARE_URL_PREFIX", buildConfigString(kudosShareUrlPrefix))
     }
 
     buildTypes {
@@ -70,20 +74,28 @@ kotlin {
     jvmToolchain(21)
 }
 
-// A release must reach Supabase over TLS: the http debug default must never ship. Runs before any release task, so
-// a release build stops at once with this message, while debug builds never evaluate it.
-val verifyReleaseSupabaseUrl = tasks.register("verifyReleaseSupabaseUrl") {
-    val url = supabaseUrl
-    doLast {
-        if (!url.startsWith("https://", ignoreCase = true)) {
-            throw GradleException(
-                "Release builds need an https SUPABASE_URL, got \"$url\". Set SUPABASE_URL in local.properties " +
-                    "or pass -PSUPABASE_URL=https://<project-ref>.supabase.co",
-            )
+// A release must only carry https URLs: the http debug defaults must never ship. Each check runs before any release
+// task, so a release build stops at once with its message, while debug builds never evaluate it.
+fun registerHttpsReleaseCheck(taskName: String, key: String, value: String, example: String) =
+    tasks.register(taskName) {
+        doLast {
+            if (!value.startsWith("https://", ignoreCase = true)) {
+                throw GradleException(
+                    "Release builds need an https $key, got \"$value\". Set $key in local.properties or pass -P$key=$example",
+                )
+            }
         }
     }
-}
-tasks.named { it == "preReleaseBuild" }.configureEach { dependsOn(verifyReleaseSupabaseUrl) }
+
+val httpsReleaseChecks = listOf(
+    registerHttpsReleaseCheck(
+        "verifyReleaseSupabaseUrl", "SUPABASE_URL", supabaseUrl, "https://<project-ref>.supabase.co",
+    ),
+    registerHttpsReleaseCheck(
+        "verifyReleaseKudosShareUrlPrefix", "KUDOS_SHARE_URL_PREFIX", kudosShareUrlPrefix, "https://<share-host>",
+    ),
+)
+tasks.named { it == "preReleaseBuild" }.configureEach { dependsOn(httpsReleaseChecks) }
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))

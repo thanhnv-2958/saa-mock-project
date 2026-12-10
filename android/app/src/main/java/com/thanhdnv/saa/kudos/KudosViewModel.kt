@@ -1,0 +1,120 @@
+package com.thanhdnv.saa.kudos
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.thanhdnv.saa.SaaApplication
+import com.thanhdnv.saa.auth.AuthRepository
+import com.thanhdnv.saa.auth.AuthSessionState
+import com.thanhdnv.saa.home.dataOrNull
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * State of the Kudos tab (F005 SM-001, F006 SM-001, F001 BR-006). Activity-scoped like `AwardsViewModel`: the first
+ * [onOpened] of a session loads five independent blocks; afterwards only pull-to-refresh, the popup's Retry and filter
+ * changes load. Blocks, filters, the carousel page and hearts survive tab switches, rotation and language changes;
+ * `Rejected` keeps them while the F001 dialog shows, `SignedOut` cancels everything and starts from `KudosState()`.
+ * A 401 on a read asks the session check; a heart write never does (its errors are one [KudosEvent.HeartFailed]).
+ */
+class KudosViewModel(
+    private val authRepository: AuthRepository,
+    kudosRepository: KudosRepository,
+    heartRepository: KudosHeartRepository,
+) : ViewModel() {
+    private val _state = MutableStateFlow(KudosState())
+    val state: StateFlow<KudosState> = _state.asStateFlow()
+
+    // One-shot: each event reaches one collector once. Buffered while no route collects (another tab is showing).
+    private val eventChannel = Channel<KudosEvent>(Channel.BUFFERED)
+    val events: Flow<KudosEvent> = eventChannel.receiveAsFlow()
+
+    private val heartStore = KudosHeartStore(
+        scope = viewModelScope,
+        state = _state,
+        sessionReady = authRepository::awaitSessionReady,
+        kudosRepository = kudosRepository,
+        heartRepository = heartRepository,
+        onFailed = { eventChannel.trySend(KudosEvent.HeartFailed) },
+    )
+    private val loaders = KudosLoaders(viewModelScope, _state, authRepository, kudosRepository, heartStore)
+
+    init {
+        viewModelScope.launch {
+            authRepository.sessionState.collect { if (it is AuthSessionState.SignedOut) reset() }
+        }
+    }
+
+    /** The Kudos route was composed: loads once per session, then no-op (tab return, entry points, rotation). */
+    fun onOpened() {
+        if (loaders.neverOpened && authRepository.sessionState.value is AuthSessionState.SignedIn) loaders.loadAll()
+    }
+
+    /** Reloads every opened block that is not loading, behind its data; filters stay. Ignored after a confirmed 401. */
+    fun onPullToRefresh() = unlessSessionRejected { loaders.refreshOpenedBlocks() }
+
+    /** Retry on the popup: reloads only the failed blocks. */
+    fun onErrorRetry() = unlessSessionRejected { loaders.retryFailed() }
+
+    /** Close on the popup: old data stays; a block without data turns blank with the reload hint. */
+    fun onErrorClose() = unlessSessionRejected { loaders.closeFailed() }
+
+    /** A Hashtag dropdown row; the selected one clears the hashtag. */
+    fun onHashtagSelected(id: String) = changeFilter { it.selectHashtag(id) }
+
+    /** A Phòng ban dropdown row; the selected one clears the department. */
+    fun onDepartmentSelected(code: String) = changeFilter { it.selectDepartment(code) }
+
+    /** A hashtag chip on a card; the selected one keeps the filter (no reload). */
+    fun onCardHashtagTap(id: String) = changeFilter { it.tapCardHashtag(id) }
+
+    /** The carousel settled on [page]; stored within the cards on screen so a tab return shows the same card. */
+    fun onHighlightPageChanged(page: Int) = _state.update {
+        it.copy(highlightPage = HighlightPaging.clamp(page, it.highlight.dataOrNull()?.size ?: 0))
+    }
+
+    /** The heart button of a card in either list (F006 A1). */
+    fun onHeartTap(kudosId: String) = heartStore.onHeartTap(kudosId)
+
+    /** New filter: back to page 1, and only Highlight and All Kudos reload (BR-003). Same filter: nothing happens. */
+    private fun changeFilter(change: (KudosFilter) -> KudosFilter) = unlessSessionRejected {
+        val current = _state.value.filter
+        val next = change(current)
+        if (next != current) {
+            _state.update { it.copy(filter = next, highlightPage = 0) }
+            loaders.reloadLists()
+        }
+    }
+
+    /** The F001 dialog owns the screen after a confirmed 401: user actions on the blocks wait for its OK. */
+    private inline fun unlessSessionRejected(action: () -> Unit) {
+        if (!_state.value.isSessionRejected) action()
+    }
+
+    private fun reset() {
+        loaders.cancelAll()
+        heartStore.cancel()
+        _state.value = KudosState()
+        // A heart error the previous session never showed must not pop up in the next one.
+        while (eventChannel.tryReceive().isSuccess) {
+            // dropped unseen
+        }
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                val container = (this[APPLICATION_KEY] as SaaApplication).container
+                KudosViewModel(container.authRepository, container.kudosRepository, container.kudosHeartRepository)
+            }
+        }
+    }
+}

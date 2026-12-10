@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR005_Kudos. VN = default locale, verbatim from [iOS] Sun*Kudos (fO0Kt19sZZ): banner, send field, filter labels, stat labels,
+     gift title, "Mở quà", "Xem chi tiết". Where iOS has no text the web spec (MaZUn5xHXZ) is the source; every other string is an agent
+     draft (VN draft: pending review). Key names are a frozen contract (plans/261209-1000-kudos-screen/integration-contract.md section 2):
+     never rename or remove. EN / JA live in values-en / values-ja (phase 09). Reused from other files, no new key: home_awards_eyebrow,
+     home_coming_soon_snackbar, home_reload_hint, home_load_error_*, a11y_home_loading, tab_kudos. -->
+<resources>
+    <string name="kudos_banner_title">Hệ thống ghi nhận và cảm ơn</string>
+    <string name="kudos_send_prompt">Hôm nay, bạn muốn gửi kudos đến ai?</string>
+
+    <!-- Block titles and "View all Kudos" / "Hashtag" stay English in every language (clarification 2026-12-09). -->
+    <string name="kudos_title_highlight">HIGHLIGHT KUDOS</string>
+    <string name="kudos_title_spotlight">SPOTLIGHT BOARD</string>
+    <string name="kudos_title_all">ALL KUDOS</string>
+    <string name="kudos_view_all">View all Kudos</string>
+    <string name="kudos_filter_hashtag">Hashtag</string>
+    <string name="kudos_filter_department">Phòng ban</string>
+
+    <string name="kudos_page_indicator">%1$d/%2$d</string>
+    <string name="kudos_card_detail">Xem chi tiết</string>
+    <string name="kudos_copy_link">Copy Link</string>
+    <string name="kudos_link_copied_toast">Link copied — ready to share!</string>
+    <!-- VN draft: pending review -->
+    <string name="kudos_heart_error_toast">Không thể cập nhật tim. Vui lòng thử lại.</string>
+    <string name="kudos_empty">Hiện tại chưa có Kudos nào.</string>
+
+    <plurals name="kudos_spotlight_total">
+        <item quantity="other">%1$d KUDOS</item>
+    </plurals>
+    <!-- %1$s = time "08:30PM", %2$s = receiver name -->
+    <string name="kudos_spotlight_latest">%1$s %2$s đã nhận được một Kudos mới</string>
+    <string name="kudos_spotlight_search">Tìm kiếm sunner</string>
+
+    <string name="kudos_stat_received">Số Kudos bạn nhận được:</string>
+    <string name="kudos_stat_sent">Số Kudos bạn đã gửi:</string>
+    <string name="kudos_stat_hearts">Số tim bạn nhận được:</string>
+    <string name="kudos_stat_boxes_opened">Số Secret Box bạn đã mở:</string>
+    <string name="kudos_stat_boxes_unopened">Số Secret Box chưa mở:</string>
+    <string name="kudos_open_gift">Mở quà</string>
+    <string name="kudos_double_badge">x2</string>
+
+    <string name="kudos_gifts_title">10 SUNNER NHẬN QUÀ MỚI NHẤT</string>
+    <string name="kudos_gifts_empty">Chưa có dữ liệu</string>
+
+    <plurals name="kudos_heart_count">
+        <item quantity="other">%1$d tim</item>
+    </plurals>
+
+    <!-- VN draft: pending review (all a11y_kudos_* are agent drafts) -->
+    <string name="a11y_kudos_prev_page">Kudos trước</string>
+    <string name="a11y_kudos_next_page">Kudos kế tiếp</string>
+    <string name="a11y_kudos_page">Trang %1$d trên %2$d</string>
+    <string name="a11y_kudos_heart_on">Đã thả tim. Chạm để bỏ tim</string>
+    <string name="a11y_kudos_heart_off">Chưa thả tim. Chạm để thả tim</string>
+    <string name="a11y_kudos_heart_disabled">Kudos của bạn, không thể thả tim</string>
+    <string name="a11y_kudos_copy_link">Copy Link, Kudos gửi %1$s</string>
+    <string name="a11y_kudos_filter">%1$s. Đang chọn %2$s</string>
+    <string name="a11y_kudos_filter_selected">Đã chọn</string>
+    <string name="a11y_kudos_stars">%1$d sao</string>
+    <string name="a11y_kudos_spotlight_board">Bảng Spotlight, %1$d Kudos</string>
+    <string name="a11y_kudos_card_detail">Xem chi tiết Kudos của %1$s</string>
+</resources>

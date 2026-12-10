@@ -19,11 +19,18 @@ class GoogleAccountPickerDriver(private val device: UiDevice) {
 
     fun awaitClosed(): Boolean = pollUntil(E2EConfig.SCREEN_TIMEOUT_MS) { !isOpen() }
 
+    /** Taps the row once the sheet has stopped sliding in: same visible bounds on two polls 250 ms apart. No retry. */
     fun chooseAccount(account: String) {
-        var bounds: Rect? = null
-        pollUntil(E2EConfig.PICKER_TIMEOUT_MS) { accountRow(account)?.let { bounds = it.visibleBounds } != null }
+        var previous: Rect? = null
+        var settled: Rect? = null
+        pollUntil(E2EConfig.PICKER_TIMEOUT_MS) {
+            val now = runCatching { accountRow(account)?.visibleBounds }.getOrNull()
+            settled = now?.takeIf { it == previous }
+            previous = now
+            settled != null
+        }
         // A tap on the row by position: UiObject2.click() on the (non-clickable) email text logs the node and its text.
-        val row = bounds ?: throw AssertionError("The picker does not offer <account>")
+        val row = settled ?: throw AssertionError("The picker does not offer <account>, or its sheet never settled")
         device.click(row.centerX(), row.centerY())
     }
 

@@ -22,6 +22,10 @@ import com.thanhdnv.saa.awards.AwardRepository
 import com.thanhdnv.saa.awards.SupabaseAwardRepository
 import com.thanhdnv.saa.event.EventRepository
 import com.thanhdnv.saa.event.SupabaseEventRepository
+import com.thanhdnv.saa.kudos.KudosHeartRepository
+import com.thanhdnv.saa.kudos.KudosRepository
+import com.thanhdnv.saa.kudos.SupabaseKudosHeartRepository
+import com.thanhdnv.saa.kudos.SupabaseKudosRepository
 import com.thanhdnv.saa.language.DataStoreLanguageRepository
 import com.thanhdnv.saa.language.LanguageRepository
 import io.github.jan.supabase.SupabaseClient
@@ -66,6 +70,11 @@ class AppContainer(context: Context) {
     val eventRepository: EventRepository by lazy { SupabaseEventRepository(supabaseClient.postgrest) }
 
     val awardRepository: AwardRepository by lazy { SupabaseAwardRepository(supabaseClient.postgrest) }
+
+    val kudosRepository: KudosRepository by lazy { SupabaseKudosRepository(supabaseClient.postgrest) }
+
+    /** The app's only write path (own `kudos_hearts` rows), on the same signed-in client as every read. */
+    val kudosHeartRepository: KudosHeartRepository by lazy { SupabaseKudosHeartRepository(supabaseClient.postgrest) }
 }
 
 /** App-wide settings store; must be a single top-level instance per file. A corrupt file resets to defaults. */

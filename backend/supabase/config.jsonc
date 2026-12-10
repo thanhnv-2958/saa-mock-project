@@ -79,7 +79,8 @@
       "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": ["./seed.sql"]
+      // Order matters: Home/Awards content first, then the Kudos screen (F005) content.
+      "sql_paths": ["./seed.sql", "./seed_kudos.sql"]
     },
 
     "network_restrictions": {

@@ -103,6 +103,7 @@ SUPABASE_PUBLISHABLE_KEY=<giá trị PUBLISHABLE_KEY ở trên>
 
 - `GOOGLE_WEB_CLIENT_ID` của app và của `backend/.env` phải là **cùng một** Web client ID.
 - `10.0.2.2` là máy host nhìn từ emulator. Client secret **không bao giờ** đưa vào app.
+- `KUDOS_SHARE_URL_PREFIX` (tuỳ chọn): tiền tố của nút Copy Link trên màn Kudos, app chép `<tiền tố>/kudos/<id>`. Để trống thì bản debug dùng `http://localhost`; build release bắt buộc `https://` (xem 3.3).
 - Mẫu đầy đủ nằm ở `android/local.properties.example`.
 
 **Máy thật hoặc emulator qua `adb reverse`.** Thay vì `10.0.2.2`, đặt `SUPABASE_URL=http://127.0.0.1:54321` rồi chuyển cổng của máy tới Supabase local:
@@ -124,15 +125,15 @@ ANDROID_SERIAL=emulator-5554 ./gradlew :app:installDebug
 Luôn đặt `ANDROID_SERIAL` khi có điện thoại thật đang cắm vào máy: `installDebug` cài lên **mọi** thiết bị
 đang kết nối.
 
-### 3.3 Build release cần `SUPABASE_URL` https
+### 3.3 Build release cần `SUPABASE_URL` và `KUDOS_SHARE_URL_PREFIX` https
 
-Task Gradle `verifyReleaseSupabaseUrl` chạy trước mọi task release và dừng build nếu `SUPABASE_URL` không bắt đầu bằng `https://`, để địa chỉ http của bản debug không bao giờ lọt vào bản phát hành. Đặt giá trị theo một trong ba cách (`-P` thắng biến môi trường, biến môi trường thắng `local.properties`):
+Hai task Gradle `verifyReleaseSupabaseUrl` và `verifyReleaseKudosShareUrlPrefix` chạy trước mọi task release và dừng build nếu `SUPABASE_URL` hoặc `KUDOS_SHARE_URL_PREFIX` không bắt đầu bằng `https://`, để địa chỉ http của bản debug không bao giờ lọt vào bản phát hành. Đặt giá trị theo một trong ba cách (`-P` thắng biến môi trường, biến môi trường thắng `local.properties`):
 
 ```bash
 cd android
-./gradlew :app:assembleRelease -PSUPABASE_URL=https://<project-ref>.supabase.co
-# hoặc: ORG_GRADLE_PROJECT_SUPABASE_URL=https://<project-ref>.supabase.co ./gradlew :app:assembleRelease
-# hoặc: SUPABASE_URL=https://... trong android/local.properties
+./gradlew :app:assembleRelease -PSUPABASE_URL=https://<project-ref>.supabase.co -PKUDOS_SHARE_URL_PREFIX=https://<share-host>
+# hoặc: ORG_GRADLE_PROJECT_SUPABASE_URL=https://<project-ref>.supabase.co ORG_GRADLE_PROJECT_KUDOS_SHARE_URL_PREFIX=https://<share-host> ./gradlew :app:assembleRelease
+# hoặc: SUPABASE_URL=https://... và KUDOS_SHARE_URL_PREFIX=https://... trong android/local.properties
 ```
 
 Build debug không chạy kiểm tra này.
@@ -158,7 +159,7 @@ Muốn xem user vừa tạo, mở Supabase Studio (http://127.0.0.1:54323 → Ta
 | Dòng lỗi mạng dù emulator vẫn có mạng | App không tới được Supabase local | `curl http://127.0.0.1:54321/auth/v1/health`; kiểm tra `SUPABASE_URL=http://10.0.2.2:54321` |
 | `docker: command not found` khi chạy `supabase` | OrbStack chưa có trên PATH | `export PATH=...` như bước 0 |
 | Gradle báo thiếu platform `android-37.1` | Chưa cài SDK Platform API 37.1 | `sdkmanager "platforms;android-37.1"` |
-| `Release builds need an https SUPABASE_URL` | Build release với `SUPABASE_URL` là http hoặc để trống | Xem bước 3.3 |
+| `Release builds need an https SUPABASE_URL` hoặc `Release builds need an https KUDOS_SHARE_URL_PREFIX` | Build release với giá trị đó là http hoặc để trống (`KUDOS_SHARE_URL_PREFIX` trống mặc định thành `http://localhost`) | Xem bước 3.3 |
 
 ## 6. Trước khi commit
 

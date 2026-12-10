@@ -30,6 +30,7 @@ import com.thanhdnv.saa.content.LoadResult
 import com.thanhdnv.saa.event.EventRecord
 import com.thanhdnv.saa.event.EventRepository
 import com.thanhdnv.saa.home.HomeViewModel
+import com.thanhdnv.saa.kudos.KudosViewModel
 import com.thanhdnv.saa.language.AppLanguage
 import com.thanhdnv.saa.language.ProvideAppLocale
 import com.thanhdnv.saa.ui.navigation.AppRoot
@@ -45,9 +46,9 @@ internal typealias ActivityComposeRule =
 
 /**
  * The real root and signed-in shell in an Activity window, wired as MainActivity wires them, over fake repositories:
- * the session ([auth]), Home's event ([events]) and awards ([awards]), and the Awards tab's own awards ([awardsScreen]).
- * While [eventGate] or [awardsScreenGate] is set, those reads stay in flight until it completes. [language] is the app
- * locale; the header's selector writes it, as LanguageViewModel does in the app.
+ * the session ([auth]), Home's event ([events]) and awards ([awards]), the Awards tab's own awards ([awardsScreen]) and
+ * the Kudos tab's reads ([kudos]) and heart writes ([kudosHearts]). While [eventGate] or [awardsScreenGate] is set,
+ * those reads stay in flight until it completes. [language] is the app locale, written by the header's selector.
  */
 internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
     lateinit var auth: FakeSessionAuthRepository
@@ -55,12 +56,12 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
     val events = ScriptedEventRepository()
     val awards = ScriptedAwardRepository()
     val awardsScreen = ScriptedAwardRepository()
+    val kudos = ScriptedKudosRepository()
+    val kudosHearts = ScriptedKudosHeartRepository()
 
-    @Volatile
-    var eventGate: CompletableDeferred<Unit>? = null
+    @Volatile var eventGate: CompletableDeferred<Unit>? = null
 
-    @Volatile
-    var awardsScreenGate: CompletableDeferred<Unit>? = null
+    @Volatile var awardsScreenGate: CompletableDeferred<Unit>? = null
     val loginCompositions = AtomicInteger()
     var language by mutableStateOf(AppLanguage.VN)
 
@@ -71,6 +72,7 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
         val shellViewModel = SignedInShellViewModel(auth)
         val homeViewModel = HomeViewModel(auth, gatedEvents, awards)
         val awardsViewModel = AwardsViewModel(auth, gatedAwardsScreen)
+        val kudosViewModel = KudosViewModel(auth, kudos, kudosHearts)
         compose.setContent {
             ProvideAppLocale(this.language) {
                 SaaTheme {
@@ -89,6 +91,7 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
                                 shellViewModel = shellViewModel,
                                 homeViewModel = homeViewModel,
                                 awardsViewModel = awardsViewModel,
+                                kudosViewModel = kudosViewModel,
                             )
                         },
                     )
@@ -139,10 +142,7 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
     /** Home has drawn: the hero buttons carry brand labels, the same in every language. */
     fun awaitHome() = waitForNode(hasText(ABOUT_AWARD))
 
-    /**
-     * Lets the snackbar showing [text] time out on the test clock, checking on the way that it never doubles up, that
-     * it is gone within one short snackbar's time, and that no queued one follows it.
-     */
+    /** Lets the snackbar [text] time out on the test clock: never doubled, gone within one, none queued behind it. */
     fun letSnackbarTimeOut(text: String) {
         var elapsedMs = 0L
         while (count(hasText(text)) > 0) {
@@ -174,10 +174,7 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
         AppLanguage.JA -> R.string.a11y_language_option_ja
     }
 
-    private fun advance() {
-        compose.mainClock.advanceTimeBy(STEP_MS)
-        compose.waitForIdle()
-    }
+    private fun advance() = compose.mainClock.advanceTimeBy(STEP_MS).also { compose.waitForIdle() }
 
     companion object {
         const val TIMEOUT_MS = 5_000L

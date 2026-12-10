@@ -40,6 +40,7 @@ pinned_tests() {
     RevokedSessionJourney) echo 2 ;;
     LanguageJourney) echo 2 ;;
     AwardsE2ETest) echo 3 ;;
+    KudosE2ETest) echo 3 ;;
     ColdStartSessionJourney) echo 2 ;; # journey steps: a cold start with a stored session (C-1)
     *) die "no pinned test count for $1" ;;
   esac
@@ -47,14 +48,14 @@ pinned_tests() {
 E2E_TEST_DIR="$ANDROID_DIR/app/src/androidTest/java/com/thanhdnv/saa/e2e"
 verify_pins() {
   local cls file found
-  for cls in SignInE2ETest LogoutE2ETest HomeContentE2ETest AwardsE2ETest OfflineColdStartJourney RevokedSessionJourney LanguageJourney ColdStartSessionJourney; do
+  for cls in SignInE2ETest LogoutE2ETest HomeContentE2ETest AwardsE2ETest KudosE2ETest OfflineColdStartJourney RevokedSessionJourney LanguageJourney ColdStartSessionJourney; do
     file="$E2E_TEST_DIR/$cls.kt"
     case "$cls" in *Journey) found="$(grep -c '@E2EJourneyStep' "$file" || true)" ;; *) found="$(grep -c '^    @Test' "$file" || true)" ;; esac
     [ "$found" = "$(pinned_tests "$cls")" ] || die "$cls has $found tests in source, pinned $(pinned_tests "$cls"): update the pin"
   done
 }
 ok_line() { if [ "$1" = 1 ]; then echo "OK (1 test)"; else echo "OK ($1 tests)"; fi; }
-ONE_PROCESS_TESTS=$(( $(pinned_tests SignInE2ETest) + $(pinned_tests LogoutE2ETest) + $(pinned_tests HomeContentE2ETest) + $(pinned_tests AwardsE2ETest) ))
+ONE_PROCESS_TESTS=$(( $(pinned_tests SignInE2ETest) + $(pinned_tests LogoutE2ETest) + $(pinned_tests HomeContentE2ETest) + $(pinned_tests AwardsE2ETest) + $(pinned_tests KudosE2ETest) ))
 
 log() { printf '[e2e %s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 die() { log "ABORT: $*"; exit 2; }
@@ -94,8 +95,23 @@ mkdir -p "$ART"
 log "device $ANDROID_SERIAL ready; auth.sessions baseline=$BASELINE; artifacts in ${ART#"$ANDROID_DIR"/}"
 
 LANGUAGE_NORMALISED=0
+KUDOS_APPLIED=0
+E2E_DAY=""
+KUDOS_SQL="$ANDROID_DIR/scripts/e2e/kudos-e2e-fixture.sql"
+KUDOS_CLEANUP_SQL="$ANDROID_DIR/scripts/e2e/kudos-e2e-cleanup.sql"
+# The Kudos SQL runs in the database container. The account and the ICT day arrive as psql variables, never in the
+# file; the output goes through mask, so a database error that names the account prints <account>.
+kudos_sql() { # $1 = SQL file; appends to the run's kudos-fixture.txt
+  docker exec -i "$DB_CONTAINER" psql -U postgres -q -v ON_ERROR_STOP=1 -v e2e_email="$ACCOUNT" -v e2e_day="$E2E_DAY" \
+    <"$1" 2>&1 | mask >>"$ART/kudos-fixture.txt"
+}
 restore_device() {
   set +e
+  if [ "$KUDOS_APPLIED" = 1 ]; then # first, and independent of the device: the database must not keep the fixture
+    KUDOS_APPLIED=0
+    if kudos_sql "$KUDOS_CLEANUP_SQL"; then log "Kudos fixture undone"
+    else log "FAIL: Kudos fixture not undone: run $KUDOS_CLEANUP_SQL by hand (day $E2E_DAY)"; fi
+  fi
   if ! await_device; then # e.g. a USB reset: say exactly what is left to put back by hand
     log "DEVICE LOST: restore by hand: airplane_mode_on=$AIRPLANE, adb reverse tcp:54321 tcp:54321, \
 stay_on_while_plugged_in=$STAY_ON, app language (files/e2e-language-backup), and log the app out"
@@ -116,6 +132,13 @@ elif [ -f files/e2e-language-none ]; then rm -f $DATASTORE files/e2e-language-no
   log "device restored: airplane_mode_on=$AIRPLANE, reverse tcp:54321, stay_on=$STAY_ON, app language"
 }
 trap restore_device EXIT
+
+# The Kudos fixture: the E2E account is linked to one seeded sunner and today (ICT) becomes a special day, so the x2
+# badge shows. Set before it runs, so a fixture that fails half-way is still undone by restore_device.
+E2E_DAY="$(docker exec "$DB_CONTAINER" psql -U postgres -tAc "select (now() at time zone 'Asia/Ho_Chi_Minh')::date" | tr -d '[:space:]')"
+[[ "$E2E_DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || die "could not read today's date (ICT) from the database"
+KUDOS_APPLIED=1
+kudos_sql "$KUDOS_SQL" || die "Kudos fixture failed: see ${ART#"$ANDROID_DIR"/}/kudos-fixture.txt"
 
 if [ "$STAY_ON" = 0 ]; then adbs shell svc power stayon usb; fi # keep the screen on while plugged in
 adbs reverse tcp:54321 tcp:54321 >/dev/null
@@ -205,7 +228,7 @@ case "$ONLY" in
   LanguageJourney) journey_j3 ;;
   ColdStartSessionJourney) journey_j4 ;;
   *#*) step "${ONLY%%#*}" "${ONLY#*#}" ;;
-  SignInE2ETest|LogoutE2ETest|HomeContentE2ETest|AwardsE2ETest)
+  SignInE2ETest|LogoutE2ETest|HomeContentE2ETest|AwardsE2ETest|KudosE2ETest)
     adbs shell am force-stop "$APP_ID"; instrument "$ONLY" "$(pinned_tests "$ONLY")" -e class "$E2E_PKG.$ONLY" ;;
   *) die "--only $ONLY is not a known E2E class, Class#method or journey" ;;
 esac

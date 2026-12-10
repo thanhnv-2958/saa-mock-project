@@ -21,3 +21,9 @@ internal val HomeShadowMid = Color(0xFF10181F)        // "Shadow Left" gradient 
 internal val HomeGlow = Color(0xFFFAE287)             // FAB / award card glow (box-shadow colour)
 internal val HomeBadgeDot = Color(0xFFD4271D)         // notification bell badge
 internal val HomeBottomBarSurface = Color(0x26FFEA9E) // bottom bar fill rgba(255, 234, 158, 0.15)
+
+// Kudos screen tokens (file 9ypp4enmFmdK3YAFJLIu6C, [iOS] Sun*Kudos fO0Kt19sZZ). Mapped onto unused M3 slots in Theme.kt.
+internal val KudosContainerDeep = Color(0xFF00070C) // "Details-Container-2": stats / gifts panels, filter dropdown
+internal val KudosCardSurface = Color(0xFFFFF8E1)   // Highlight card fill (dark text on it is DetailsTextPrimary2)
+internal val KudosTitleChip = Color(0xFF092432)     // title-badge chip fill (rgba(9, 36, 50, 0.5) over artwork)
+internal val KudosAvatarFill = Color(0xFFEEEEEE)    // initials avatar disc (the design shows a photo on #EEE)

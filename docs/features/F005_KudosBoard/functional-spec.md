@@ -1,0 +1,437 @@
+---
+status: draft
+authored_by: takumi
+created: 2026-12-09
+lang: vi
+---
+
+**Priority**: P0
+**Type**: mixed
+
+## 1. Overview
+
+**Problem:** Sunner muốn biết đồng nghiệp đang ghi nhận và cảm ơn nhau những gì: Kudos nào được yêu thích nhất, ai vừa nhận Kudos, mình đã nhận và gửi bao nhiêu, ai vừa nhận quà Secret Box. Tab Kudos hiện chỉ báo "Sắp ra mắt" nên chưa có nơi nào để xem.
+**Solution:** Một màn Kudos ở tab Kudos của lớp vỏ đã đăng nhập, dùng dữ liệu thật từ Supabase, gồm: Highlight (top 5 Kudos nhiều tim nhất, carousel), Spotlight board (tổng Kudos và tên người nhận, kéo và thu phóng được), chỉ số cá nhân kèm 10 Sunner nhận quà mới nhất, và 3 Kudos mới nhất. Hai bộ lọc Hashtag và Phòng ban thu hẹp Highlight và 3 Kudos mới nhất; mỗi thẻ có nút Copy Link để chép đường dẫn chia sẻ.
+**Scope:** Khung màn và việc tải độc lập từng khối (spinner, lỗi, thử lại, rỗng, kéo để làm mới); Highlight; Spotlight; chỉ số cá nhân và danh sách quà; 3 Kudos mới nhất; bộ lọc Hashtag và Phòng ban (kể cả bấm hashtag trên thẻ); Copy Link; dữ liệu nền (Sunner, Kudos, hashtag, Secret Box, khung nhìn đọc); quy tắc số sao và định dạng thời gian.
+**Non-Scope:** Nút tim và luật tim (một người một tim, không tự thả tim, trọng số x2, ngày đặc biệt) thuộc F006_KudosHeart; tab Kudos, nút Back, giữ vị trí cuộn trong phiên, kiểm tra phiên và chỗ hiện toast chung thuộc F001_SunnerAuthentication; chuỗi VN/EN/JA và ô chọn ngôn ngữ ở header thuộc F002_DisplayLanguage; nút nổi "S", ABOUT KUDOS và "Chi tiết" của khối Kudos trên Home thuộc F003_HomeEventOverview; "Chi tiết" của khối Kudos trên Awards thuộc F004_AwardCatalog. Chưa làm: viết Kudo mới, chi tiết Kudo, hồ sơ Sunner khác, mở Secret Box, tìm Sunner, màn All Kudos đầy đủ, mở đường dẫn đã chép, ảnh đại diện thật (các thao tác này chỉ hiện "Sắp ra mắt").
+
+**Actors**
+
+| Actor | Description | Primary goal |
+|-------|--------------|---------------|
+| Sunner đã đăng nhập | Nhân viên Sun* đã vào được lớp vỏ ứng dụng, có thể khớp hoặc không khớp một hồ sơ Sunner theo email | Nắm tình hình ghi nhận trong công ty, xem chỉ số của mình, thu hẹp theo hashtag hoặc phòng ban và chia sẻ một Kudos |
+
+## 2. Functional Capabilities
+
+| ID | Capability | What the user can do | User Stories | Requirements | Business Rules | Screens |
+|----|------------|------------------------|-----------------|---------------|-------------------|---------|
+| CAP-01 | Khung màn và tải dữ liệu độc lập | Mở tab Kudos, thấy từng khối tải riêng với spinner, lỗi, thử lại, rỗng, kéo để làm mới; thao tác tới màn chưa có thì thấy "Sắp ra mắt" | US001, US008 | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-101, FR-102, FR-201, FR-202, FR-203, FR-204, FR-401, FR-402, FR-601, FR-602 | BR-011, DEC-001, SM-001 | SCR005_Kudos |
+| CAP-02 | Highlight Kudos (top 5) | Lướt carousel 5 Kudos nhiều tim nhất, đọc người gửi, người nhận, thời gian, nội dung, hashtag | US002 | FR-210, FR-211, FR-212, FR-213, FR-214, FR-215 | BR-001, BR-004, BR-005, DEC-002 | — |
+| CAP-03 | Spotlight board | Xem tổng Kudos và tên người nhận trên bảng, kéo, chụm để thu phóng, xem dòng Kudos mới nhất | US003 | FR-220, FR-221, FR-222, FR-223, FR-224, FR-225 | BR-009, SM-002 | — |
+| CAP-04 | Chỉ số cá nhân và danh sách quà | Xem số Kudos nhận và gửi, số tim nhận được, số Secret Box đã mở và chưa mở, 10 Sunner nhận quà mới nhất | US004 | FR-230, FR-231, FR-232, FR-233, FR-234, FR-235, FR-603 | BR-006, BR-007, BR-008, DEC-003 | — |
+| CAP-05 | 3 Kudos mới nhất | Xem 3 Kudos mới nhất theo bộ lọc đang chọn và bấm "View all Kudos" | US005 | FR-240, FR-241 | BR-002 | — |
+| CAP-06 | Bộ lọc Hashtag và Phòng ban | Chọn, bỏ chọn hashtag hoặc phòng ban để thu hẹp Highlight và 3 Kudos mới nhất; bấm hashtag trên thẻ để lọc | US006 | FR-250, FR-251, FR-252, FR-253, FR-254 | BR-003 | — |
+| CAP-07 | Copy Link | Chép đường dẫn chia sẻ của một Kudos và thấy toast xác nhận | US007 | FR-260, FR-261 | BR-010 | — |
+
+**Quy ước ghi mã:** mỗi mã FR/BR/DEC/SM/US/SCR chỉ ghi ở một CAP (CAP chủ). Mã dùng chung ghi ở CAP-01 (FR-001 tới FR-007, BR-011, FR-601, FR-602, SM-001) hoặc CAP-02 (thẻ Kudos dùng chung với CAP-05); các action ở technical-spec.md § 2 ghi đủ nơi dùng. Khung màn SCR005_Kudos chỉ ghi ở CAP-01, các CAP còn lại là vùng trên cùng màn đó; vùng có mã: `SCR005/REG001` ô chọn ngôn ngữ (F002), `SCR005/REG002` nút tim và huy hiệu "x2" (F006).
+
+## 3. Open Decisions
+
+| D### | Decision | Default proposal | Rationale | Blocks work |
+|------|----------|-------------------|-----------|--------------|
+| D001 | Dùng thiết kế nào cho UI và hành vi | **Đã chốt** (clarifications.md, Session 2026-12-09): UI theo iOS Sun*Kudos (fO0Kt19sZZ) và dropdown hashtag (V5GRjAdJyb); hành vi lấy từ spec web (MaZUn5xHXZ) ở chỗ spec iOS trống | Spec iOS gần như không có mô tả | no |
+| D002 | Tải dữ liệu, lỗi, làm mới | **Đã chốt** (cùng phiên): tải ở lần mở tab đầu tiên trong phiên; spinner; lỗi → popup Đóng/Thử lại, sau Đóng hiện "Kéo xuống để tải lại"; kéo để làm mới; rỗng → "Hiện tại chưa có Kudos nào."; các khối tải độc lập; đăng xuất đặt lại. Popup là một popup chung cho mọi khối lỗi (kiểu Home), Thử lại chỉ tải lại khối đang lỗi | Giống Awards; một popup chung tránh nhiều popup chồng nhau | no |
+| D003 | Quy mô Spotlight và độ sâu dữ liệu | **Đã chốt**: tổng Kudos và tên người nhận lấy từ DB, bày trong khung theo bố cục cố định; kéo, chụm, nhấn đúp để đặt lại; ô tìm Sunner → "Sắp ra mắt"; không chịu bộ lọc | Đủ để thấy bảng sống động mà không cần màn tìm kiếm | no |
+| D004 | Số tên tối đa trên Spotlight | **Đã chốt** (clarifications.md, Session 2026-12-09 (spec gaps, Stage 1.5 Step 3)): 100 người nhận khác nhau gần nhất (theo thời điểm nhận Kudos mới nhất của mỗi người) | Giữ bảng dễ đọc và truy vấn nhẹ | no |
+| D005 | Người gửi có được trùng người nhận không | **Đã chốt** (orchestrator, clarifications.md): không; DB chặn bằng CHECK người gửi khác người nhận | Kudos tự gửi cho mình không có nghĩa; thẻ luôn có hai người khác nhau | no |
+| D006 | Khớp tài khoản đăng nhập với hồ sơ Sunner | **Đã chốt**: theo email, phía server; không khớp thì mọi chỉ số cá nhân bằng 0 (không phải lỗi); việc tim vẫn ghi theo tài khoản (F006). So khớp email không phân biệt hoa thường [INFERRED] | Email Google có thể viết hoa khác bản seed | no |
+| D007 | Huy hiệu "x2" ở khu thống kê thuộc feature nào | **Đã chốt** (clarifications.md, cùng phiên, dòng "Where does the x2 badge sit"): huy hiệu nằm trong khối thống kê cá nhân (iOS mục S), cạnh "Số tim bạn nhận được"; F005 vẽ khi cờ `is_special_day` của dòng chỉ số bằng đúng, cờ do máy chủ tính theo Asia/Ho_Chi_Minh; luật ngày đặc biệt và bảng ngày thuộc F006 | iOS đặt huy hiệu trong khu thống kê; luật ngày đặc biệt là của F006 | no |
+| D008 | Tiêu đề khối Highlight | **Đã chốt** (orchestrator, clarifications.md): "HIGHLIGHT KUDOS" nguyên văn từ iOS kèm dòng nhỏ "Sun* Annual Awards 2025"; các tiêu đề khối giữ tiếng Anh ở cả ba ngôn ngữ (F002) | Khớp tiêu đề khối trong dữ liệu iOS | no |
+| D009 | Khi bộ lọc không có Kudos nào | **Đã chốt** (orchestrator): Highlight và 3 Kudos mới nhất đều hiện "Hiện tại chưa có Kudos nào." trong vùng của mình, không thêm chuỗi mới | Không phát sinh chuỗi mới cần dịch | no |
+| D010 | Bấm hashtag trên thẻ khi hashtag đó đang được lọc | **Đã chốt** (orchestrator): giữ nguyên lọc (chỉ bấm lại mục trong dropdown mới bỏ lọc) | Bấm trên thẻ là hành động "lọc theo hashtag này", không phải bật tắt | no |
+| D011 | Danh sách "10 SUNNER NHẬN QUÀ MỚI NHẤT" khi chưa có hộp nào được mở | **Đã chốt** (clarifications.md, cùng phiên, mục "Remaining defaults" (5)): giữ tiêu đề và hiện "Chưa có dữ liệu" thay cho danh sách (chữ theo web spec MaZUn5xHXZ) | Có chữ chốt từ web spec nên không để vùng trống | no |
+| D012 | Danh sách lọc tải thế nào và nếu lỗi | **Đã chốt** (orchestrator): tải cùng lần tải màn (một khối nhỏ riêng, khối thứ năm); lỗi thì góp vào popup chung, dropdown hiện danh sách rỗng cho tới khi thử lại thành công | Danh sách lọc cũng là dữ liệu DB nên theo cùng cách báo lỗi | no |
+| D013 | Cách lấy danh sách phòng ban | **Đã chốt** (orchestrator): các mã phòng ban khác nhau từ hồ sơ Sunner, đọc qua một khung nhìn một cột vì app không đọc trực tiếp bảng Sunner; không lập bảng phòng ban riêng | KISS; không lộ cột nào khác của hồ sơ Sunner | no |
+| D014 | Đường dẫn chia sẻ khi chưa cấu hình tiền tố | **Đã chốt** (orchestrator): dùng giá trị mặc định cho máy phát triển trong tệp cấu hình cục bộ; bản phát hành bắt buộc https như địa chỉ Supabase | Host thật được cung cấp sau; nút Copy Link vẫn dùng thử được | no |
+| D015 | Giờ hiện trên dòng "đã nhận được một Kudos mới" của Spotlight | **Đã chốt** (clarifications.md, cùng phiên, mục "Remaining defaults" (4)): dạng "08:30PM" theo văn bản Figma, giờ địa phương của máy; thẻ Kudos dùng "HH:mm - MM/DD/YYYY" giờ địa phương của máy, không đổi theo ngôn ngữ; số có dấu phân cách hàng nghìn theo quy tắc Awards (VN dấu chấm, EN và JA dấu phẩy) | Hai định dạng khác nhau nằm sẵn trong thiết kế | no |
+| D016 | Cạnh tên người gửi, người nhận trên thẻ hiện gì | **Đã chốt** (clarifications.md, cùng phiên, quyết định của người dùng): mã phòng ban (ví dụ CECV10), số sao và chip danh hiệu (ví dụ "Legend Hero") lấy từ cột seed của hồ sơ Sunner; Sunner không có danh hiệu thì ẩn chip | Khớp hàng "Employee Code" và "Badge" trong dữ liệu iOS | no |
+| D017 | Bản EN/JA của chuỗi Kudos và tên quà | **Đã chốt** (clarifications.md, cùng phiên, và F002): chữ VN lấy nguyên văn từ Figma (iOS, thiếu thì web spec MaZUn5xHXZ, rồi bản agent soạn đánh dấu chờ duyệt); EN/JA dùng bản agent soạn, đánh dấu "pending native review" như các màn trước | Đã chốt cho Awards; chưa phải bản cuối | no |
+| D018 | Có cần giới hạn ai được khớp hồ sơ Sunner và thả tim (phân quyền theo từng người dùng) trước khi ship không | Chưa giới hạn người đăng nhập: mọi tài khoản Google có email trùng email seed đều khớp hồ sơ đó (vấn đề cho phép người dùng nào, vẫn là mục còn mở của dự án, F005 chỉ đọc nên không chặn); phần quyền riêng tư đã chốt ở D019 [INFERRED] | Việc phân quyền thật theo từng người dùng đang là mục còn mở của dự án; email và ai đã tim gì thì không còn lộ | no |
+| D019 | Ai đọc được `email` Sunner và biết ai đã tim gì | **Đã chốt** (clarifications.md, cùng phiên, mục "permissions"): không ai qua app; app chỉ đọc qua các khung nhìn không bao giờ trả `email`, tim chỉ lộ dạng số đếm, cờ "mình đã tim" và cờ "Kudos do mình gửi"; không đọc trực tiếp bảng Sunner hay bảng tim của người khác; pgTAP chứng minh. Thiết kế chung với F006: khung nhìn chạy bằng quyền chủ sở hữu, bảng gốc đóng | Đếm tim của mọi người cần đọc mọi dòng tim; khung nhìn quyền chủ sở hữu là cách vừa đếm đúng vừa giữ bảng gốc đóng | no |
+| D020 | Chip danh hiệu có dịch theo ngôn ngữ không | **Đã chốt** (clarifications.md, Session 2026-12-10 RP6, quyết định của người dùng): không dịch; một cột chữ seed duy nhất, giữ nguyên văn như tên Sunner và hashtag. "Rising Hero" và "Legend Hero" vẽ bằng ảnh chip theo thiết kế; danh hiệu khác (như "New Hero", "Super Hero", chưa có thiết kế) dùng chip chữ chung | Danh hiệu là nhãn riêng (như "Legend Hero"), cùng loại nội dung người dùng với tên; thêm ba cột chưa có nhu cầu (YAGNI) | no |
+
+## 4. Requirements
+
+### Foundation (0xx)
+
+- **FR-001** Dữ liệu Kudos nằm trong DB Supabase gồm: bảng Sunner, bảng Kudos, bảng hashtag, bảng nối Kudos–hashtag, bảng Secret Box và các khung nhìn đọc (thẻ Kudos, Spotlight, chỉ số cá nhân, quà mới nhất, danh sách phòng ban); bảng tim và ngày đặc biệt do F006 sở hữu. App chỉ đọc qua các khung nhìn (và bảng hashtag), không đọc trực tiếp bảng Sunner hay bảng tim.
+- **FR-002** Mỗi Sunner có tên, mã phòng ban, danh hiệu (chip như "Legend Hero", có thể rỗng, chữ seed không dịch), email (duy nhất, chỉ dùng phía máy chủ, không bao giờ trả cho app) và ảnh đại diện (chưa dùng); dữ liệu seed lấy tên từ Figma.
+- **FR-003** Mỗi Kudos có một người gửi, một người nhận, tiêu đề (ví dụ "IDOL GIỚI TRẺ"), nội dung, thời điểm tạo và 0..n hashtag.
+- **FR-004** Mỗi Secret Box thuộc một Sunner, có thời điểm mở (trống nếu chưa mở) và tên quà VN, EN, JA; dữ liệu seed chỉ đọc, app không tạo hay mở hộp.
+- **FR-005** Khung nhìn đọc trả cho mỗi Kudos: người gửi, người nhận (tên, mã phòng ban, danh hiệu), số Kudos đã nhận của người gửi và người nhận, hashtag, số người đã tim, trạng thái "mình đã tim" và "Kudos do mình gửi"; chạy bằng quyền chủ sở hữu, chỉ trả cột an toàn (không `email`, không cho biết ai đã tim) và tính các cờ của người gọi từ phiên đăng nhập.
+- **FR-006** Dữ liệu seed đủ để thấy đủ 5 trang Highlight, ít nhất 3 hashtag và 3 phòng ban khác nhau cho bộ lọc, ít nhất 10 hộp quà đã mở, Sunner có mã phòng ban và danh hiệu, và một ngày đặc biệt mẫu cố định của F006 [INFERRED].
+- **FR-007** Ràng buộc ở DB: nội dung Kudos, tên Sunner, tên hashtag không trống; email Sunner duy nhất; người gửi khác người nhận (D005); tên quà VN không trống. Dòng vi phạm bị DB từ chối.
+
+### Navigation (1xx)
+
+- **FR-101** Màn Kudos là tab Kudos của lớp vỏ; tab, nút nổi "S", ABOUT KUDOS và hai "Chi tiết" (Home, Awards) đều mở tab này ở đầu trang, giữ nguyên bộ lọc đang chọn và trang carousel Highlight (toast đang hiện, nếu có, vẫn tự mất theo thời gian của nó).
+- **FR-102** Rời tab Kudos rồi quay lại bằng thanh tab dưới thì giữ vị trí cuộn, bộ lọc và trang carousel cho tới khi phiên kết thúc (đăng xuất, bấm OK ở hộp thoại phiên hết hạn) hoặc app khởi động lại.
+
+### Màn Kudos (2xx)
+
+- **FR-201** Đầu màn có banner "Hệ thống ghi nhận và cảm ơn" với logo KUDOS và ô "Hôm nay, bạn muốn gửi kudos đến ai?" (hiện "Sắp ra mắt" khi bấm); màn không có nút nổi.
+- **FR-202** Lần mở tab đầu tiên trong phiên tải dữ liệu, hiện spinner trong lúc tải, cho kéo để làm mới; đăng xuất, bấm OK ở hộp thoại phiên hết hạn hoặc khởi động lại app thì xoá dữ liệu, bộ lọc và trang carousel.
+- **FR-203** Highlight, Spotlight, chỉ số cá nhân kèm quà, 3 Kudos mới nhất và danh sách lọc tải độc lập; khối lỗi báo lỗi trong vùng của mình, mọi khối lỗi chung một popup "Đóng"/"Thử lại", Thử lại chỉ tải lại khối đang lỗi, sau "Đóng" vùng khối đó hiện "Kéo xuống để tải lại".
+- **FR-204** Khi không có Kudos nào (kể cả do bộ lọc), Highlight và 3 Kudos mới nhất hiện "Hiện tại chưa có Kudos nào." trong vùng của mình; đây không phải lỗi.
+
+### Highlight (21x)
+
+- **FR-210** Highlight là carousel ngang tối đa 5 thẻ, thẻ giữa nổi bật, có chỉ báo trang "n/m" và nút trước, sau (vô hiệu ở thẻ đầu, thẻ cuối); vuốt ngang cũng chuyển thẻ.
+- **FR-211** Mỗi thẻ hiện người gửi và người nhận (tên, mã phòng ban, sao, chip danh hiệu), thời gian, tiêu đề, nội dung, hashtag, số tim, nút tim (F006) và nút Copy Link.
+- **FR-212** Thời gian trên thẻ theo dạng "HH:mm - MM/DD/YYYY" giờ địa phương của máy, ví dụ "10:00 - 10/30/2025".
+- **FR-213** Người gửi và người nhận có 1, 2, 3 sao khi số Kudos đã nhận từ 10, 20, 50; dưới 10 thì không hiện sao.
+- **FR-214** Ảnh đại diện là chữ cái đầu của tên trên nền tròn (chưa tải ảnh).
+- **FR-215** Có ít hơn 5 Kudos (kể cả sau khi lọc) thì hiện đúng số thẻ đó và chỉ báo "n/m" theo số thẻ thật; không có thẻ nào thì xem FR-204.
+
+### Spotlight (22x)
+
+- **FR-220** Spotlight hiện tiêu đề "SPOTLIGHT BOARD", tổng số Kudos (toàn bộ, không theo bộ lọc) và tên người nhận Kudos trong một khung.
+- **FR-221** Tên được bày theo bố cục cố định tính từ id, nên cùng dữ liệu thì cùng vị trí ở mọi lần tải.
+- **FR-222** Kéo để dịch bảng khi đã phóng, chụm để thu phóng trong khoảng 1x tới 4x, nhấn đúp để về 1x; ở 1x bảng không chặn cuộn dọc cả màn.
+- **FR-223** Dòng "08:30PM X đã nhận được một Kudos mới" lấy từ Kudos mới nhất của toàn hệ thống; chưa có Kudos nào thì ẩn dòng.
+- **FR-224** Ô tìm Sunner trên Spotlight chỉ hiện "Sắp ra mắt" khi bấm.
+- **FR-225** Bộ lọc không tác động Spotlight, chỉ số cá nhân và danh sách quà.
+
+### Chỉ số cá nhân và quà (23x)
+
+- **FR-230** Khu thống kê hiện số Kudos đã nhận, số Kudos đã gửi, số tim nhận được, số Secret Box đã mở và chưa mở của chính người đăng nhập.
+- **FR-231** Tài khoản khớp một Sunner theo email phía server; không khớp thì mọi số bằng 0 và không báo lỗi.
+- **FR-232** "Số tim bạn nhận được" là tổng trọng số tim trên các Kudos mình đã gửi.
+- **FR-233** Huy hiệu "x2" nằm trong khu thống kê, cạnh "Số tim bạn nhận được", và hiện khi cờ `is_special_day` của dòng chỉ số bằng đúng (máy chủ tính theo Asia/Ho_Chi_Minh; luật ngày đặc biệt thuộc F006).
+- **FR-234** Danh sách "10 SUNNER NHẬN QUÀ MỚI NHẤT" hiện tên, chữ cái đầu và tên quà theo ngôn ngữ của 10 hộp quà mở gần nhất, mới nhất trước; chưa có hộp nào mở thì giữ tiêu đề và hiện "Chưa có dữ liệu".
+- **FR-235** Nút "Mở quà" hiện "Sắp ra mắt" khi bấm; khi số Secret Box chưa mở bằng 0 thì nút vô hiệu (màu vô hiệu của Material3, đã chấp nhận ở clarifications.md RP3) và bấm không làm gì.
+
+### 3 Kudos mới nhất (24x)
+
+- **FR-240** Hiện tối đa 3 Kudos mới nhất, theo bộ lọc đang chọn, cùng kiểu thẻ với Highlight, dưới tiêu đề "ALL KUDOS".
+- **FR-241** Nút "View all Kudos" chỉ hiện "Sắp ra mắt" cho tới khi có màn All Kudos.
+
+### Bộ lọc (25x)
+
+- **FR-250** Hai nút "Hashtag" và "Phòng ban" mở dropdown theo thiết kế dropdown hashtag của iOS (V5GRjAdJyb); mục đang chọn được tô sáng.
+- **FR-251** Dropdown liệt kê hashtag và phòng ban có trong DB; chọn một mục thì lọc, bấm lại đúng mục đang chọn thì bỏ lọc.
+- **FR-252** Hashtag và Phòng ban (phòng ban của người nhận) kết hợp bằng AND, áp cho Highlight và 3 Kudos mới nhất; đổi bộ lọc thì carousel về trang 1.
+- **FR-253** Bấm một hashtag trên thẻ cũng đặt bộ lọc hashtag đó.
+- **FR-254** Dropdown đang mở thì Back hệ thống chỉ đóng dropdown, không đổi bộ lọc và không rời tab.
+
+### Copy Link (26x)
+
+- **FR-260** Nút Copy Link chép "tiền tố cấu hình + /kudos/ + id Kudos" vào clipboard.
+- **FR-261** Luôn hiện toast "Link copied — ready to share!" (VN/EN/JA), kể cả khi Android 13+ đã hiện khung xác nhận của hệ thống.
+
+### Interaction (4xx)
+
+- **FR-401** Đổi ngôn ngữ thì mọi chữ trên màn (nhãn, toast, tên quà) đổi ngay không tải lại; thiếu bản dịch thì lùi về VN. Riêng tiêu đề khối "HIGHLIGHT KUDOS", "SPOTLIGHT BOARD", "ALL KUDOS", nút "View all Kudos" và nhãn nút lọc "Hashtag" luôn tiếng Anh ở cả ba ngôn ngữ; tên, mã phòng ban, chip danh hiệu và hashtag giữ nguyên văn.
+- **FR-402** Bấm người gửi, người nhận, thẻ, "Xem chi tiết", ô gửi Kudos, ô tìm Sunner, "Mở quà" hoặc "View all Kudos" chỉ hiện "Sắp ra mắt" và không rời màn.
+
+### Security (6xx)
+
+- **FR-601** Chỉ người đã đăng nhập đọc được dữ liệu Kudos, và chỉ qua các khung nhìn không bao giờ trả `email` Sunner và không cho biết ai đã tim; người chưa đăng nhập bị từ chối; app không ghi vào bảng của F005 và không đọc trực tiếp bảng Sunner.
+- **FR-602** Khi máy chủ trả 401 và phiên bị xác nhận là hết hạn thì không hiện popup lỗi, hộp thoại phiên hết hạn của F001 xử lý.
+- **FR-603** Chỉ số cá nhân chỉ trả dữ liệu của chính người đang đăng nhập, không đọc được chỉ số của người khác.
+
+## 5. Business Rules
+
+- Highlight xếp theo số người đã tim giảm dần; hoà thì Kudos mới hơn trước, rồi theo id; lấy tối đa 5; trọng số x2 không ảnh hưởng thứ hạng (BR-001)
+- 3 Kudos mới nhất xếp theo thời điểm tạo giảm dần, hoà thì theo id, và giới hạn 3 dòng ngay trong truy vấn (BR-002)
+- Bộ lọc kết hợp bằng AND, phòng ban là của người nhận, chỉ áp cho Highlight và 3 Kudos mới nhất, bấm lại mục đang chọn thì bỏ lọc, đổi lọc thì carousel về trang 1 (BR-003)
+- Thời gian trên thẻ hiện "HH:mm - MM/DD/YYYY" theo giờ địa phương của máy, không đổi theo ngôn ngữ (BR-004)
+- Số sao theo số Kudos đã nhận: từ 10 thì 1 sao, từ 20 thì 2 sao, từ 50 thì 3 sao, dưới 10 thì không sao (BR-005)
+- Chỉ số cá nhân tính cho Sunner khớp email của tài khoản; không khớp thì mọi số bằng 0 và không phải lỗi (BR-006)
+- "Số tim bạn nhận được" là tổng trọng số tim trên Kudos mình gửi, khác với số người tim hiện trên thẻ (BR-007)
+- Số Secret Box đã mở là số hộp có thời điểm mở, chưa mở là số hộp chưa có; danh sách quà là 10 hộp mở gần nhất của mọi Sunner (BR-008)
+- Vị trí tên trên Spotlight chỉ phụ thuộc id nên ổn định giữa các lần tải (BR-009)
+- Đường dẫn chia sẻ là tiền tố cấu hình, "/kudos/", id Kudos; chép xong luôn hiện toast xác nhận (BR-010)
+- Dữ liệu của F005 chỉ đọc: người đã đăng nhập đọc được qua các khung nhìn (không `email`, tim chỉ là số đếm), người chưa đăng nhập bị từ chối, app không ghi (BR-011)
+- Mỗi khối hiện spinner khi tải, nội dung khi có dữ liệu, "Hiện tại chưa có Kudos nào." khi rỗng (Highlight, 3 Kudos mới nhất), vùng trống khi lỗi (kèm gợi ý "Kéo xuống để tải lại" sau khi đóng popup), nội dung cũ khi làm mới, không hiện gì thêm khi 401 (DEC-001)
+- Thẻ Kudos ẩn sao khi dưới 10 Kudos nhận, ẩn chip danh hiệu khi Sunner không có danh hiệu, ẩn hàng hashtag khi không có hashtag, ảnh đại diện luôn là chữ cái đầu (DEC-002)
+- Khu thống kê hiện 0 cho mọi số khi tài khoản không khớp Sunner, chỉ hiện huy hiệu "x2" khi hôm nay là ngày đặc biệt, và hiện "Chưa có dữ liệu" khi chưa có hộp quà nào được mở (DEC-003)
+- Việc tải của từng khối đi qua: chưa tải, đang tải, có dữ liệu, rỗng, lỗi, lỗi đã đóng popup, đang làm mới, làm mới lỗi, phiên bị từ chối; từ lỗi chỉ tải lại bằng "Thử lại" hoặc kéo để làm mới, đã có dữ liệu thì dữ liệu cũ luôn được giữ (SM-001)
+- Bảng Spotlight có hai trạng thái nhìn: mặc định 1x, và đã phóng (tới 4x); chụm phóng đi sang đã phóng, nhấn đúp hoặc thu về 1x thì về mặc định (SM-002)
+
+## 6. Screens
+
+| Screen Name | SCR### | What User Sees | What User Can Do |
+|-------------|--------|-----------------|-------------------|
+| Kudos (màn mới, F005 sở hữu khung màn) | SCR005_Kudos | Header chung, banner "Hệ thống ghi nhận và cảm ơn", ô gửi Kudos, khối HIGHLIGHT KUDOS (hai nút lọc, carousel, "n/m"), SPOTLIGHT BOARD (tổng Kudos, tên, dòng Kudos mới nhất, ô tìm), ALL KUDOS (khu thống kê kèm huy hiệu x2, "Mở quà", 10 Sunner nhận quà, 3 Kudos mới nhất, "View all Kudos"), thanh tab dưới; hoặc spinner, vùng trống kèm "Kéo xuống để tải lại", "Hiện tại chưa có Kudos nào." | Vuốt carousel hoặc bấm nút trước, sau; chọn lọc Hashtag, Phòng ban và bấm hashtag trên thẻ; kéo, chụm, nhấn đúp Spotlight; bấm Copy Link; kéo để làm mới; bấm các nút chưa có màn thì thấy "Sắp ra mắt"; đổi ngôn ngữ ở header; nút tim trên thẻ do F006 |
+
+Màn theo thiết kế MoMorph [iOS] Sun*Kudos (fO0Kt19sZZ) và dropdown hashtag (V5GRjAdJyb); hành vi bổ sung từ spec web (MaZUn5xHXZ). Mô tả hầu hết hạng mục iOS để trống nên phần lớn hành vi dựa vào clarifications và spec web. Không mô tả giá trị hình ảnh ở đây; so khớp hình ảnh với Figma do tester thực hiện.
+
+### User Journey
+
+1. Sunner bấm tab Kudos (hoặc nút nổi "S", ABOUT KUDOS, "Chi tiết" trên Home hoặc Awards); màn mở ở đầu trang (giữ bộ lọc và trang carousel đã chọn), lần đầu trong phiên thì mỗi khối hiện spinner rồi nội dung.
+2. Sunner thấy banner, rồi khối HIGHLIGHT KUDOS với carousel 5 Kudos nhiều tim nhất; vuốt hoặc bấm nút sau để sang thẻ kế, chỉ báo đổi từ "1/5" sang "2/5".
+3. Sunner bấm nút "Hashtag", chọn một hashtag; carousel về thẻ 1 và chỉ còn Kudos có hashtag đó, 3 Kudos mới nhất ở cuối màn cũng thu hẹp theo. Chọn thêm "Phòng ban" thì lọc cả hai (AND). Bấm lại mục đang chọn thì bỏ lọc.
+4. Sunner cuộn tới SPOTLIGHT BOARD, thấy tổng Kudos và tên người nhận; chụm để phóng, kéo để dịch, nhấn đúp để về 1x; đọc dòng "08:30PM X đã nhận được một Kudos mới".
+5. Sunner cuộn xuống khu thống kê, thấy số Kudos nhận và gửi, số tim nhận được kèm huy hiệu x2 nếu hôm nay là ngày đặc biệt, Secret Box đã mở và chưa mở, rồi 10 Sunner nhận quà mới nhất (chưa có hộp nào mở thì thấy "Chưa có dữ liệu"); bấm "Mở quà" thì thấy "Sắp ra mắt".
+6. Sunner xem 3 Kudos mới nhất, bấm Copy Link trên một thẻ; thấy toast "Link copied — ready to share!"; bấm "View all Kudos" thì thấy "Sắp ra mắt".
+7. Sunner sang tab khác rồi quay lại: màn giữ vị trí cuộn, bộ lọc và trang carousel; đăng xuất, bấm OK ở hộp thoại phiên hết hạn hoặc mở lại app thì mọi thứ về trạng thái chưa tải.
+8. Nếu một khối tải lỗi, popup "Đóng"/"Thử lại" hiện; "Thử lại" chỉ tải lại khối lỗi, "Đóng" để vùng khối đó trống kèm "Kéo xuống để tải lại" và Sunner kéo xuống để tải lại.
+
+## 7. User Stories
+
+### US001_SeeKudosBoardState — Thấy trạng thái tải của màn Kudos
+
+**Actor:** Sunner đã đăng nhập
+**Goal:** Biết mỗi khối của màn đang tải, đã có nội dung, rỗng hay lỗi, và tải lại được.
+**Business value:** Sunner không bị kẹt trước một màn trống mà không biết lý do hay cách tải lại.
+
+**Acceptance Criteria:**
+- [ ] Mở tab Kudos lần đầu trong phiên thì mỗi khối hiện spinner rồi nội dung
+- [ ] Một khối lỗi thì chỉ vùng khối đó trống, các khối còn lại vẫn hiện; popup chung có "Đóng" và "Thử lại"
+- [ ] "Thử lại" chỉ tải lại khối lỗi; "Đóng" để vùng khối đó hiện "Kéo xuống để tải lại"
+- [ ] Không có Kudos nào thì hiện "Hiện tại chưa có Kudos nào." và không có popup
+- [ ] Kéo để làm mới tải lại các khối mà vẫn giữ nội dung cũ trong lúc tải
+- [ ] Phiên bị từ chối (401) thì không có popup lỗi; hộp thoại phiên hết hạn của F001 hiện lên
+
+### US002_BrowseHighlightKudos — Xem Highlight Kudos
+
+**Actor:** Sunner đã đăng nhập
+**Goal:** Xem 5 Kudos được yêu thích nhất và đọc từng thẻ.
+**Business value:** Những lời ghi nhận nổi bật được nhiều người biết tới, khuyến khích văn hoá cảm ơn.
+
+**Acceptance Criteria:**
+- [ ] Carousel có tối đa 5 thẻ theo thứ tự số tim giảm dần, hoà thì mới hơn trước
+- [ ] Chỉ báo "n/m" đổi theo thẻ đang xem; nút trước vô hiệu ở thẻ đầu, nút sau vô hiệu ở thẻ cuối
+- [ ] Thẻ hiện người gửi, người nhận kèm mã phòng ban, số sao và chip danh hiệu, thời gian "HH:mm - MM/DD/YYYY", tiêu đề, nội dung, hashtag, số tim
+- [ ] Bấm người gửi, người nhận hoặc thẻ thì thấy "Sắp ra mắt"
+
+### US003_ExploreSpotlightBoard — Khám phá Spotlight board
+
+**Actor:** Sunner đã đăng nhập
+**Goal:** Xem tổng Kudos, tên những người đã nhận Kudos và Kudos mới nhất trên một bảng kéo, thu phóng được.
+**Business value:** Cho thấy quy mô và nhịp độ ghi nhận của cả công ty.
+
+**Acceptance Criteria:**
+- [ ] Bảng hiện tổng số Kudos và tên người nhận ở vị trí không đổi giữa các lần tải
+- [ ] Chụm để phóng tới 4x, kéo để dịch khi đã phóng, nhấn đúp để về 1x
+- [ ] Ở 1x vuốt dọc vẫn cuộn cả màn
+- [ ] Dòng "08:30PM X đã nhận được một Kudos mới" theo Kudos mới nhất; ô tìm Sunner hiện "Sắp ra mắt"
+
+### US004_SeePersonalKudosStats — Xem chỉ số cá nhân và người nhận quà
+
+**Actor:** Sunner đã đăng nhập
+**Goal:** Xem mình đã nhận, gửi bao nhiêu Kudos, được bao nhiêu tim, có bao nhiêu Secret Box, và ai vừa nhận quà.
+**Business value:** Sunner thấy đóng góp của mình được ghi nhận bằng con số cụ thể.
+
+**Acceptance Criteria:**
+- [ ] Hiện số Kudos nhận, Kudos gửi, số tim nhận được (tổng trọng số), Secret Box đã mở và chưa mở
+- [ ] Tài khoản không khớp Sunner nào thì mọi số hiện 0, không lỗi
+- [ ] Huy hiệu "x2" chỉ hiện khi hôm nay là ngày đặc biệt
+- [ ] Danh sách có tối đa 10 Sunner nhận quà mở gần nhất, tên quà theo ngôn ngữ; chưa có hộp nào mở thì hiện "Chưa có dữ liệu"; "Mở quà" hiện "Sắp ra mắt"
+
+### US005_SeeNewestKudos — Xem 3 Kudos mới nhất
+
+**Actor:** Sunner đã đăng nhập
+**Goal:** Đọc 3 Kudos mới nhất và biết còn nhiều hơn nữa.
+**Business value:** Sunner theo dõi được những lời cảm ơn vừa mới gửi.
+
+**Acceptance Criteria:**
+- [ ] Hiện tối đa 3 Kudos mới nhất, theo bộ lọc đang chọn
+- [ ] "View all Kudos" hiện "Sắp ra mắt"
+
+### US006_FilterKudos — Lọc Kudos theo hashtag và phòng ban
+
+**Actor:** Sunner đã đăng nhập
+**Goal:** Thu hẹp Highlight và 3 Kudos mới nhất theo hashtag hoặc phòng ban người nhận.
+**Business value:** Sunner tìm nhanh những Kudos mình quan tâm.
+
+**Acceptance Criteria:**
+- [ ] Chọn hashtag hoặc phòng ban thì Highlight và 3 Kudos mới nhất thu hẹp theo (AND khi chọn cả hai), Spotlight và chỉ số không đổi
+- [ ] Bấm lại mục đang chọn thì bỏ lọc; đổi lọc thì carousel về trang 1
+- [ ] Bấm một hashtag trên thẻ thì đặt lọc hashtag đó
+- [ ] Dropdown đang mở thì Back chỉ đóng dropdown
+
+### US007_CopyKudosLink — Chép link một Kudos
+
+**Actor:** Sunner đã đăng nhập
+**Goal:** Chép đường dẫn của một Kudos để gửi cho người khác.
+**Business value:** Việc chia sẻ một lời ghi nhận chỉ mất một lần bấm.
+
+**Acceptance Criteria:**
+- [ ] Bấm Copy Link thì clipboard chứa "tiền tố cấu hình + /kudos/ + id"
+- [ ] Luôn hiện toast "Link copied — ready to share!" bằng ngôn ngữ đang chọn
+
+### US008_TryUnbuiltAction — Bấm thao tác chưa có màn
+
+**Actor:** Sunner đã đăng nhập
+**Goal:** Biết thao tác mình bấm chưa sẵn sàng thay vì tưởng app bị lỗi.
+**Business value:** Màn không có nút "chết"; người dùng hiểu đó là tính năng sắp tới.
+
+**Acceptance Criteria:**
+- [ ] Bấm ô gửi Kudos, người gửi, người nhận, thẻ, "Xem chi tiết", ô tìm Sunner, "Mở quà", "View all Kudos" đều hiện "Sắp ra mắt"
+- [ ] Màn không đổi, bấm liên tiếp không xếp chồng thông báo
+
+## 8. Scenarios
+
+### US001_SeeKudosBoardState — Happy Path
+
+**Given** Sunner đã đăng nhập và chưa mở tab Kudos trong phiên, **When** bấm tab Kudos, **Then** mỗi khối hiện spinner rồi nội dung của mình.
+
+### US001_SeeKudosBoardState — Error: một khối tải lỗi, đóng popup rồi kéo để làm mới
+
+**Given** khối 3 Kudos mới nhất tải lỗi còn các khối khác thành công, **When** Sunner bấm "Đóng" rồi kéo xuống, **Then** vùng 3 Kudos mới nhất trống kèm "Kéo xuống để tải lại" cho tới khi tải được, các khối còn lại giữ nguyên.
+
+### US001_SeeKudosBoardState — Error: không có Kudos nào
+
+**Given** bảng Kudos rỗng, **When** màn tải xong, **Then** Highlight và 3 Kudos mới nhất hiện "Hiện tại chưa có Kudos nào." và không có popup.
+
+### US001_SeeKudosBoardState — Error: phiên hết hạn
+
+**Given** máy chủ trả 401 và phiên bị xác nhận hết hạn, **When** màn đang tải, **Then** không có popup lỗi và hộp thoại phiên hết hạn của F001 hiện lên.
+
+### US002_BrowseHighlightKudos — Happy Path
+
+**Given** DB có từ 5 Kudos, **When** Sunner mở màn, **Then** carousel hiện "1/5", đúng 5 thẻ theo số tim giảm dần; bấm nút sau thì sang thẻ 2 và chỉ báo thành "2/5".
+
+### US002_BrowseHighlightKudos — Error: chỉ có 3 Kudos
+
+**Given** DB chỉ có 3 Kudos, **When** Sunner mở màn, **Then** carousel hiện 3 thẻ với chỉ báo "1/3" và nút sau vô hiệu ở thẻ thứ 3.
+
+### US003_ExploreSpotlightBoard — Happy Path
+
+**Given** bảng đã hiện ở 1x, **When** Sunner chụm hai ngón để phóng rồi kéo, **Then** bảng phóng và dịch theo; nhấn đúp thì về 1x.
+
+### US003_ExploreSpotlightBoard — Error: chưa có Kudos nào
+
+**Given** chưa có Kudos nào, **When** Sunner mở màn, **Then** bảng hiện tổng 0 và không có tên, dòng "đã nhận được một Kudos mới" ẩn.
+
+### US004_SeePersonalKudosStats — Happy Path
+
+**Given** email tài khoản khớp một Sunner đã nhận 12 Kudos, **When** Sunner mở màn, **Then** số Kudos nhận hiện 12 cùng các số khác của Sunner đó.
+
+### US004_SeePersonalKudosStats — Error: tài khoản không khớp Sunner nào
+
+**Given** email tài khoản không có trong bảng Sunner, **When** Sunner mở màn, **Then** mọi số cá nhân hiện 0 và không có popup lỗi; 10 Sunner nhận quà vẫn hiện.
+
+### US004_SeePersonalKudosStats — Error: chưa có hộp quà nào được mở
+
+**Given** chưa có hộp quà nào có thời điểm mở, **When** Sunner mở màn, **Then** tiêu đề "10 SUNNER NHẬN QUÀ MỚI NHẤT" còn đó và hiện "Chưa có dữ liệu" thay cho danh sách, không popup.
+
+### US005_SeeNewestKudos — Happy Path
+
+**Given** DB có hơn 3 Kudos, **When** Sunner mở màn, **Then** hiện đúng 3 Kudos mới nhất; bấm "View all Kudos" thì thấy "Sắp ra mắt".
+
+### US005_SeeNewestKudos — Error: bộ lọc không có kết quả
+
+**Given** Sunner chọn hashtag chưa có Kudos nào, **When** bộ lọc áp dụng, **Then** vùng 3 Kudos mới nhất hiện "Hiện tại chưa có Kudos nào.".
+
+### US006_FilterKudos — Happy Path
+
+**Given** Highlight đang ở trang 3, **When** Sunner chọn hashtag "Dedicated" trong dropdown, **Then** carousel về trang 1 và chỉ còn Kudos có hashtag đó; 3 Kudos mới nhất cũng thu hẹp.
+
+### US006_FilterKudos — Error: bấm lại để bỏ lọc và Back khi dropdown mở
+
+**Given** hashtag "Dedicated" đang được chọn, **When** Sunner mở dropdown rồi bấm lại mục đó, **Then** bộ lọc được bỏ; nếu Sunner bấm Back khi dropdown đang mở thì chỉ dropdown đóng, bộ lọc và tab giữ nguyên.
+
+### US007_CopyKudosLink — Happy Path
+
+**Given** thẻ Kudos có id "k-1" và tiền tố cấu hình "https://host", **When** Sunner bấm Copy Link, **Then** clipboard chứa "https://host/kudos/k-1" và toast "Link copied — ready to share!" hiện.
+
+### US007_CopyKudosLink — Error: toast đang hiện khi bấm tiếp
+
+**Given** toast "Sắp ra mắt" đang hiện, **When** Sunner bấm Copy Link, **Then** link vẫn được chép và toast xác nhận Copy Link vẫn hiện (không bị bỏ rơi).
+
+### US008_TryUnbuiltAction — Happy Path
+
+**Given** Sunner đang xem màn Kudos, **When** bấm "Mở quà", **Then** toast "Sắp ra mắt" hiện và màn không đổi.
+
+### US008_TryUnbuiltAction — Error: bấm liên tiếp
+
+**Given** toast "Sắp ra mắt" đang hiện, **When** Sunner bấm tiếp ô gửi Kudos, **Then** không xếp thêm toast chồng lên nhau.
+
+## 9. Edge Cases
+
+| Scenario | What Happens | User-Facing Message |
+|----------|--------------|----------------------|
+| Một khối tải lỗi, các khối khác thành công | Chỉ vùng khối lỗi trống; popup chung hiện; Thử lại chỉ tải lại khối lỗi | "Không tải được dữ liệu. Vui lòng thử lại." kèm "Đóng" và "Thử lại" |
+| Đóng popup lỗi khi khối chưa có dữ liệu | Popup tắt; vùng khối đó trống | "Kéo xuống để tải lại" |
+| Kéo để làm mới lỗi khi đã có dữ liệu | Giữ nội dung cũ; popup chung hiện; sau Đóng vẫn là nội dung cũ, không vùng trống | "Không tải được dữ liệu. Vui lòng thử lại." |
+| Bảng Kudos rỗng hoặc bộ lọc không có kết quả | Highlight và 3 Kudos mới nhất hiện trạng thái rỗng, không popup; Spotlight và chỉ số vẫn hiện | "Hiện tại chưa có Kudos nào." |
+| Có ít hơn 5 Kudos trong Highlight | Carousel hiện đúng số thẻ, chỉ báo "n/m" theo số thẻ thật | "None — silent handling" |
+| Đổi bộ lọc trong lúc Highlight đang tải lại | Kết quả của bộ lọc cũ bị bỏ, chỉ kết quả bộ lọc mới được hiện | "None — silent handling" |
+| Tài khoản không khớp Sunner nào | Mọi số cá nhân bằng 0, không lỗi; các khối khác bình thường | "None — silent handling" |
+| Người nhận có đúng 9 hoặc 10 Kudos | 9 thì không sao, 10 thì 1 sao (tương tự 19/20, 49/50) | "None — silent handling" |
+| Chưa có hộp quà nào được mở | Giữ tiêu đề danh sách quà, hiện "Chưa có dữ liệu"; không popup | "Chưa có dữ liệu" |
+| Sunner không có danh hiệu | Ẩn chip danh hiệu; mã phòng ban và sao vẫn hiện | "None — silent handling" |
+| Gọi thẳng máy chủ để đọc hồ sơ Sunner hoặc tim của người khác | Máy chủ từ chối hoặc chỉ trả dòng của chính mình; không khung nhìn nào có `email` | "None — chỉ xảy ra ngoài app" |
+| Kudos không có hashtag | Ẩn hàng hashtag trên thẻ; Kudos đó không xuất hiện khi lọc theo bất kỳ hashtag | "None — silent handling" |
+| Bấm Copy Link trong lúc toast khác đang hiện | Link vẫn được chép, toast xác nhận hiện (không bị bỏ qua) | "Link copied — ready to share!" |
+| Android 13+ hiện khung xác nhận clipboard của hệ thống | Toast của app vẫn hiện (chấp nhận trùng) | "Link copied — ready to share!" |
+| Chụm phóng hoặc kéo Spotlight khi ở 1x | Cuộn dọc cả màn vẫn hoạt động; chỉ khi đã phóng thì kéo mới dịch bảng | "None — silent handling" |
+| Rời tab Kudos rồi quay lại | Giữ vị trí cuộn, bộ lọc, trang carousel; không tải lại | "None — silent handling" |
+| Máy chủ trả 401 lúc tải | Phiên xác nhận bị từ chối: không popup, F001 hiện hộp thoại phiên hết hạn | Hộp thoại phiên hết hạn của F001 |
+| Sunner chưa đăng nhập đọc dữ liệu | DB trả 0 dòng (không lỗi) | "None — silent handling" |
+| Tên Sunner rất dài hoặc chữ EN/JA dài hơn VN | Tên bị cắt gọn trên thẻ, bố cục không vỡ | "None — silent handling" |
+
+## 10. Edge Behaviours to Verify
+
+- **FR-001** → Sau khi dựng DB, các bảng Kudos, Sunner, hashtag, bảng nối, Secret Box và khung nhìn đọc đều tồn tại, có dữ liệu seed
+- **FR-005** → Thẻ Kudos có đủ người gửi, người nhận, phòng ban, số Kudos đã nhận, hashtag, số tim trong một lần đọc
+- **FR-007** → Thêm Kudos có nội dung trống hoặc người gửi trùng người nhận bị DB từ chối
+- **FR-101** → Từ Home bấm nút nổi "S" hoặc "Chi tiết" của khối Kudos thì tab Kudos mở ở đầu trang
+- **FR-102** → Chọn hashtag, sang tab khác rồi quay lại: bộ lọc và vị trí cuộn còn nguyên
+- **FR-203** → Làm một khối lỗi thì chỉ khối đó trống và popup có Đóng, Thử lại; Thử lại không tải lại khối đã thành công
+- **FR-210** → Chỉ báo "n/m" đổi theo thẻ; nút trước vô hiệu ở thẻ đầu, nút sau vô hiệu ở thẻ cuối
+- **FR-212** → Một Kudos tạo lúc 10:00 ngày 30/10/2025 hiện "10:00 - 10/30/2025" ở múi giờ máy
+- **FR-213** → Người nhận có 9, 10, 19, 20, 49, 50 Kudos hiện 0, 1, 1, 2, 2, 3 sao
+- **FR-221** → Tải lại màn hai lần với cùng dữ liệu thì tên Spotlight ở cùng vị trí
+- **FR-222** → Ở 1x vuốt dọc cuộn cả màn; phóng rồi kéo thì bảng dịch; nhấn đúp về 1x
+- **FR-231** → Đăng nhập bằng tài khoản không có trong bảng Sunner thì mọi số cá nhân bằng 0
+- **FR-232** → Số tim nhận được bằng tổng trọng số, khác số người tim hiện trên thẻ
+- **FR-234** → Danh sách quà có đúng 10 dòng, mở gần nhất trước, tên quà đổi theo ngôn ngữ; chưa có hộp nào mở thì thấy "Chưa có dữ liệu"
+- **FR-252** → Chọn cả hashtag và phòng ban thì chỉ còn Kudos thoả cả hai; đổi lọc thì carousel về "1/m"
+- **FR-254** → Mở dropdown rồi bấm Back: chỉ dropdown đóng
+- **FR-261** → Bấm Copy Link luôn thấy toast, kể cả trên Android 13 trở lên
+- **FR-402** → Mọi nút chưa có màn đều hiện "Sắp ra mắt" và không rời màn
+- **FR-601** → Người chưa đăng nhập bị từ chối; người đã đăng nhập không đọc được `email` Sunner hay dòng tim của người khác (không bảng nào, không khung nhìn nào trả ra); app không ghi được vào bảng của F005
+
+## 11. Risks & Known Issues
+
+| ID | Type | Description | Impact | Status |
+|----|------|--------------|--------|--------|
+| RISK-01 | risk | Dữ liệu thiết kế nhập từ MoMorph V1, chưa đối chiếu lại với Figma, không có PNG (chỉ SVG), và hầu hết mô tả hạng mục iOS để trống | Chữ, bố cục hoặc hành vi có thể lệch thiết kế mới nhất; tester so khớp ảnh yếu hơn Awards | [UNVERIFIED] |
+| RISK-02 | risk | Bản EN/JA của chuỗi Kudos (khoảng 40 khoá, lần đầu dùng số nhiều) và tên quà do agent soạn, chưa có người bản ngữ duyệt | Người dùng EN/JA có thể thấy câu chữ chưa tự nhiên | [UNVERIFIED] |
+| RISK-03 | risk | Khối thống kê và 10 Sunner nhận quà dựa trên dữ liệu seed theo tên Figma; không có dữ liệu thật hay quy tắc nghiệp vụ cho Secret Box | Số liệu chỉ có ý nghĩa với dữ liệu seed | [INFERRED] |
+| RISK-04 | risk | Spotlight kéo, thu phóng nằm trong màn cuộn dọc; cử chỉ có thể tranh nhau ở một số máy | Người dùng có thể thấy bảng không phản hồi hoặc màn giật | [INFERRED] |
+| RISK-05 | risk | Thứ hạng Highlight tính theo số người tim; vào ngày đặc biệt trọng số x2 không đổi thứ hạng nên số trên thẻ và "Số tim bạn nhận được" có thể khác nhau | Người dùng có thể thắc mắc vì hai con số tim khác nhau | [EXPECTED] (đã chốt trong clarifications) |
+| RISK-06 | risk | Bảng tim đầu tiên là bảng ghi và chính sách theo từng người dùng đầu tiên của app; email Google khớp email seed là đủ để khớp hồ sơ Sunner (không có giới hạn tên miền) | Ai có tài khoản Google trùng email seed đều thấy chỉ số của hồ sơ đó; cần chốt việc phân quyền theo từng người dùng (xem D018 và F006) | [UNVERIFIED] |
+| RISK-07 | risk | Android 13+ tự hiện khung xác nhận clipboard nên toast của app bị trùng | Người dùng thấy hai thông báo cho một lần chép | [EXPECTED] (đã chấp nhận) |
+| RISK-08 | risk | Khung nhìn chạy bằng quyền chủ sở hữu bỏ qua RLS của bảng gốc (D019): thêm nhầm cột `email` hay `user_id` vào khung nhìn là lộ dữ liệu | Lộ email Sunner hoặc ai đã tim gì cho mọi tài khoản đăng nhập | [EXPECTED] (pgTAP kiểm danh sách cột và quyền đọc bảng gốc) |
+
+## 12. Dependencies
+
+| Dependency | Type | Why this feature needs it | Evidence |
+|------------|------|-----------------------------|----------|
+| F001_SunnerAuthentication | feature | Giữ lớp vỏ có tab Kudos, Back, vị trí cuộn trong phiên, đặt lại khi đăng xuất, kiểm tra phiên và hộp thoại phiên hết hạn khi 401, chỗ hiện toast chung cho "Sắp ra mắt" và Copy Link (toast mới thay toast đang hiện, cùng chữ bỏ qua) | FR-101, FR-102, FR-402, FR-602, FR-261 |
+| F002_DisplayLanguage | feature | Ngôn ngữ đang chọn, chuỗi VN/EN/JA của màn Kudos, ô chọn ngôn ngữ trên header | FR-401, FR-211 |
+| F003_HomeEventOverview | feature | Header chung, thanh tab dưới, kiểu spinner, popup lỗi và gợi ý tải lại dùng lại; nút nổi "S", ABOUT KUDOS, "Chi tiết" trên Home là lối vào | FR-101, FR-203, FR-201 |
+| F004_AwardCatalog | feature | "Chi tiết" của khối Kudos trên Awards là một lối vào | FR-101 |
+| F006_KudosHeart | feature | Bảng tim và ngày đặc biệt mà khung nhìn đọc số tim, "mình đã tim", "Kudos do mình gửi", "Số tim bạn nhận được" và cờ `is_special_day` cần; nút tim trên thẻ | FR-005, FR-211, FR-232, FR-233 |
+| Supabase local stack | infrastructure | Lưu các bảng, khung nhìn, chính sách đọc và dữ liệu seed | FR-001, FR-005, FR-601 |
+| Cấu hình tiền tố đường dẫn chia sẻ | config | Host thật được cung cấp sau; cần để ghép đường dẫn Copy Link | FR-260, BR-010 |
+| Tên Sunner, Kudos mẫu và quà từ Figma | data | Nguồn dữ liệu seed cho Sunner, Kudos, hashtag, Secret Box | FR-002, FR-006 |
+| Biểu tượng và ảnh của màn Kudos (tim, copy, sao, logo KUDOS, banner) | data | Chưa có trong app, cần xuất từ Figma | FR-201, FR-211 |
+
+## 13. Configuration
+
+```text
+HIGHLIGHT_MAX_CARDS = 5            # số Kudos tối đa trong carousel Highlight (BR-001)
+NEWEST_KUDOS_COUNT = 3             # số Kudos mới nhất hiện cuối màn (BR-002)
+GIFT_RECIPIENTS_COUNT = 10         # số Sunner nhận quà mới nhất trong danh sách (BR-008)
+SPOTLIGHT_MAX_NAMES = 100          # số tên tối đa trên Spotlight (D004)
+SPOTLIGHT_ZOOM_RANGE = 1x..4x      # khoảng thu phóng của Spotlight (FR-222)
+STAR_THRESHOLDS = 10, 20, 50       # số Kudos nhận để được 1, 2, 3 sao (BR-005)
+CARD_TIME_FORMAT = HH:mm - MM/DD/YYYY   # định dạng thời gian trên thẻ, giờ địa phương (BR-004)
+FALLBACK_LANGUAGE = VN             # ngôn ngữ dùng khi thiếu bản dịch (FR-401)
+```
