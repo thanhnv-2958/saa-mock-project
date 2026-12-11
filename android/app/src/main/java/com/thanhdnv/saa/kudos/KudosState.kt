@@ -13,9 +13,11 @@ import com.thanhdnv.saa.home.isRunning
 data class HeartEntry(val count: Int, val hearted: Boolean, val pending: Boolean)
 
 /**
- * Everything the Kudos tab shows (F005 SM-001 per block), kept for the session: blocks, [filter] (applied to
- * [highlight] and [allKudos] only), the carousel [highlightPage] (0-based) and [hearts] by Kudos id.
- * `KudosState()` is the state of a session that has not opened the tab yet.
+ * Everything the Kudos tab and All Kudos show (F005 SM-001 per block), kept for the session: the tab's blocks,
+ * [filter] (applied to [highlight] and [allKudos] only), the carousel [highlightPage] (0-based) and [hearts] by Kudos
+ * id. [allKudosList] is the paged list of the All Kudos screen (A19) with its own [allKudosTail] (SM-003); it is not
+ * one of the tab's blocks and the filter never applies to it (BR-012). `KudosState()` is the state of a session that
+ * has not opened either yet.
  */
 data class KudosState(
     val highlight: BlockState<List<KudosRecord>> = BlockState.Idle,
@@ -26,13 +28,15 @@ data class KudosState(
     val filter: KudosFilter = KudosFilter(),
     val highlightPage: Int = 0,
     val hearts: Map<String, HeartEntry> = emptyMap(),
+    val allKudosList: BlockState<List<KudosRecord>> = BlockState.Idle,
+    val allKudosTail: AllKudosTail = AllKudosTail.Idle,
 ) {
     internal val blocks: List<BlockState<*>>
         get() = listOf(highlight, allKudos, spotlight, stats, filterOptions)
 
-    /** A read was refused and the session check confirmed it: the F001 dialog owns the screen. */
+    /** A read was refused and the session check confirmed it (tab block or All Kudos): the F001 dialog owns the screen. */
     internal val isSessionRejected: Boolean
-        get() = blocks.any { it is BlockState.SessionRejected }
+        get() = blocks.any { it is BlockState.SessionRejected } || allKudosList is BlockState.SessionRejected
 
     /**
      * One Close / Retry popup for the whole tab: a block failed and none is still loading or refreshing, so a fast
@@ -40,6 +44,10 @@ data class KudosState(
      */
     val showErrorPopup: Boolean
         get() = blocks.any { it is BlockState.Failed } && blocks.none { it.isRunning } && !isSessionRejected
+
+    /** The All Kudos popup: its first page failed. Its own, so the tab's popup never opens for it; never over the F001 dialog. */
+    val showAllKudosErrorPopup: Boolean
+        get() = allKudosList is BlockState.Failed && !isSessionRejected
 
     /** The pull-to-refresh indicator: some block reloads behind data already on screen. */
     val isRefreshing: Boolean
@@ -50,11 +58,16 @@ data class KudosState(
 sealed interface KudosEvent {
     /** A heart write or its re-read failed, a refused token included (F006 FR-604): the heart is back as it was. */
     data object HeartFailed : KudosEvent
+
+    /** A later All Kudos page failed (F005 A20): `AllKudosRoute` shows the load error toast; the Kudos tab ignores it. */
+    data object AllKudosPageFailed : KudosEvent
 }
 
-/** The Kudos as shown in either list, or null when neither list holds it. */
+/** The Kudos as shown in Highlight, the 3 newest or the All Kudos list, or null when none holds it. */
 internal fun KudosState.recordOrNull(kudosId: String): KudosRecord? =
-    highlight.dataOrNull()?.firstOrNull { it.id == kudosId } ?: allKudos.dataOrNull()?.firstOrNull { it.id == kudosId }
+    listOf(highlight, allKudos, allKudosList).firstNotNullOfOrNull { block ->
+        block.dataOrNull()?.firstOrNull { it.id == kudosId }
+    }
 
 /** The server's heart values of this Kudos, nothing pending. */
 internal fun KudosRecord.heartEntry(): HeartEntry = HeartEntry(heartsCount, heartedByMe, pending = false)

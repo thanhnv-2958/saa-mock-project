@@ -46,6 +46,19 @@ internal abstract class KudosViewModelTestBase {
         advanceUntilIdle()
     }
 
+    /** The All Kudos screen was opened (the tap): its first page request is in flight and nothing has answered yet. */
+    protected fun TestScope.allKudosOpenedViewModel(): KudosViewModel = newViewModel().also {
+        it.onAllKudosOpened()
+        advanceUntilIdle()
+    }
+
+    /** All Kudos shows [firstPage] (10 rows by default: a full page, so the tail is idle). */
+    protected fun TestScope.allKudosLoadedViewModel(firstPage: List<KudosRecord> = allKudosRows(0, 10)): KudosViewModel =
+        allKudosOpenedViewModel().also {
+            kudos.allKudosPages.complete(LoadResult.Success(firstPage))
+            advanceUntilIdle()
+        }
+
     /** Answers the oldest request of every block with success. */
     protected fun answerAll(highlight: List<KudosRecord> = highlightCards, newest: List<KudosRecord> = newestCards) {
         kudos.highlight.complete(LoadResult.Success(highlight))
@@ -87,4 +100,9 @@ internal abstract class KudosViewModelTestBase {
             sampleKudosRecord(id = "kudos-4", heartsCount = 0, sentByMe = true),
         )
     }
+}
+
+/** [count] All Kudos rows, newest first, numbered from [from]: ids and times are unique and in feed order. */
+internal fun allKudosRows(from: Int, count: Int): List<KudosRecord> = List(count) {
+    sampleKudosRecord(id = "all-${from + it}", createdAt = sampleKudosTime.minusMinutes((from + it).toLong()))
 }

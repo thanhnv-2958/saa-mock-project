@@ -58,4 +58,7 @@
     <string name="a11y_kudos_stars">%1$d stars</string>
     <string name="a11y_kudos_spotlight_board">Spotlight board, %1$d Kudos</string>
     <string name="a11y_kudos_card_detail">View details of the Kudos for %1$s</string>
+
+    <!-- SCR006 All Kudos: the top-bar back button (the title "All Kudos" is non-translatable). -->
+    <string name="a11y_all_kudos_back">Back</string>
 </resources>

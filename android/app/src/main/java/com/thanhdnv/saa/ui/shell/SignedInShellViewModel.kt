@@ -29,10 +29,12 @@ enum class SelectedTab { Home, Awards, Kudos, Profile }
 
 /**
  * Shell-local UI state. The email and the session-expired dialog come from the root state (single source: the
- * session); this tracks the selected tab, the logout confirmation and an in-flight sign-out.
+ * session); this tracks the selected tab, the logout confirmation and an in-flight sign-out. [allKudosOpen] is the
+ * All Kudos sub-screen of the Kudos tab (F005 A22, DEC-005): the tab stays [SelectedTab.Kudos] while it is true.
  */
 data class SignedInShellUiState(
     val selectedTab: SelectedTab = SelectedTab.Home,
+    val allKudosOpen: Boolean = false,
     val showLogoutConfirm: Boolean = false,
     val isLoggingOut: Boolean = false,
 )
@@ -58,20 +60,30 @@ class SignedInShellViewModel(private val authRepository: AuthRepository) : ViewM
                 .map { it is AuthSessionState.SignedIn || it is AuthSessionState.Rejected }
                 .distinctUntilChanged()
                 .drop(1) // the state this ViewModel was created in, which the default tab already matches
-                .collect { _uiState.update { it.copy(selectedTab = SelectedTab.Home) } }
+                .collect { _uiState.update { it.copy(selectedTab = SelectedTab.Home, allKudosOpen = false) } }
         }
     }
 
-    /** Tab switches never touch the session: the server check runs on foreground only ([onStarted]). */
+    /**
+     * Tab switches never touch the session: the server check runs on foreground only ([onStarted]). Any selection
+     * closes All Kudos: re-tapping Kudos goes back to the tab (FR-104), another tab leaves it.
+     */
     fun onTabSelected(tab: SelectedTab) {
-        _uiState.update { it.copy(selectedTab = tab) }
+        _uiState.update { it.copy(selectedTab = tab, allKudosOpen = false) }
+    }
+
+    /** "View all Kudos" (a tap event, never an effect, so a rotation does not reopen it): All Kudos over the Kudos tab. */
+    fun onOpenAllKudos() {
+        _uiState.update { it.copy(selectedTab = SelectedTab.Kudos, allKudosOpen = true) }
     }
 
     /**
-     * System Back on Awards, Kudos or Profile (DEC-010): back to Home. On Home the shell leaves Back unhandled, so the app
-     * exits.
+     * System Back (and the All Kudos top-bar back) with All Kudos open closes it and stays on Kudos. Otherwise, on
+     * Awards, Kudos or Profile (DEC-010): back to Home. On Home the shell leaves Back unhandled, so the app exits.
      */
-    fun onBack() = onTabSelected(SelectedTab.Home)
+    fun onBack() {
+        if (_uiState.value.allKudosOpen) onTabSelected(SelectedTab.Kudos) else onTabSelected(SelectedTab.Home)
+    }
 
     fun onLogoutClick() {
         if (_uiState.value.isLoggingOut) return

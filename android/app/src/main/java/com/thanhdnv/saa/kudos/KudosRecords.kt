@@ -2,6 +2,8 @@ package com.thanhdnv.saa.kudos
 
 import com.thanhdnv.saa.content.LocalizedText
 import java.time.OffsetDateTime
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 
 /**
  * Sender or receiver of a Kudos as the `kudos_feed` view exposes them: never an email or an auth user id.
@@ -34,6 +36,17 @@ data class KudosRecord(
     val heartedByMe: Boolean,
     val sentByMe: Boolean,
 )
+
+/** Position of the last Kudos of a page in the (created_at DESC, id ASC) order: the next page starts strictly after it. */
+data class KudosPageCursor(val createdAt: OffsetDateTime, val id: String)
+
+private val CURSOR_TIME_FORMAT = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSS'Z'")
+
+/**
+ * The cursor time as the query value: UTC `Z` (a `+00:00` offset would travel as a space) and always 6 fraction digits,
+ * the precision Postgres stores, so `eq` on the seam matches the row exactly (RISK-09).
+ */
+internal fun KudosPageCursor.createdAtParam(): String = CURSOR_TIME_FORMAT.format(createdAt.withOffsetSameInstant(ZoneOffset.UTC))
 
 /** Spotlight board, never filtered: total Kudos, the 100 most recent distinct receivers, and the newest Kudos. */
 data class SpotlightData(val total: Int, val receivers: List<SpotlightReceiver>, val latest: LatestKudos?)

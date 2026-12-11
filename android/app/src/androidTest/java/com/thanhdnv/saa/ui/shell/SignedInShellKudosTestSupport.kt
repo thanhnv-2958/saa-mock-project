@@ -19,6 +19,7 @@ import com.thanhdnv.saa.kudos.Hashtag
 import com.thanhdnv.saa.kudos.HeartWriteResult
 import com.thanhdnv.saa.kudos.KudosFilter
 import com.thanhdnv.saa.kudos.KudosHeartRepository
+import com.thanhdnv.saa.kudos.KudosPageCursor
 import com.thanhdnv.saa.kudos.KudosPerson
 import com.thanhdnv.saa.kudos.KudosRecord
 import com.thanhdnv.saa.kudos.KudosRepository
@@ -30,6 +31,7 @@ import com.thanhdnv.saa.kudos.SpotlightData
 import com.thanhdnv.saa.kudos.SpotlightReceiver
 import java.time.OffsetDateTime
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
 private val kudosTestTime: OffsetDateTime = OffsetDateTime.parse("2026-12-09T08:30:00+07:00")
@@ -54,8 +56,9 @@ internal val shellTestKudos: List<KudosRecord> = (1..5).map { i ->
 }
 
 /**
- * Kudos reads answering at once, every one counted in [calls]. The lists apply the filter as the server does (hashtag
- * and receiver department, AND); the other blocks answer their configurable result.
+ * Kudos reads answering at once. The Kudos tab's reads are counted in [calls]; the All Kudos pages go to and are counted
+ * in [allKudosPages]. The lists apply the filter as the server does (hashtag and receiver department, AND); the other
+ * blocks answer their configurable result. Every Kudos read shows the hearts in [myHearts], as the server would.
  */
 internal class ScriptedKudosRepository : KudosRepository {
     @Volatile
@@ -72,6 +75,13 @@ internal class ScriptedKudosRepository : KudosRepository {
 
     val calls = AtomicInteger()
 
+    val allKudosPages = ScriptedAllKudosPages()
+
+    /** Kudos I hearted through a [ScriptedKudosHeartRepository] that writes here: read with my heart, one more. */
+    val myHearts: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    private fun KudosRecord.live() = if (id in myHearts) copy(heartsCount = heartsCount + 1, heartedByMe = true) else this
+
     private fun matching(filter: KudosFilter) = shellTestKudos.filter { kudos ->
         (filter.hashtagId == null || kudos.hashtags.any { it.id == filter.hashtagId }) &&
             (filter.department == null || kudos.receiver.departmentCode == filter.department)
@@ -80,11 +90,16 @@ internal class ScriptedKudosRepository : KudosRepository {
     private fun <T> counted(result: LoadResult<T>): LoadResult<T> = result.also { calls.incrementAndGet() }
 
     override suspend fun loadHighlight(filter: KudosFilter) =
-        counted(LoadResult.Success(matching(filter).sortedByDescending { it.heartsCount }.take(5)))
+        counted(LoadResult.Success(matching(filter).sortedByDescending { it.heartsCount }.take(5).map { it.live() }))
 
-    override suspend fun loadAllKudos(filter: KudosFilter) = counted(LoadResult.Success(matching(filter).take(3)))
+    override suspend fun loadAllKudos(filter: KudosFilter) =
+        counted(LoadResult.Success(matching(filter).take(3).map { it.live() }))
 
-    override suspend fun loadKudos(id: String) = counted(LoadResult.Success(shellTestKudos.firstOrNull { it.id == id }))
+    override suspend fun loadAllKudosPage(after: KudosPageCursor?) = allKudosPages.load(after) { it.live() }
+
+    override suspend fun loadKudos(id: String) = counted(
+        LoadResult.Success((shellTestKudos + allKudosPages.feed).firstOrNull { it.id == id }?.live()),
+    )
 
     override suspend fun loadSpotlight() = counted(spotlight)
 
@@ -94,16 +109,18 @@ internal class ScriptedKudosRepository : KudosRepository {
         counted(LoadResult.Success(FilterOptions(listOf(dedicated, inspring), listOf("CECV10", "CEVC1"))))
 }
 
-/** Heart writes answering [result] at once, counted. */
-internal class ScriptedKudosHeartRepository : KudosHeartRepository {
+/** Heart writes answering [result] at once, counted; a done write lands in [server]'s hearts when one is given. */
+internal class ScriptedKudosHeartRepository(private val server: ScriptedKudosRepository? = null) : KudosHeartRepository {
     @Volatile
     var result: HeartWriteResult = HeartWriteResult.Done
 
     val calls = AtomicInteger()
 
-    override suspend fun add(kudosId: String) = result.also { calls.incrementAndGet() }
+    override suspend fun add(kudosId: String) =
+        result.also { calls.incrementAndGet(); if (it == HeartWriteResult.Done) server?.myHearts?.add(kudosId) }
 
-    override suspend fun remove(kudosId: String) = result.also { calls.incrementAndGet() }
+    override suspend fun remove(kudosId: String) =
+        result.also { calls.incrementAndGet(); if (it == HeartWriteResult.Done) server?.myHearts?.remove(kudosId) }
 }
 
 /** Reads of one Kudos tab open: Highlight, All Kudos, Spotlight, stats + gifts, filter options. */

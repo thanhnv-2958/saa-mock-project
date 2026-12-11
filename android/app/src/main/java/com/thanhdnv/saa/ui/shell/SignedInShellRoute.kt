@@ -28,9 +28,10 @@ import com.thanhdnv.saa.ui.home.components.StatusBarScrim
 /**
  * The signed-in shell (F001): the header and bottom bar around Home, Awards, Kudos or the temporary Profile, the FAB
  * (Home only), the one toast ("Sắp ra mắt" for every destination not built yet, and the Kudos messages), and the
- * dialogs, in this order of precedence: session expired > logout confirm > the shown tab's load-error popup. The
- * selected tab re-tapped does nothing; Back on Awards, Kudos or Profile goes to Home, and on Home it is left unhandled,
- * so the app exits.
+ * dialogs, in this order of precedence: session expired > logout confirm > the shown screen's load-error popup.
+ * All Kudos (F005 A22) shows over the Kudos tab, without the header: its back, Back and a re-tap of Kudos close it,
+ * another tab leaves it. Otherwise the selected tab re-tapped does nothing; Back on Awards, Kudos or Profile goes to
+ * Home, and on Home it is left unhandled, so the app exits.
  *
  * @param email and [showSessionExpired] come from the root state, which follows the session.
  * @param shellViewModel, [homeViewModel], [awardsViewModel] and [kudosViewModel] are Activity-scoped: tab switches keep
@@ -57,17 +58,33 @@ fun SignedInShellRoute(
     val viewModels = remember(homeViewModel, awardsViewModel, kudosViewModel) {
         ShellTabViewModels(homeViewModel, awardsViewModel, kudosViewModel)
     }
+    // Every selection and Back leave All Kudos closed, so the Kudos side drops a page still loading with it: no
+    // load-error toast follows the user out (clarification 2026-12-11).
+    val selectTab = { tab: SelectedTab ->
+        kudosViewModel.onAllKudosClosed()
+        shellViewModel.onTabSelected(tab)
+    }
+    val back = {
+        kudosViewModel.onAllKudosClosed()
+        shellViewModel.onBack()
+    }
     // The FAB "S", ABOUT KUDOS and the Kudos "Chi tiết" on Home and Awards: Kudos at the top, its filters and carousel
     // page kept (the bottom-bar tab keeps the position instead). None of them shows while Kudos does, so its scroll is
     // idle here; the jump is synchronous, so the tab's first frame is already at the top.
     val openKudos = {
         scrolls.kudos.dispatchRawDelta(-scrolls.kudos.value.toFloat())
-        shellViewModel.onTabSelected(SelectedTab.Kudos)
+        selectTab(SelectedTab.Kudos)
+    }
+    // "View all Kudos" (F005 A22): page 1 again, then All Kudos over the tab. A tap, never a composable effect, so a
+    // rotation reloads nothing.
+    val openAllKudos = {
+        kudosViewModel.onAllKudosOpened()
+        shellViewModel.onOpenAllKudos()
     }
     // ABOUT AWARD (null: first award) or a card's "Chi tiết" (its id): the award is set before the tab shows.
     val openAwards = { awardId: String? ->
         awardsViewModel.openAt(awardId)
-        shellViewModel.onTabSelected(SelectedTab.Awards)
+        selectTab(SelectedTab.Awards)
     }
 
     // Here, not inside a tab, so the session check runs once per foreground and never on a tab switch.
@@ -75,7 +92,7 @@ fun SignedInShellRoute(
         shellViewModel.onStarted()
         onStopOrDispose { }
     }
-    BackHandler(enabled = !onHome, onBack = shellViewModel::onBack)
+    BackHandler(enabled = !onHome, onBack = back)
 
     val header = @Composable {
         ShellHeader(
@@ -92,7 +109,7 @@ fun SignedInShellRoute(
             ShellBottomBar(
                 selected = uiState.selectedTab.bottomTab(),
                 // The selected tab selects itself again: no change, so each tab keeps its selection and position.
-                onTabClick = { tab -> shellViewModel.onTabSelected(tab.destination()) },
+                onTabClick = { tab -> selectTab(tab.destination()) },
             )
         },
         snackbarHost = { toast.Host() },
@@ -113,7 +130,7 @@ fun SignedInShellRoute(
                 logoutEnabled = !uiState.isLoggingOut,
                 onLogoutClick = shellViewModel::onLogoutClick,
                 onOpenAwards = openAwards,
-                onOpenKudos = openKudos,
+                kudosNav = ShellKudosNav(uiState.allKudosOpen, openKudos, openAllKudos, back),
                 onComingSoon = showComingSoon,
                 showToast = toast::show,
                 header = header,

@@ -6,16 +6,18 @@ import com.thanhdnv.saa.home.PendingLoads
 import java.time.OffsetDateTime
 import kotlinx.coroutines.CompletableDeferred
 
-/** Every read stays in flight until the test completes it ([PendingLoads]); filters and ids are recorded per call. */
+/** Every read stays in flight until the test completes it ([PendingLoads]); filters, page cursors and ids are recorded per call. */
 internal class FakeKudosRepository : KudosRepository {
     val highlight = PendingLoads<List<KudosRecord>>()
     val allKudos = PendingLoads<List<KudosRecord>>()
+    val allKudosPages = PendingLoads<List<KudosRecord>>()
     val oneKudos = PendingLoads<KudosRecord?>()
     val spotlight = PendingLoads<SpotlightData>()
     val stats = PendingLoads<KudosStatsData>()
     val filterOptions = PendingLoads<FilterOptions>()
     val highlightFilters = mutableListOf<KudosFilter>()
     val allKudosFilters = mutableListOf<KudosFilter>()
+    val allKudosPageCursors = mutableListOf<KudosPageCursor?>()
     val reReadIds = mutableListOf<String>()
 
     override suspend fun loadHighlight(filter: KudosFilter): LoadResult<List<KudosRecord>> {
@@ -26,6 +28,11 @@ internal class FakeKudosRepository : KudosRepository {
     override suspend fun loadAllKudos(filter: KudosFilter): LoadResult<List<KudosRecord>> {
         allKudosFilters += filter
         return allKudos.request()
+    }
+
+    override suspend fun loadAllKudosPage(after: KudosPageCursor?): LoadResult<List<KudosRecord>> {
+        allKudosPageCursors += after
+        return allKudosPages.request()
     }
 
     override suspend fun loadKudos(id: String): LoadResult<KudosRecord?> {
