@@ -25,7 +25,7 @@ supabase start                       # start the stack; prints local URLs and ke
 supabase status                      # show local URLs and keys again
 supabase db reset                    # recreate the DB, re-apply supabase/migrations, then load seed.sql and seed_kudos.sql
 supabase migration up                # apply only new migrations to a DB that is already seeded (keeps its rows)
-supabase test db                     # 317 pgTAP tests in supabase/tests/database (see Tests below)
+supabase test db                     # 328 pgTAP tests in supabase/tests/database (see Tests below)
 supabase stop                        # stop the stack (data is kept)
 ```
 
@@ -118,7 +118,7 @@ Read views (`20261209201000_create_kudos_read_views.sql`). They run with their o
 
 ## Tests
 
-`supabase test db` runs 317 pgTAP tests. They read the seed rows, so run `supabase db reset` first on a fresh stack.
+`supabase test db` runs 328 pgTAP tests. They read the seed rows, so run `supabase db reset` first on a fresh stack.
 
 - Home and Awards (108): `event_rls.test.sql` (23), `awards_rls.test.sql` (36) and `award_prizes_rls.test.sql` (33)
   check the columns, FK, policies, grants, blocked writes, the single `event` row, the seed content (quantities,
@@ -130,3 +130,10 @@ Read views (`20261209201000_create_kudos_read_views.sql`). They run with their o
   contract: exact columns, no `email`/`user_id`, owner rights, grants, anon refused, and caller flags under two JWTs.
   `kudos_views_feed_and_stats.test.sql` (25) checks view content: Highlight order and ties, filters, Spotlight,
   stats, the weighted heart sum, special day and gifts.
+- All Kudos paging (11): `kudos_feed_keyset_index.test.sql` checks the `kudos_created_at_id_idx` index (added by
+  `20261211091500_add_kudos_created_at_id_index.sql`, `kudos(created_at desc, id)`, index only: no column, view, grant
+  or RLS change), that the read order `created_at desc, id` is served from it without a sort, that a cursor query
+  with the redundant `created_at <= t` bound gets an Index Cond on it, and that a keyset walk through `kudos_feed`
+  returns every row exactly once, including ties on `created_at` across a page boundary and a Kudos created mid-walk.
+  The plan checks run on `kudos`, not on the `kudos_feed` view. The migration uses a plain `create index`, which locks
+  writes while it builds: fine at seed size; on a large table create it with `create index concurrently` by hand.
