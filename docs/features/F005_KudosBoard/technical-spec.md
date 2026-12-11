@@ -1,9 +1,9 @@
 ---
 status: implemented
-fcode: F005
 authored_by: takumi
-created: 2026-12-09
+created: 2026-12-10
 lang: vi
+fcode: F005
 ---
 
 # F005_KudosBoard
@@ -14,9 +14,11 @@ Feature chạy trên app Android (Kotlin + Jetpack Compose) và backend Supabase
 
 Mỗi khối có một `BlockLoader` và một `BlockState` riêng trong cùng một `KudosViewModel` (cùng kiểu `HomeViewModel`); popup lỗi là một popup chung khi có khối lỗi và không khối nào đang chạy. Đổi bộ lọc thì huỷ và tải lại Highlight, 3 Kudos mới nhất, các khối còn lại không đổi. Số sao, định dạng thời gian và bố cục tên Spotlight là hàm thuần chạy ở client trên dữ liệu đã tải, nên đổi ngôn ngữ chỉ dựng lại giao diện mà không gọi mạng.
 
-Feature sở hữu: khung màn Kudos (bare ref `SCR005_Kudos`), `KudosViewModel` và các lần đọc của nó, các bảng nền `sunners`, `kudos`, `hashtags`, `kudos_hashtags`, `secret_boxes` và khung nhìn đọc, bộ lọc, Copy Link, bố cục và cử chỉ Spotlight, quy tắc số sao và thời gian. Không thuộc feature: tab Kudos, Back, giữ vị trí cuộn, kiểm tra phiên, chỗ hiện toast chung (F001_SunnerAuthentication); chuỗi và ô chọn ngôn ngữ (F002_DisplayLanguage); nút nổi "S", ABOUT KUDOS, "Chi tiết" trên Home (F003_HomeEventOverview), "Chi tiết" trên Awards (F004_AwardCatalog); bảng `kudos_hearts`, `special_days`, nút tim, trigger và luật tim (F006_KudosHeart).
+Feature sở hữu: khung màn Kudos (bare ref `SCR005_Kudos`), màn All Kudos (tên nháp `SCR006_AllKudos`), `KudosViewModel` và các lần đọc của nó, các bảng nền `sunners`, `kudos`, `hashtags`, `kudos_hashtags`, `secret_boxes` và khung nhìn đọc, bộ lọc, Copy Link, bố cục và cử chỉ Spotlight, quy tắc số sao và thời gian. Không thuộc feature: tab Kudos, Back, giữ vị trí cuộn, kiểm tra phiên, chỗ hiện toast chung và hành vi màn con của vỏ (mở, back, bấm lại tab, ẩn header; F001_SunnerAuthentication); chuỗi, kể cả chữ mới của All Kudos, và ô chọn ngôn ngữ (F002_DisplayLanguage); nút nổi "S", ABOUT KUDOS, "Chi tiết" trên Home (F003_HomeEventOverview), "Chi tiết" trên Awards (F004_AwardCatalog); bảng `kudos_hearts`, `special_days`, nút tim, trigger và luật tim (F006_KudosHeart).
 
 Mã đã có trên nhánh `feat/home-kudos` và mọi tên handler dưới đây khớp mã (đối chiếu 2026-12-10), mỗi khối có `**Source:**` trỏ tới đường dẫn và dòng. Tên bảng, cột và khung nhìn là tên thật trong migration `20261209093416_*`, `20261209164000_*` và `20261209201000_*` (`backend/supabase/migrations/`); `MODEL###` cấp lúc promote.
+
+**Bản cập nhật All Kudos (đã có mã, đối chiếu 2026-12-11).** Nút "View all Kudos" mở màn All Kudos, một màn con của tab Kudos: `SignedInShellUiState` thêm một cờ màn con, tab Kudos vẫn được chọn và header của vỏ không dựng (A22). Danh sách là các lần đọc có trang của cùng khung nhìn `kudos_feed`, không lọc, sắp `created_at` giảm dần rồi `id`, 10 dòng mỗi trang, phân trang theo con trỏ `(created_at, id)` của thẻ cuối đang hiện (A18); bảng `kudos` có thêm chỉ mục `kudos_created_at_id_idx` trên `(created_at giảm dần, id)` ở migration `backend/supabase/migrations/20261211091500_add_kudos_created_at_id_index.sql` (FR-008). Danh sách nằm trong `KudosState` của `KudosViewModel` đang dùng chung, không có ViewModel mới, để kho tim `KudosHeartStore` dùng chung cho tab và màn All Kudos: trang đầu đi qua `BlockLoader` và máy trạng thái SM-001 (A19), các trang sau đi qua một bộ nạp riêng và máy trạng thái SM-003, trang sau lỗi chỉ báo bằng toast chung của vỏ (A20), giao diện ở A21. Tên handler đã khớp mã (đã bỏ nhãn *(planned)*); các dòng `**Source:**` của A18-A22 còn `TBD (draft)` vì chưa ghi `path:N-M`: chạy `/tkm:rebuild-spec --artifact F005` để điền. Chú ý tên: khối `allKudos` hiện có là 3 Kudos mới nhất của tab, không phải màn All Kudos.
 
 ```mermaid
 flowchart LR
@@ -44,9 +46,14 @@ flowchart LR
     subgraph CAP07[CAP-07 Copy Link]
         A17[A17 chép link]
     end
+    subgraph CAP08[CAP-08 Màn All Kudos]
+        A22[A22 mở, rời màn] --> A19[A19 trang đầu, làm mới] --> A20[A20 trang kế]
+        A21[A21 dựng danh sách, thao tác thẻ]
+    end
+    A19 & A20 --> A18[A18 đọc một trang]
     A1 --> A5 & A8 & A11 & A13 & A16
     A14 --> A5 & A13
-    A5 & A13 --> V[(kudos_feed)]
+    A5 & A13 & A18 --> V[(kudos_feed)]
     A8 --> S[(spotlight + kudos_feed)]
     A11 --> M[(my_stats + recent_gifts)]
     A16 --> H[(hashtags + kudos_filter_departments)]
@@ -56,11 +63,11 @@ flowchart LR
 
 | # | Action (handler) | Method · Path | Codes | Writes | Detail |
 |---|---|---|---|---|---|
-| **A0** | *cross-cutting — belongs to no single action* | — | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-214, FR-401, FR-601, FR-603, BR-011 | — | § 4.4 |
+| **A0** | *cross-cutting — belongs to no single action* | — | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-214, FR-401, FR-601, FR-603, BR-011 | — | § 4.4 |
 | **A1** | `KudosViewModel#onOpened` — chạy năm `BlockLoader` khi mở tab lần đầu trong phiên | — | FR-101, FR-102, FR-201, FR-202, FR-203, FR-204, FR-602, DEC-001, SM-001, US001 | — *(read-only)* | § 3.1 |
 | **A2** | `KudosViewModel#onPullToRefresh` / `onErrorRetry` | — | FR-202, FR-203, SM-001, US001 | — *(read-only)* | § 3.1 |
 | **A3** | `KudosViewModel#onErrorClose` | — | FR-203, SM-001, US001 | — *(read-only)* | § 3.1 |
-| **A4** | `KudosRoute` — tham số `onComingSoon` (chuyển xuống `KudosBodyActions`) | — | FR-201, FR-224, FR-235, FR-241, FR-402, US008 | — *(read-only)* | § 3.1 |
+| **A4** | `KudosRoute` — tham số `onComingSoon` (chuyển xuống `KudosBodyActions`) | — | FR-201, FR-224, FR-235, FR-402, US008 | — *(read-only)* | § 3.1 |
 | **A5** | `SupabaseKudosRepository#loadHighlight` | `GET` `.../rest/v1/kudos_feed` | FR-210, FR-215, BR-001, BR-003, SM-001, INT-001, US002 | — *(read-only)* | § 3.2 |
 | **A6** | `HighlightCarousel`, `KudosViewModel#onHighlightPageChanged` | — | FR-210, FR-215, FR-252, US002 | — *(read-only)* | § 3.2 |
 | **A7** | `KudosCardUiMapper#card` | — | FR-211, FR-212, FR-213, BR-004, BR-005, DEC-002, ALG-001, US002, US005 | — *(read-only)* | § 3.2 |
@@ -74,6 +81,11 @@ flowchart LR
 | **A15** | `KudosFilterDropdown` | — | FR-250, FR-254, US006 | — *(read-only)* | § 3.6 |
 | **A16** | `SupabaseKudosRepository#loadFilterOptions` | `GET` `.../rest/v1/hashtags`, `.../kudos_filter_departments` | FR-251, SM-001, INT-001, US006 | — *(read-only)* | § 3.6 |
 | **A17** | `KudosRoute#copyShareLink` | — | FR-260, FR-261, BR-010, INT-002, US007 | — *(read-only)* | § 3.7 |
+| **A18** | `SupabaseKudosRepository#loadAllKudosPage` | `GET` `.../rest/v1/kudos_feed` | FR-271, FR-272, BR-012, INT-001, US009 | — *(read-only)* | § 3.8 |
+| **A19** | `KudosViewModel#onAllKudosOpened` / `onAllKudosPullToRefresh` / `onAllKudosErrorRetry` / `onAllKudosErrorClose` | — | FR-271, FR-273, FR-275, FR-276, FR-602, BR-013, SM-001, US009, US011 | — *(read-only)* | § 3.8 |
+| **A20** | `KudosViewModel#onAllKudosLoadMore` | — | FR-272, FR-274, SM-003, ALG-004, US009, US011 | — *(read-only)* | § 3.8 |
+| **A21** | `AllKudosRoute` | — | FR-270, FR-276, FR-277, FR-278, FR-401, DEC-004, US009, US011 | — *(read-only)* | § 3.8 |
+| **A22** | `SignedInShellViewModel#onOpenAllKudos` / `onTabSelected` / `onBack` *(F001 sở hữu)* | — | FR-103, FR-104, FR-241, DEC-005, US010 | — *(read-only)* | § 3.8 |
 
 ## 3. Actions
 
@@ -84,7 +96,7 @@ flowchart LR
 `FR-101` `FR-102` `FR-201` `FR-202` `FR-203` `FR-204` `FR-602` `DEC-001` `SM-001` `US001` · `SCR005_Kudos`
 
 **Who** · Sunner đã đăng nhập; lệnh do `KudosRoute` phát khi tab Kudos lên màn hình lần đầu trong phiên *(gate A0 — § 4.4)*
-**FE** · `KudosRoute` bọc `PinnedHeaderScreen` (header ghim của F003) và dựng, từ trên xuống: banner "Hệ thống ghi nhận và cảm ơn", ô gửi Kudos (`FR-201`, bấm thì A4), khối Highlight, Spotlight, ALL KUDOS (khu thống kê, danh sách quà, 3 Kudos mới nhất). Mở từ tab, nút nổi "S", ABOUT KUDOS hoặc hai "Chi tiết" đều chạy cùng `onOpened` rồi cuộn lên đầu, giữ bộ lọc và trang carousel (`FR-101`); rời tab rồi quay lại thì giữ cuộn, bộ lọc, trang carousel vì trạng thái nằm trong `KudosViewModel` và vỏ (`FR-102`).
+**FE** · `KudosRoute` bọc `PinnedHeaderScreen` (header ghim của F003) và dựng, từ trên xuống: banner "Hệ thống ghi nhận và cảm ơn", ô gửi Kudos (`FR-201`, bấm thì A4), khối Highlight, Spotlight, ALL KUDOS (khu thống kê, danh sách quà, 3 Kudos mới nhất). Mở từ tab, nút nổi "S", ABOUT KUDOS hoặc hai "Chi tiết" đều chạy cùng `onOpened` rồi cuộn lên đầu, giữ bộ lọc và trang carousel (`FR-101`); rời tab rồi quay lại thì giữ cuộn, bộ lọc, trang carousel vì trạng thái nằm trong `KudosViewModel` và vỏ (`FR-102`); về từ màn All Kudos cũng vậy và không tải lại (A22).
 **Request** · phiên đăng nhập của Sunner đi kèm mọi lần đọc; mỗi `BlockLoader` chờ `sessionReady` (tối đa 3 giây) trước khi gọi, không gửi yêu cầu ẩn danh
 **BE** · `KudosViewModel#onOpened` chạy năm `BlockLoader` độc lập (Highlight A5, Spotlight A8, chỉ số + quà A11, 3 Kudos mới nhất A13, danh sách lọc A16), mỗi cái có `BlockState` riêng trong một `KudosState` (cùng kiểu `HomeViewModel`). Chỉ chạy khi mọi khối còn `Idle` và phiên là `SignedIn`. `showErrorPopup` là true khi có khối `Failed` và không khối nào đang chạy. Đăng xuất, bấm OK ở hộp thoại phiên hết hạn và khởi động lại app đều đặt `KudosState` về rỗng, kể cả bộ lọc và trang carousel (`FR-202`).
 **Rule**
@@ -140,10 +152,10 @@ flowchart LR
 
 #### A4 · Bấm thao tác tới màn chưa có
 `—` → `KudosRoute` (tham số `onComingSoon`, chuyển xuống `KudosBodyActions`)
-`FR-201` `FR-224` `FR-235` `FR-241` `FR-402` `US008` · `SCR005_Kudos`
+`FR-201` `FR-224` `FR-235` `FR-402` `US008` · `SCR005_Kudos`
 
 **Who** · Sunner đã đăng nhập *(gate A0 — § 4.4)*
-**FE** · Các điểm chạm tới màn chưa xây (`FR-402`): ô "Hôm nay, bạn muốn gửi kudos đến ai?" (`FR-201`), người gửi, người nhận, thẻ và "Xem chi tiết" trên thẻ, ô tìm Sunner của Spotlight (`FR-224`), "Mở quà" (`FR-235`, chỉ bấm được khi còn hộp chưa mở), "View all Kudos" (`FR-241`). Đều gọi cùng một lambda `onComingSoon` do vỏ truyền vào.
+**FE** · Các điểm chạm tới màn chưa xây (`FR-402`): ô "Hôm nay, bạn muốn gửi kudos đến ai?" (`FR-201`), người gửi, người nhận, thẻ và "Xem chi tiết" trên thẻ, ô tìm Sunner của Spotlight (`FR-224`), "Mở quà" (`FR-235`, chỉ bấm được khi còn hộp chưa mở). Đều gọi cùng một lambda `onComingSoon` do vỏ truyền vào. "View all Kudos" không còn thuộc nhóm này: nó mở màn All Kudos qua A22 (`FR-241`).
 **BE** · `onComingSoon` là chỗ hiện toast chung của vỏ (F001, thay cho snackbar chỉ phục vụ "Sắp ra mắt"); văn bản `home_coming_soon_snackbar` ("Sắp ra mắt") đọc theo ngôn ngữ lúc bấm. Không có điều hướng, không đổi trạng thái màn.
 **Rule** · Đã chốt ở F001: toast mới khác chữ thay toast đang hiện, cùng chữ thì bỏ qua, không hàng đợi; nhờ đó bấm liên tiếp không xếp chồng và Copy Link, lỗi tim không bị bỏ rơi (xem A17).
 **Result** · read-only — **không ghi dữ liệu**; người dùng thấy "Sắp ra mắt" và ở lại màn, đúng `US008`.
@@ -308,7 +320,7 @@ flowchart LR
 `FR-240` `BR-002` `BR-003` `SM-001` `INT-001` `US005` · `SCR005_Kudos`
 
 **Who** · Sunner đã đăng nhập; chạy trong `BlockLoader` 3 Kudos mới nhất của A1 và khi A14 đổi bộ lọc *(gate A0 — § 4.4)*
-**FE** · Danh sách tối đa 3 thẻ dựng bởi A7, dưới tiêu đề "ALL KUDOS", kèm "View all Kudos" (A4) (`FR-240`).
+**FE** · Danh sách tối đa 3 thẻ dựng bởi A7, dưới tiêu đề "ALL KUDOS", kèm "View all Kudos" mở màn All Kudos (A22) (`FR-240`).
 **Request** · `select` = danh sách cột tường minh của `kudos_feed` · `order` = `created_at` giảm dần, `id` · `limit` = 3 · cùng bộ lọc như A5
 **BE** · `loadAllKudos` dựng truy vấn như A5 chỉ khác sắp xếp và `limit`; khi lọc đổi thì huỷ và tải lại như A5 (`INT-001`, § 4.5). Cùng một Kudos ở Highlight và ở đây dùng chung một dòng trạng thái theo `kudosId` (F006).
 **Rule**
@@ -380,7 +392,116 @@ flowchart LR
 
 <!-- No diagram: below threshold — một thao tác cục bộ. -->
 
-### 3.8 Edge cases
+### 3.8 CAP-08 — Màn All Kudos
+
+#### A18 · Đọc một trang Kudos cho màn All Kudos
+`GET .../rest/v1/kudos_feed` → `SupabaseKudosRepository#loadAllKudosPage`
+`FR-271` `FR-272` `BR-012` `INT-001` `US009` · `SCR006_AllKudos`
+
+**Who** · Sunner đã đăng nhập; chạy trong A19 (trang đầu) và A20 (các trang sau) *(gate A0 — § 4.4)*
+**FE** · Các dòng đi vào danh sách thẻ của A21, thẻ dựng bởi A7. Màn không đọc bộ lọc của tab (`FR-271`).
+**Request** · `select` = danh sách cột tường minh của `kudos_feed` (cùng `FEED_COLUMNS` với A5, A13) · `order` = `created_at` giảm dần, `id` tăng dần · `limit` = 10 · không lọc theo hashtag hay phòng ban · từ trang thứ hai thêm điều kiện con trỏ `or(created_at.lt.<mốc>, and(created_at.eq.<mốc>, id.gt.<id>))` với `<mốc>` và `<id>` của thẻ cuối đang hiện
+**BE** · `loadAllKudosPage(after)` với `after` là con trỏ `(created_at, id)` của thẻ cuối, hoặc rỗng cho trang đầu. Điều kiện dựng bằng DSL của supabase-kt: `filter { lte("created_at", mốc); or { lt("created_at", mốc); and { eq("created_at", mốc); gt("id", id) } } }`; `lte` là cận thừa so với nhánh `or` nhưng cần: Postgres không dùng được `or` làm cận bắt đầu của chỉ mục, còn `created_at <= mốc` thì thành Index Cond của `kudos_created_at_id_idx` nên trang sâu nhảy thẳng tới mốc thay vì quét lọc từ đầu chỉ mục (`SupabaseKudosRepository.kt`, pgTAP `kudos_feed_keyset_index.test.sql` kiểm Index Cond trên truy vấn của bảng `kudos`, chưa trên khung nhìn `kudos_feed`) (3.9.0 có `or`, `and`, `lt`, `eq`, `gt` trên `PostgrestFilterBuilder`; trong biểu thức logic thư viện tự bọc nháy kép giá trị có `:` hay `.`, đọc từ nguồn ở tag 3.9.0). Mốc là `createdAt` của thẻ cuối đổi sang UTC và in dạng ISO có `Z`, đủ tới micro giây như Postgres và tránh dấu `+` trong URL; SC-009 kiểm việc này. Trả `LoadResult<List<KudosRecord>>` qua `loadCatching` (`INT-001`: đọc khung nhìn qua supabase-kt, § 4.5; 401 thành `Unauthorized`). Đọc theo con trỏ chứ không theo vị trí: lý do và đánh đổi ở § 5.2; chỉ mục `kudos(created_at giảm dần, id)` (FR-008, migration `20261211091500_add_kudos_created_at_id_index.sql`) phục vụ chính truy vấn này. Đây là lần đọc GET nên chịu retry dựng sẵn của postgrest-kt 3.9.0 (§ 4.5): lỗi mạng hoặc 503/520 thì cùng một con trỏ được gửi lại tối đa 3 lần, kèm header `x-retry-count`; đó là hành vi dự kiến, không phải lần tải đôi của app.
+**Rule** · **BR-012 — All Kudos luôn không lọc, xếp `created_at` giảm dần rồi `id`; mỗi trang 10 dòng, trang kế là các dòng đứng ngay sau thẻ cuối đang hiện theo đúng thứ tự đó; trang trả về ít hơn 10 dòng là hết.** Cặp `(created_at, id)` là thứ tự toàn phần (hai cột đều không rỗng, `id` phá hoà) nên con trỏ không lặp và không sót khi có Kudos thêm vào lúc đang cuộn; việc nhận biết hết và nối trang do A20 làm (`ALG-004`, § 4.5).
+**Result** · read-only — **không ghi dữ liệu**. Người dùng thấy các trang Kudos theo `US009` (xem toàn bộ Kudos).
+**Source:** TBD (draft)
+
+<!-- No diagram: below threshold — một lần đọc, một khung nhìn, không ghi. -->
+
+---
+
+#### A19 · Mở, làm mới, thử lại, đóng popup của danh sách All Kudos
+`—` → `KudosViewModel#onAllKudosOpened` / `onAllKudosPullToRefresh` / `onAllKudosErrorRetry` / `onAllKudosErrorClose`
+`FR-271` `FR-273` `FR-275` `FR-276` `FR-602` `BR-013` `SM-001` `US009` `US011` · `SCR006_AllKudos`
+
+**Who** · Sunner ở màn All Kudos; lệnh mở do `SignedInShellRoute` phát khi Sunner bấm "View all Kudos" (A22), không do composable vào khung hình, để xoay máy hay dựng lại giao diện không tải lại *(gate A0 — § 4.4)*
+**FE** · Spinner ở vùng danh sách khi trang đầu đang tải, trong khi thanh trên, khối tiêu đề và thanh tab dưới vẫn hiện (`FR-271`). Kéo xuống ở đầu danh sách là kéo để làm mới (`FR-275`). Trang đầu lỗi thì popup chung "Đóng"/"Thử lại" của tab (`LoadErrorDialog`); sau "Đóng" vùng danh sách trống kèm "Kéo xuống để tải lại" (`FR-273`). Không có Kudos nào thì hiện "Hiện tại chưa có Kudos nào." (`FR-276`, dựng ở A21).
+**Request** · phiên đăng nhập đi kèm; mỗi lần tải chờ `sessionReady` như A1, không gửi yêu cầu ẩn danh
+**BE** · `onAllKudosOpened` huỷ mọi lần tải đang bay của danh sách, đặt danh sách về `Loading` (bỏ thẻ cũ, dù trạng thái trước là gì) rồi chạy `BlockLoader` của trang đầu với A18 (không con trỏ). `onAllKudosPullToRefresh` huỷ cả lần tải trang kế rồi tải lại trang đầu phía sau thẻ cũ; `onAllKudosErrorRetry` tải lại trang đầu khi `Failed`; `onAllKudosErrorClose` đưa `Failed` sang `Dismissed` (chưa có thẻ) hoặc về `Loaded` (đã có thẻ). Trang đầu đi đúng `SM-001` (máy trạng thái tải một khối, § 4.3). Các dòng trả về đi vào kho tim dùng chung theo cách của A5, A13: lấy tem `listRequestStamp` trước khi gửi, rồi `onServerRecords` khi có kết quả. Popup lỗi của All Kudos tách khỏi popup của tab (`showErrorPopup` của tab chỉ tính năm khối của tab). Đăng xuất, bấm OK ở hộp thoại phiên hết hạn và khởi động lại app đều đặt `KudosState` về rỗng, kể cả danh sách.
+**Rule**
+- **BR-013 — Mỗi lần mở màn All Kudos tải lại từ trang đầu và bỏ thẻ cũ; danh sách không giữ lại khi rời màn; tab Kudos không tải lại.** Danh sách chỉ sống trong `KudosState` tới lần mở kế tiếp hoặc tới khi phiên kết thúc; vì lần mở kế tiếp luôn đặt lại nên không cần lệnh đóng màn.
+- `FR-602` khi Supabase trả 401 và phiên được xác nhận hết hạn thì danh sách thành `SessionRejected`: không popup, thẻ đã có giữ nguyên, F001 hiện hộp thoại phiên hết hạn.
+- `SM-001` là máy trạng thái tải của một khối (§ 4.3): với danh sách, "mở" từ mọi trạng thái đưa về `Loading`, còn kéo để làm mới, Thử lại và Đóng chạy như ở A2, A3.
+**Result** · read-only — **không ghi dữ liệu**. Người dùng thấy spinner, thẻ, trạng thái rỗng hoặc lỗi theo `US009` và `US011`.
+**Source:** TBD (draft)
+
+<!-- No diagram: below threshold — chỉ đọc, trạng thái nằm ở SM-001 (§ 4.3). -->
+
+---
+
+#### A20 · Tải trang kế khi cuộn gần cuối
+`—` → `KudosViewModel#onAllKudosLoadMore`
+`FR-272` `FR-274` `SM-003` `ALG-004` `US009` `US011` · `SCR006_AllKudos`
+
+**Who** · Sunner đang cuộn danh sách; `AllKudosRoute` (A21) phát `onAllKudosLoadMore` khi điều kiện "thẻ cuối đang hiện cách cuối danh sách tối đa `ALL_KUDOS_LOAD_AHEAD` thẻ" chuyển từ sai sang đúng (không phát lặp khi đứng yên ở cuối, nên lỗi không gây vòng lặp tải) *(gate A0 — § 4.4)*
+**FE** · Đang tải trang kế thì spinner nhỏ ở cuối danh sách; lỗi thì một toast lỗi tải (dựng ở A21), các thẻ đã có giữ nguyên, không popup, không hàng thử lại (`FR-274`); đã hết thì không thêm gì (`FR-272`). Muốn tải lại trang lỗi, Sunner cuộn rời rồi tới cuối lần nữa.
+**Request** · A18 với con trỏ là `(created_at, id)` của thẻ cuối đang hiện (`ALG-004`), 10 dòng mỗi lần
+**BE** · `onAllKudosLoadMore` chỉ chạy khi danh sách là `Loaded` không đang làm mới và đuôi (`SM-003`) đang chờ; đặt đuôi sang đang tải, chờ phiên sẵn sàng, gọi A18; thành công thì nối trang vào cuối bằng `ALG-004` (bỏ dòng có id đã hiện, vì danh sách khoá theo id) và đuôi về chờ hoặc đã hết; lỗi thì đuôi về chờ, thẻ cũ giữ, các khối của tab không bị chạm, và phát một sự kiện một lần `KudosEvent.AllKudosPageFailed` (cùng kiểu `KudosEvent.HeartFailed`) để `AllKudosRoute` hiện toast lỗi tải qua toast chung của vỏ; toast cùng chữ đang hiện thì vỏ bỏ qua. Khi 401, hỏi kiểm tra phiên: bị từ chối thì danh sách thành `SessionRejected` (thẻ giữ, không popup, không toast), không thì coi như lỗi trang kế. Dòng mới đi vào kho tim như A19. Mở lại hoặc làm mới (A19) huỷ lần tải trang kế đang bay. Khi phiên chuyển sang `Rejected`, `KudosViewModel` cũng bỏ trang đang bay (`AllKudosLoaders#leave`, đuôi về chờ) để toast lỗi không xếp hàng dưới hộp thoại của F001. Khi trang kế chậm hay lỗi, đuôi ở trạng thái đang tải suốt chuỗi retry của postgrest-kt (10 s mỗi lần kèm lùi 1/2/4 s theo báo cáo debugger 2026-12-11, khoảng 47 s trước khi có toast), vẫn một yêu cầu logic do SM-003 giữ.
+**Rule**
+- `SM-003` là máy trạng thái đuôi của danh sách (§ 4.3): chờ (còn trang để tải), đang tải trang kế, đã hết; chỉ trạng thái chờ nhận lệnh tải, lỗi đưa về chờ, đã hết là điểm cuối cho tới khi làm mới hoặc mở lại.
+- `ALG-004` lấy con trỏ từ thẻ cuối, nối trang vào danh sách và nhận biết hết (§ 4.5).
+**Result** · read-only — **không ghi dữ liệu**; người dùng thấy thêm 10 thẻ mỗi lần hoặc một toast lỗi, đúng `US009` và `US011`.
+**Source:** TBD (draft)
+
+<!-- No diagram: below threshold — trạng thái đuôi nằm ở SM-003 (§ 4.3). -->
+
+---
+
+#### A21 · Dựng màn All Kudos và thao tác trên thẻ
+`—` → `AllKudosRoute`
+`FR-270` `FR-276` `FR-277` `FR-278` `FR-401` `DEC-004` `US009` `US011` · `SCR006_AllKudos`
+
+**Who** · Sunner đang ở màn All Kudos (cờ màn con của vỏ bật, A22) *(gate A0 — § 4.4)*
+**FE** · Theo thiết kế j_a2GQWKDJ, từ trên xuống: thanh trên (nút back bên trái, "All Kudos"), nền key-visual phía sau, khối tiêu đề "Sun* Annual Awards 2025" / "ALL KUDOS", danh sách thẻ, thanh tab dưới của vỏ (Kudos được chọn). Thanh trên và khối tiêu đề nằm ngoài danh sách nên đứng yên khi cuộn, chỉ danh sách thẻ cuộn (`FR-270`); danh sách là `LazyColumn` khoá theo id Kudos, bọc kéo để làm mới. Thẻ dùng lại nguyên `KudosCard` (cùng thẻ Highlight và 3 Kudos mới nhất): nút tim → `onHeartTap`, Copy Link → `copyShareLink` (A17), người gửi, người nhận, thẻ, "Xem chi tiết" và hashtag → `onComingSoon` (`FR-278`); hashtag không nối `onCardHashtagTap` nên không đổi bộ lọc. Tiêu đề "All Kudos" và "ALL KUDOS" tiếng Anh ở cả ba ngôn ngữ (`FR-401`); nhãn đọc của nút back dùng chuỗi back có sẵn của app.
+**Request** · danh sách thẻ và `KudosState#hearts` từ `KudosViewModel` · ngôn ngữ đang dùng · múi giờ của máy
+**BE** · Hàm thuần dựng thẻ từ danh sách và kho tim bằng `KudosCardUiMapper#card` (A7) nên thẻ và số tim giống tab; đổi ngôn ngữ chỉ dựng lại giao diện. Nút tim đi qua `KudosViewModel#onHeartTap` và `KudosHeartStore`: `KudosState#recordOrNull` hiện chỉ tìm trong Highlight và 3 Kudos mới nhất nên phải tìm thêm trong danh sách All Kudos; `KudosState#hearts` là một mục theo id Kudos nên tim đổi ở đâu thì đổi ngay ở cả tab và All Kudos (`FR-277`). Gần cuối danh sách phát A20. Copy Link dùng chung toast của vỏ như A17. Toast lỗi tải của trang kế: `AllKudosRoute` thu sự kiện `KudosEvent.AllKudosPageFailed` theo vòng đời như `KudosRoute` thu `KudosEvent.HeartFailed`, rồi gọi `showToast` của vỏ với chuỗi lỗi tải có sẵn (`home_load_error_message`, chuỗi của `LoadErrorDialog`).
+**Rule** · `DEC-004` quyết định vùng danh sách hiện gì theo trạng thái trang đầu (`SM-001`) và đuôi (`SM-003`):
+
+| DEC | subtype | Condition | What the user sees | Source |
+|---|---|---|---|---|
+| **DEC-004** | render | trang đầu `Loading`, chưa có thẻ | Spinner ở vùng danh sách; thanh trên, khối tiêu đề, thanh tab dưới vẫn hiện | TBD |
+| **DEC-004** | render | `Loaded` có thẻ | Các thẻ theo thứ tự mới nhất trước | TBD |
+| **DEC-004** | render | `Loaded` rỗng | "Hiện tại chưa có Kudos nào.", không popup | TBD |
+| **DEC-004** | render | đuôi đang tải trang kế | Các thẻ vẫn hiện, spinner nhỏ ở cuối | TBD |
+| **DEC-004** | render | trang kế vừa lỗi | Các thẻ vẫn hiện; một toast lỗi tải; không hàng thử lại, không popup | TBD |
+| **DEC-004** | render | đuôi đã hết | Thẻ cuối là cuối danh sách, không spinner hay hàng nào thêm | TBD |
+| **DEC-004** | render | trang đầu `Failed`, chưa có thẻ | Vùng danh sách trống; popup "Đóng", "Thử lại" | TBD |
+| **DEC-004** | render | trang đầu `Dismissed` | Vùng danh sách trống kèm "Kéo xuống để tải lại" | TBD |
+| **DEC-004** | render | `Refreshing` hoặc `RefreshFailed` (đã có thẻ) | Thẻ cũ giữ nguyên; làm mới lỗi thì popup, sau "Đóng" vẫn thẻ cũ | TBD |
+| **DEC-004** | render | `SessionRejected` | Không hiện gì thêm; hộp thoại của F001 hiện lên | TBD |
+
+**Result** · read-only — **không ghi dữ liệu**; người dùng thấy màn đúng `US009` và `US011`.
+**Source:** TBD (draft)
+
+<!-- No diagram: below threshold — dựng giao diện từ trạng thái, không ghi. -->
+
+---
+
+#### A22 · Mở và rời màn All Kudos trong vỏ (F001 sở hữu)
+`—` → `SignedInShellViewModel#onOpenAllKudos` / `onTabSelected` / `onBack` *(F001 sở hữu)*
+`FR-103` `FR-104` `FR-241` `DEC-005` `US010` · `SCR006_AllKudos`
+
+**Who** · Sunner ở tab Kudos hoặc ở màn All Kudos *(gate A0 — § 4.4)*
+**FE** · "View all Kudos" ở cuối tab Kudos (nay nối `onViewAllKudos`, không còn `onComingSoon`) mở màn All Kudos (`FR-241`, `FR-103`). Khi All Kudos mở: thanh tab dưới vẫn chọn Kudos, header của vỏ không dựng, nút back trên thanh trên, Back hệ thống và bấm lại tab Kudos đều đóng màn (`FR-104`).
+**BE** · `SignedInShellUiState` thêm cờ màn con `allKudosOpen` (`selectedTab` vẫn là `Kudos`). `SignedInShellRoute` có lambda `openAllKudos` chạy `KudosViewModel#onAllKudosOpened` (A19) rồi `onOpenAllKudos` (bật cờ), cùng kiểu `openAwards`. Mọi lần chọn tab và Back đều gọi `KudosViewModel#onAllKudosClosed` (`AllKudosLoaders#leave`) trước `onTabSelected` / `onBack`, để trang kế đang bay bị bỏ và không có toast lỗi theo người dùng ra khỏi màn. `onTabSelected`: tab Kudos khi cờ bật thì tắt cờ; tab khác thì đổi tab và tắt cờ. `onBack`: cờ bật thì tắt cờ, không thì về Home như hiện nay; `BackHandler` vẫn bật vì tab Kudos không phải Home. Đăng nhập và đăng xuất đặt lại cờ cùng `selectedTab`. `SignedInShellTabBody` nhận cụm điều hướng Kudos qua một đối tượng `ShellKudosNav` (`allKudosOpen`, `onOpenKudos`, `onOpenAllKudos`, `onCloseAllKudos`) và nhánh Kudos dựng `AllKudosRoute` khi cờ bật, `KudosRoute` khi tắt. Vị trí cuộn của tab nằm trong `ShellScrollStates.kudos` do vỏ giữ, bộ lọc và trang carousel nằm trong `KudosState`, và `KudosViewModel#onOpened` chỉ tải khi mọi khối còn `Idle`, nên về tab Kudos là đúng chỗ cũ và không tải lại.
+**Rule** · `DEC-005` quyết định điều gì xảy ra với màn All Kudos theo thao tác:
+
+| DEC | subtype | Condition | What the user sees | Source |
+|---|---|---|---|---|
+| **DEC-005** | flow | bấm "View all Kudos" ở tab Kudos | Mở All Kudos, tải lại từ trang đầu; thanh tab dưới giữ Kudos | TBD |
+| **DEC-005** | flow | bấm nút back trên thanh trên | Về tab Kudos đúng vị trí cuộn, bộ lọc, trang carousel; tab không tải lại | TBD |
+| **DEC-005** | flow | Back hệ thống khi All Kudos mở | Như nút back; không về Home | TBD |
+| **DEC-005** | flow | bấm lại tab Kudos khi All Kudos mở | Như nút back | TBD |
+| **DEC-005** | flow | bấm tab khác | Sang tab đó, All Kudos đóng; bấm tab Kudos sau đó vào tab Kudos | TBD |
+| **DEC-005** | flow | nút nổi "S", ABOUT KUDOS, "Chi tiết" (Home, Awards) | Mở tab Kudos ở đầu trang, không mở All Kudos | TBD |
+| **DEC-005** | flow | đăng xuất hoặc OK ở hộp thoại phiên hết hạn | Vỏ đặt lại, All Kudos đóng, danh sách xoá | TBD |
+
+**Result** · read-only — **không ghi dữ liệu**; người dùng vào và ra màn All Kudos đúng `US010`.
+**Source:** TBD (draft)
+
+<!-- No diagram: below threshold — chuyển trạng thái UI của vỏ, nằm trong bảng DEC-005. -->
+
+### 3.9 Edge cases
 
 | Action | Scenario | Behavior |
 |---|---|---|
@@ -398,9 +519,22 @@ flowchart LR
 | A17 | Bấm Copy Link khi toast "Sắp ra mắt" đang hiện | Link vẫn được chép, toast Copy Link vẫn hiện |
 | A11 | Chưa có hộp quà nào đã mở | Giữ tiêu đề, hiện "Chưa có dữ liệu" (DEC-003) |
 | A7 | Sunner không có danh hiệu | Ẩn chip, vẫn hiện mã phòng ban và sao (DEC-002) |
-| A1-A17 | Gọi khi chưa đăng nhập | DB từ chối `anon` vì không được cấp quyền (cross-cutting, xem A0 § 4.4) |
-| A1-A17 | Gọi thẳng PostgREST vào `sunners`, `kudos`, `secret_boxes` hoặc `kudos_hearts` của người khác | `sunners`, `kudos`, `secret_boxes` bị từ chối; `kudos_hearts` chỉ trả dòng của chính mình; không khung nhìn nào có cột `email` hay `user_id` |
-| A1-A17 | Máy chủ trả 401 | `SessionRejected` nếu phiên xác nhận hết hạn, không popup (`FR-602`) |
+| A1-A21 | Gọi khi chưa đăng nhập | DB từ chối `anon` vì không được cấp quyền (cross-cutting, xem A0 § 4.4) |
+| A1-A21 | Gọi thẳng PostgREST vào `sunners`, `kudos`, `secret_boxes` hoặc `kudos_hearts` của người khác | `sunners`, `kudos`, `secret_boxes` bị từ chối; `kudos_hearts` chỉ trả dòng của chính mình; không khung nhìn nào có cột `email` hay `user_id` |
+| A1-A21 | Máy chủ trả 401 | `SessionRejected` nếu phiên xác nhận hết hạn, không popup (`FR-602`) |
+| A18 · A20 | Kudos thêm vào trong lúc đang cuộn | Trang kế vẫn nối đúng sau thẻ cuối nhờ con trỏ (không lặp, không sót); Kudos mới hơn chỉ hiện khi mở lại hoặc kéo để làm mới |
+| A18 | Nhiều Kudos cùng `created_at` | `id` phá hoà nên con trỏ đúng; `created_at = mốc` và `id > id cuối` lấy phần còn lại của nhóm cùng thời điểm |
+| A18 · A20 | Tổng số Kudos là bội của 10 | Trang cuối đủ 10 dòng; lần đọc kế trả 0 dòng thì đuôi sang đã hết |
+| A19 | Mở lại màn All Kudos | Huỷ lần tải cũ, danh sách về `Loading`, thẻ cũ bỏ, ở đầu danh sách |
+| A19 · A20 | Kéo để làm mới khi đang tải trang kế | Huỷ lần tải trang kế; tải lại trang đầu phía sau thẻ cũ; đuôi tính lại theo trang đầu mới |
+| A19 | Trang đầu lỗi | Popup riêng của All Kudos (không chung trạng thái với tab); Thử lại tải lại trang đầu; Đóng thì vùng trống kèm gợi ý |
+| A20 | Một trang sau lỗi | Đuôi về chờ; thẻ cũ giữ; một toast lỗi tải qua toast chung (cùng chữ đang hiện thì bỏ qua); không popup, không hàng thử lại; không tự tải lại, chỉ tải lại khi điều kiện gần cuối chuyển từ sai sang đúng lần nữa |
+| A19 · A20 | Máy chủ trả 401 khi tải một trang | Hỏi kiểm tra phiên; bị từ chối thì `SessionRejected`, giữ thẻ, không popup (`FR-602`) |
+| A21 | Thả tim ở thẻ All Kudos | `onHeartTap` tìm Kudos trong danh sách All Kudos; mục tim dùng chung theo id nên tab đổi ngay |
+| A21 | Bấm hashtag trên thẻ | `onComingSoon`; `KudosFilter` không đổi |
+| A22 | Back hệ thống, nút back hoặc bấm lại tab Kudos | Tắt cờ màn con; về tab Kudos, không tải lại |
+| A22 | Bấm tab khác khi All Kudos mở | Đổi tab và tắt cờ; bấm tab Kudos sau đó vào tab Kudos |
+| A19 · A22 | Xoay máy khi All Kudos mở | Cờ nằm trong ViewModel của vỏ, danh sách trong `KudosViewModel`, `LazyListState` lưu được; lệnh mở là sự kiện bấm nên không tải lại |
 
 ## 4. Shared Foundation
 
@@ -409,14 +543,17 @@ flowchart LR
 | Component | Responsibility | Used in | File |
 |---|---|---|---|
 | `KudosRoute` | Khung màn trong `PinnedHeaderScreen`, nhận lambda mở, toast, quay lại | A1-A4, A17 | TBD (draft) |
-| `KudosViewModel`, `KudosLoaders`, `KudosState` | Năm `BlockLoader`, `KudosState`, bộ lọc, đặt lại khi đăng xuất | A1-A3, A5, A8, A11, A13, A14, A16 | TBD (draft) |
-| `SupabaseKudosRepository` | Các lần đọc qua supabase-kt trả `LoadResult` | A5, A8, A11, A13, A16 | TBD (draft) |
-| `KudosCardUiMapper`, `KudosUiMapper` | Hàm thuần dựng dữ liệu giao diện | A7, A12 | TBD (draft) |
+| `KudosViewModel`, `KudosLoaders`, `KudosState` | Năm `BlockLoader`, `KudosState`, bộ lọc, đặt lại khi đăng xuất | A1-A3, A5, A8, A11, A13, A14, A16, A19, A20 | TBD (draft) |
+| `SupabaseKudosRepository` | Các lần đọc qua supabase-kt trả `LoadResult` | A5, A8, A11, A13, A16, A18 | TBD (draft) |
+| `KudosCardUiMapper`, `KudosUiMapper` | Hàm thuần dựng dữ liệu giao diện | A7, A12, A21 | TBD (draft) |
 | `HighlightCarousel` | Pager, chỉ báo "n/m", nút trước, sau | A6 | TBD (draft) |
 | `SpotlightBoard`, `SpotlightLayout`, `SpotlightTransform` | Bảng phóng, dịch và bố cục tên | A9, A10 | TBD (draft) |
 | `KudosFilter`, `KudosFilterDropdown` | Trạng thái bộ lọc và dropdown | A14, A15 | TBD (draft) |
-| `KudosCardActions` (trong `KudosUiModels.kt`), `KudosShareLink` | Copy Link, bấm hashtag | A14, A17 | TBD (draft) |
-| `HomeSectionHeader`, `PinnedHeaderScreen`, `HomeLoadingIndicator`, `LoadErrorDialog`, `LanguageSelector` | Dùng lại nguyên của F003, F002 | A1-A3 | TBD (draft) |
+| `KudosCardActions` (trong `KudosUiModels.kt`), `KudosShareLink` | Copy Link, bấm hashtag | A14, A17, A21 | TBD (draft) |
+| `HomeSectionHeader`, `PinnedHeaderScreen`, `HomeLoadingIndicator`, `LoadErrorDialog`, `LanguageSelector` | Dùng lại nguyên của F003, F002 | A1-A3, A19 | TBD (draft) |
+| `AllKudosRoute` | Màn con: thanh trên ghim, khối tiêu đề ghim, `LazyColumn` thẻ, spinner cuối, toast lỗi trang kế, popup lỗi trang đầu, kéo để làm mới | A21 | TBD (draft) |
+| Bộ nạp danh sách All Kudos và trạng thái danh sách trong `KudosState` (`AllKudosLoaders`, `AllKudosPaging`) | Trang đầu qua `BlockLoader`, trang kế qua bộ nạp riêng với đuôi (SM-003) | A19, A20 | TBD (draft) |
+| `SignedInShellViewModel`, `SignedInShellRoute`, `SignedInShellTabBody` (F001, sửa) | Cờ màn con All Kudos, nút back, bấm lại tab Kudos, ẩn header, chọn thân màn | A22 | TBD (draft) |
 
 ### 4.2 Data Model
 
@@ -461,11 +598,11 @@ erDiagram
 | Entity | Table | Key Columns | Purpose |
 |--------|-------|-------------|---------|
 | TBD (draft) | `sunners` | `id`, `full_name`, `department_code`, `title_badge` (chữ danh hiệu seed như "Legend Hero", có thể rỗng, không dịch), `email` (duy nhất; chỉ dùng phía máy chủ, không khung nhìn nào trả ra), `avatar_url` (app chưa dùng) | Hồ sơ người gửi, người nhận; khớp tài khoản theo email; client không có quyền đọc trực tiếp |
-| TBD (draft) | `kudos` | `id`, `sender_id`, `receiver_id`, `title`, `content`, `created_at` | Một lời ghi nhận; một người gửi, một người nhận; client không đọc trực tiếp, chỉ qua khung nhìn |
+| TBD (draft) | `kudos` | `id`, `sender_id`, `receiver_id`, `title`, `content`, `created_at` | Một lời ghi nhận; một người gửi, một người nhận; client không đọc trực tiếp, chỉ qua khung nhìn; chỉ mục `kudos_created_at_id_idx` theo `(created_at giảm dần, id)` (migration `backend/supabase/migrations/20261211091500_add_kudos_created_at_id_index.sql`) phục vụ các trang đọc của A18 |
 | TBD (draft) | `hashtags` | `id`, `name` (duy nhất) | Danh sách hashtag cho bộ lọc và thẻ (client đọc trực tiếp được vì không phải dữ liệu cá nhân) |
 | TBD (draft) | `kudos_hashtags` | `kudos_id`, `hashtag_id` (khoá chính kép) | Bảng nối nhiều-nhiều |
 | TBD (draft) | `secret_boxes` | `id`, `sunner_id`, `opened_at` (rỗng nếu chưa mở), `gift_name_vn`, `gift_name_en`, `gift_name_ja` | Hộp quà seed chỉ đọc; client không đọc trực tiếp, chỉ qua `kudos_recent_gifts` |
-| TBD (draft) | `kudos_feed` (khung nhìn quyền chủ sở hữu, không `security_invoker`) | các cột của `kudos`, `sender_name`, `receiver_name`, `sender_department`, `receiver_department`, `sender_title_badge`, `receiver_title_badge`, `sender_kudos_received`, `receiver_kudos_received`, `hashtag_ids uuid[]`, `hashtags jsonb`, `hearts_count` (chỉ số đếm), `hearted_by_me`, `sent_by_me`; không có `email`, không có `user_id` | Một nguồn cho thẻ Kudos (A5, A13, A8 dòng mới nhất và tổng) |
+| TBD (draft) | `kudos_feed` (khung nhìn quyền chủ sở hữu, không `security_invoker`) | các cột của `kudos`, `sender_name`, `receiver_name`, `sender_department`, `receiver_department`, `sender_title_badge`, `receiver_title_badge`, `sender_kudos_received`, `receiver_kudos_received`, `hashtag_ids uuid[]`, `hashtags jsonb`, `hearts_count` (chỉ số đếm), `hearted_by_me`, `sent_by_me`; không có `email`, không có `user_id` | Một nguồn cho thẻ Kudos (A5, A13, A18, A8 dòng mới nhất và tổng) |
 | TBD (draft) | `kudos_spotlight_receivers` (khung nhìn quyền chủ sở hữu) | `receiver_id`, `receiver_name`, `kudos_count`, `last_kudos_at` | Danh sách tên cho Spotlight |
 | TBD (draft) | `kudos_my_stats` (khung nhìn quyền chủ sở hữu, một dòng) | `kudos_received`, `kudos_sent`, `hearts_received`, `boxes_opened`, `boxes_unopened`, `is_special_day` | Chỉ số của người gọi, khớp theo email trong JWT |
 | TBD (draft) | `kudos_recent_gifts` (khung nhìn quyền chủ sở hữu) | `opened_at`, `gift_name_vn`, `gift_name_en`, `gift_name_ja`, `sunner_name`; chỉ hộp đã mở | 10 hộp quà mở gần nhất (A11) |
@@ -480,13 +617,13 @@ N/A — no discriminator fields in Key Entities.
 
 ### Tải một khối của màn Kudos được diễn tả bằng một máy trạng thái (SM-001)
 **kind:** ui
-**Linked FR:** FR-202, FR-203
-**Used in:** A1, A2, A3, A5, A8, A11, A13, A16
+**Linked FR:** FR-202, FR-203, FR-271, FR-273
+**Used in:** A1, A2, A3, A5, A8, A11, A13, A16, A19
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/home/BlockState.kt:4-22` → `android/app/src/main/java/com/thanhdnv/saa/home/BlockLoader.kt:17-59` (ErrorDismissed = `BlockState.Dismissed`; Refreshing = `Loaded(refreshing = true)`; RefreshFailed = `Failed` có `stale`)
 
 ```mermaid
 stateDiagram-v2
-    Idle --> Loading : A1 mở tab lần đầu
+    Idle --> Loading : A1 mở tab lần đầu, A19 mở All Kudos
     Loading --> Loaded : thành công, có dữ liệu hoặc rỗng
     Loading --> Failed : lỗi, chưa có dữ liệu
     Loading --> SessionRejected : 401 và phiên bị từ chối
@@ -497,7 +634,7 @@ stateDiagram-v2
     Refreshing --> Loaded : thành công
     Refreshing --> RefreshFailed : lỗi, đã có dữ liệu
     RefreshFailed --> Loaded : A3 Đóng
-    Loaded --> Loading : A14 đổi bộ lọc (chỉ Highlight, 3 Kudos mới nhất)
+    Loaded --> Loading : A14 đổi bộ lọc (chỉ Highlight, 3 Kudos mới nhất), A19 mở lại All Kudos
 ```
 
 **Action transitions:** guard và tác dụng của từng cạnh nằm ở rung **Rule** hoặc **BE** của action nêu trên cạnh (§ 3.1) — không lặp ở đây.
@@ -518,15 +655,33 @@ stateDiagram-v2
 
 **Action transitions:** guard và kẹp biên nằm ở rung Rule của A10 (§ 3.3).
 
+### Đuôi danh sách All Kudos có ba trạng thái: chờ, đang tải trang kế, đã hết (SM-003)
+**kind:** ui
+**Linked FR:** FR-272, FR-274
+**Used in:** A19, A20
+**Source:** TBD (draft)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle : A19 trang đầu đủ 10 thẻ
+    [*] --> End : A19 trang đầu ít hơn 10 thẻ
+    Idle --> LoadingMore : A20 cuộn gần cuối
+    LoadingMore --> Idle : trang đủ 10 thẻ
+    LoadingMore --> End : trang ít hơn 10 thẻ
+    LoadingMore --> Idle : lỗi, toast lỗi tải, thẻ giữ
+```
+
+**Action transitions:** guard và tác dụng của từng cạnh nằm ở rung **BE** và **Rule** của A20 (§ 3.8); trang đầu (A19) đặt đuôi lúc khởi đầu; làm mới và mở lại đặt đuôi lại từ đầu.
+
 ### 4.4 Shared Rules
 
 #### Bin 3 — cross-cutting, belongs to no single action
 
 **A0 · FR-601 / FR-603 / BR-011 — mọi lần đọc của feature là chỉ đọc theo phiên đăng nhập.**
-App chỉ đọc qua các khung nhìn và `hashtags`; không đọc trực tiếp `sunners`, `kudos`, `kudos_hashtags`, `secret_boxes` hay `kudos_hearts` của người khác (không lộ `sunners.email`, không lộ ai đã tim gì). Thiết kế: `sunners`, `kudos`, `kudos_hashtags`, `secret_boxes` bật RLS, không có chính sách và `revoke all` khỏi `anon, authenticated` (client không có quyền đọc, `special_days` của F006 cùng luật); `hashtags` có chính sách SELECT `using (true)` cho `authenticated`; `kudos_hearts` chỉ trả dòng của chính người gọi (F006). Các khung nhìn `kudos_feed`, `kudos_spotlight_receivers`, `kudos_my_stats`, `kudos_recent_gifts`, `kudos_filter_departments` do chủ sở hữu (postgres) tạo và chạy bằng quyền chủ sở hữu (không `security_invoker`, ghi tường minh `security_invoker = false`), tham chiếu bảng bằng tên đầy đủ `public.`; chỉ chứa cột an toàn (không `email`, không `user_id`; tim chỉ là `hearts_count`, `hearted_by_me`, `sent_by_me`); `revoke all ... from anon, authenticated` rồi chỉ `grant select ... to authenticated` (mặc định của Supabase cấp rộng trên bảng mới nên phải thu hồi tường minh). `anon` bị từ chối vì không được cấp quyền, không ai ghi được qua API. Các cờ riêng của người gọi so `lower(sunners.email)` với claim `email` cấp ngoài của JWT và `auth.uid()` với `kudos_hearts.user_id`; `kudos_my_stats` luôn một dòng (mọi số 0 nếu không khớp). *[INFERRED]* Vì sao quyền chủ sở hữu thay cho `security_invoker`: đếm tim của mọi người cần đọc mọi dòng `kudos_hearts`, mà `security_invoker` buộc phải mở SELECT toàn bảng (cùng bảng `sunners` có `email`) cho client; chính sách chỉ-dòng-của-mình thì đếm sai. Khung nhìn quyền chủ sở hữu giữ bảng gốc đóng và chỉ cho ra cột đã chọn. Đánh đổi: bộ lint của Supabase sẽ cảnh báo "security definer view" (chấp nhận, ghi rõ ở migration) và thêm cột vào khung nhìn là quyết định bảo mật, nên pgTAP kiểm danh sách cột (SC-006, SC-008). Cả A1-A17 đều dựa trên cổng này; **không phải quy tắc riêng của một action**. Người chưa đăng nhập bị từ chối, khi máy chủ trả 401 thì xem `FR-602` ở A1.
+App chỉ đọc qua các khung nhìn và `hashtags`; không đọc trực tiếp `sunners`, `kudos`, `kudos_hashtags`, `secret_boxes` hay `kudos_hearts` của người khác (không lộ `sunners.email`, không lộ ai đã tim gì). Thiết kế: `sunners`, `kudos`, `kudos_hashtags`, `secret_boxes` bật RLS, không có chính sách và `revoke all` khỏi `anon, authenticated` (client không có quyền đọc, `special_days` của F006 cùng luật); `hashtags` có chính sách SELECT `using (true)` cho `authenticated`; `kudos_hearts` chỉ trả dòng của chính người gọi (F006). Các khung nhìn `kudos_feed`, `kudos_spotlight_receivers`, `kudos_my_stats`, `kudos_recent_gifts`, `kudos_filter_departments` do chủ sở hữu (postgres) tạo và chạy bằng quyền chủ sở hữu (không `security_invoker`, ghi tường minh `security_invoker = false`), tham chiếu bảng bằng tên đầy đủ `public.`; chỉ chứa cột an toàn (không `email`, không `user_id`; tim chỉ là `hearts_count`, `hearted_by_me`, `sent_by_me`); `revoke all ... from anon, authenticated` rồi chỉ `grant select ... to authenticated` (mặc định của Supabase cấp rộng trên bảng mới nên phải thu hồi tường minh). `anon` bị từ chối vì không được cấp quyền, không ai ghi được qua API. Các cờ riêng của người gọi so `lower(sunners.email)` với claim `email` cấp ngoài của JWT và `auth.uid()` với `kudos_hearts.user_id`; `kudos_my_stats` luôn một dòng (mọi số 0 nếu không khớp). *[INFERRED]* Vì sao quyền chủ sở hữu thay cho `security_invoker`: đếm tim của mọi người cần đọc mọi dòng `kudos_hearts`, mà `security_invoker` buộc phải mở SELECT toàn bảng (cùng bảng `sunners` có `email`) cho client; chính sách chỉ-dòng-của-mình thì đếm sai. Khung nhìn quyền chủ sở hữu giữ bảng gốc đóng và chỉ cho ra cột đã chọn. Đánh đổi: bộ lint của Supabase sẽ cảnh báo "security definer view" (chấp nhận, ghi rõ ở migration) và thêm cột vào khung nhìn là quyết định bảo mật, nên pgTAP kiểm danh sách cột (SC-006, SC-008). Cả A1-A21 đều dựa trên cổng này (các trang của A18 đọc đúng khung nhìn và cột an toàn có sẵn, không thêm cột); **không phải quy tắc riêng của một action**. Người chưa đăng nhập bị từ chối, khi máy chủ trả 401 thì xem `FR-602` ở A1.
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/kudos/SupabaseKudosRepository.kt:19-102` → `backend/supabase/migrations/20261209201000_create_kudos_read_views.sql:1-122` → `backend/supabase/migrations/20261209093416_create_kudos_base_tables.sql:56-109`
 
-**A0 · FR-001 / FR-002 / FR-003 / FR-004 / FR-005 / FR-006 / FR-007 — dữ liệu nền và ràng buộc.** Các bảng và khung nhìn ở § 4.2, ràng buộc ở DB (`content`, `full_name`, `hashtags.name`, `gift_name_vn` không trống; `sunners.email` duy nhất; CHECK `sender_id <> receiver_id`) và seed theo tên Figma (đủ để thấy 5 trang Highlight, ≥3 hashtag, ≥3 phòng ban, ≥10 hộp quà mở, Sunner có mã phòng ban và danh hiệu, và một ngày đặc biệt mẫu của F006). Bảng tạo rỗng bằng migration và chỉ được nạp bởi seed, nên không có vấn đề đồng bộ migration và seed.
+**A0 · FR-001 / FR-002 / FR-003 / FR-004 / FR-005 / FR-006 / FR-007 / FR-008 — dữ liệu nền, ràng buộc và chỉ mục.** Các bảng và khung nhìn ở § 4.2, ràng buộc ở DB (`content`, `full_name`, `hashtags.name`, `gift_name_vn` không trống; `sunners.email` duy nhất; CHECK `sender_id <> receiver_id`) và seed theo tên Figma (đủ để thấy 5 trang Highlight, ≥3 hashtag, ≥3 phòng ban, ≥10 hộp quà mở, Sunner có mã phòng ban và danh hiệu, và một ngày đặc biệt mẫu của F006). Bảng tạo rỗng bằng migration và chỉ được nạp bởi seed, nên không có vấn đề đồng bộ migration và seed. Từ bản cập nhật All Kudos thêm chỉ mục `kudos_created_at_id_idx` trên `kudos(created_at giảm dần, id)` (FR-008) bằng migration `backend/supabase/migrations/20261211091500_add_kudos_created_at_id_index.sql` kèm kiểm thử pgTAP `backend/supabase/tests/database/kudos_feed_keyset_index.test.sql` (11 test); chỉ mục không đổi cột hay quyền nên SC-006 và SC-008 vẫn đúng.
 **Source:** `backend/supabase/migrations/20261209093416_create_kudos_base_tables.sql:29-109` → `backend/supabase/seed_kudos.sql:1-146`
 
 **A0 · FR-214 / FR-401 — hiển thị dùng chung.** Ảnh đại diện luôn là chữ cái đầu trên nền tròn (chưa thêm thư viện ảnh); đổi ngôn ngữ chỉ dựng lại giao diện từ dữ liệu đã tải, tên quà chọn bằng `LocalizedText#pick` lùi về VN.
@@ -535,7 +690,7 @@ App chỉ đọc qua các khung nhìn và `hashtags`; không đọc trực tiế
 #### Bin 2 — used by ≥2 named actions
 
 **BR-003 — Bộ lọc kết hợp bằng AND, phòng ban là của người nhận, chỉ áp Highlight và 3 Kudos mới nhất.**
-Used in: **A5** · **A13** · **A14**. Hashtag lọc bằng `cs("hashtag_ids", [id])` trên cột mảng của khung nhìn; phòng ban lọc bằng `eq("receiver_department", mã)`; hai điều kiện cùng có thì nối AND. Spotlight, chỉ số và danh sách lọc không đọc bộ lọc. Bấm lại mục đang chọn là bỏ lọc; đổi lọc thì carousel về trang 1.
+Used in: **A5** · **A13** · **A14**. Hashtag lọc bằng `cs("hashtag_ids", [id])` trên cột mảng của khung nhìn; phòng ban lọc bằng `eq("receiver_department", mã)`; hai điều kiện cùng có thì nối AND. Spotlight, chỉ số và danh sách lọc không đọc bộ lọc; màn All Kudos (A18) cũng luôn không lọc. Bấm lại mục đang chọn là bỏ lọc; đổi lọc thì carousel về trang 1.
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/kudos/SupabaseKudosRepository.kt:82-89` → `android/app/src/main/java/com/thanhdnv/saa/kudos/KudosFilter.kt:7-16`
 ```text
 filters = { hashtagId?, department? }
@@ -596,14 +751,32 @@ clamp(scale, offset, w, h):
   return s, (clamp(offset.x, -mx, mx), clamp(offset.y, -my, my))
 ```
 
+### Lấy con trỏ trang kế, nối trang và nhận biết hết của danh sách All Kudos (ALG-004)
+**Linked FR:** FR-272
+**Used in:** A20
+**Source:** TBD (draft)
+**Input:** `items` (thẻ đang hiện, mới nhất trước), `page` (tối đa 10 dòng vừa đọc) · **Output:** con trỏ trang kế, `items` mới, đuôi chờ hoặc đã hết · **Complexity:** O(1) để lấy con trỏ, O(số dòng của trang) để nối
+**Description:** con trỏ của trang kế là cặp `(created_at, id)` của thẻ cuối đang hiện nên không phải đếm vị trí; trang ít hơn 10 dòng là hết; thứ tự `(created_at giảm dần, id tăng dần)` là toàn phần nên trang kế không trùng và không bỏ sót thẻ nào so với trang trước, nên trang kế không lặp theo thiết kế; client vẫn bỏ dòng có id đã hiện khi nối trang (`AllKudosLoaders.kt`, `withNextPage`) như lớp phòng thủ vì danh sách khoá theo id.
+
+**Pseudocode:**
+```text
+cursor(items):
+  last = items.last
+  return (last.createdAt, last.id)
+
+append(items, page):
+  items = items + page
+  tail  = End if page.size < PAGE_SIZE else Idle
+```
+
 ### Đọc dữ liệu Kudos từ Supabase qua supabase-kt (INT-001)
 **Linked FR:** FR-001, FR-005
-**Used in:** A5, A8, A11, A13, A16
+**Used in:** A5, A8, A11, A13, A16, A18
 **Source:** `android/app/src/main/java/com/thanhdnv/saa/kudos/SupabaseKudosRepository.kt:19-102` → `android/app/src/main/java/com/thanhdnv/saa/content/LoadResult.kt:23-45`
 **Type:** api-call
 **Target:** PostgREST của Supabase, các tài nguyên `kudos_feed`, `kudos_spotlight_receivers`, `kudos_my_stats`, `kudos_recent_gifts`, `kudos_filter_departments`, `hashtags`
-**Payload:** chỉ tham số truy vấn (`select`, `order`, `limit`, lọc `cs`/`eq`, `count`), kèm JWT của phiên; không có thân yêu cầu
-**Failure handling:** `loadCatching` quy mọi ngoại lệ về `LoadResult.Failure`, riêng `RestException` có `statusCode == 401` thành `Unauthorized` (chỉ ghi log tên lớp và mã HTTP, không ghi thân phản hồi); khối chuyển `Failed` (chưa có dữ liệu) hoặc `RefreshFailed` (đã có dữ liệu); không retry tự động, không cache offline
+**Payload:** chỉ tham số truy vấn (`select`, `order`, `limit`, lọc `cs`/`eq`/`or`/`and`/`lt`/`gt`, `count`), kèm JWT của phiên; không có thân yêu cầu
+**Failure handling:** `loadCatching` quy mọi ngoại lệ về `LoadResult.Failure`, riêng `RestException` có `statusCode == 401` thành `Unauthorized` (chỉ ghi log tên lớp và mã HTTP, không ghi thân phản hồi); khối chuyển `Failed` (chưa có dữ liệu) hoặc `RefreshFailed` (đã có dữ liệu); app không tự retry và không cache offline, nhưng `install(Postgrest)` không cấu hình (`SupabaseClientFactory.kt`) nên mọi lần GET dùng retry dựng sẵn của postgrest-kt 3.9.0: `maxRetries` mặc định 3 cho GET/HEAD gặp lỗi mạng (kể cả hết hạn yêu cầu) hoặc HTTP 503/520, lùi 1 s, 2 s, 4 s, gửi lại cùng yêu cầu với header `x-retry-count: <n>`; ghi (tim) không retry. Hệ quả mong đợi: một lần tải lỗi hiện ra chậm hơn và máy chủ thấy nhiều yêu cầu cùng con trỏ (không phải lỗi tải đôi của app, không thêm dòng trùng). Tắt cho một yêu cầu bằng `retry = false` trong khối request hoặc cho cả client bằng `maxRetries = 0`; chưa làm, vì chưa có quyết định
 
 ### Chép chuỗi vào clipboard hệ thống Android (INT-002)
 **Linked FR:** FR-260, FR-261
@@ -626,6 +799,8 @@ SPOTLIGHT_ZOOM_RANGE = 1..4             # khoảng phóng (A10, ALG-003)
 SPOTLIGHT_LAYOUT_SEED = 2025            # hạt giống cố định của bố cục tên (A9, ALG-002; KudosRoute.kt)
 STAR_THRESHOLDS = 10, 20, 50            # ngưỡng sao (ALG-001)
 SPECIAL_DAY_TIME_ZONE = Asia/Ho_Chi_Minh  # múi giờ ngày đặc biệt, do F006 sở hữu (A12)
+ALL_KUDOS_PAGE_SIZE = 10                # số dòng mỗi trang của màn All Kudos (A18, A20, BR-012)
+ALL_KUDOS_LOAD_AHEAD = 3                # tải trang kế khi còn tối đa 3 thẻ nữa là tới cuối (A20; chưa đo trên máy)
 ```
 
 **Client behavior:** see behavior-logic.md, permissions.md, architecture.md
@@ -641,6 +816,11 @@ SPECIAL_DAY_TIME_ZONE = Asia/Ho_Chi_Minh  # múi giờ ngày đặc biệt, do F
 - **SC-005** *(A11, A12)* tài khoản không khớp Sunner thì mọi số bằng 0; "Số tim bạn nhận được" bằng tổng trọng số (covers FR-231, FR-232, BR-006, BR-007)
 - **SC-006** *(A0)* pgTAP: `anon` bị từ chối trên mọi khung nhìn, `authenticated` đọc được khung nhìn và `hashtags`, không ghi được bảng của F005, các khung nhìn không bật `security_invoker` (quyền chủ sở hữu), `kudos_my_stats` chỉ trả dòng của người gọi (covers FR-601, FR-603, BR-011)
 - **SC-007** *(A17)* clipboard chứa đường dẫn đúng và toast luôn hiện (covers FR-260, FR-261, BR-010)
+- **SC-009** *(A18, A20)* đọc trang theo con trỏ: với 25 Kudos seed trong đó có nhiều Kudos cùng `created_at`, trang 1 có 10 thẻ mới nhất trước, trang 2 có 10, trang 3 có 5 rồi đuôi đã hết, mỗi thẻ đúng một lần theo đúng thứ tự; thêm một Kudos mới hơn giữa hai lần tải trang không làm lặp hay sót thẻ; mốc thời gian micro giây của con trỏ đi qua PostgREST đúng; truy vấn không mang điều kiện lọc (covers FR-271, FR-272, BR-012, ALG-004, SM-003)
+- **SC-010** *(A19, A20)* trạng thái: mở lại bỏ thẻ cũ và về đầu; lỗi trang đầu có popup, Thử lại, Đóng; lỗi trang sau giữ thẻ, phát toast lỗi tải, không popup, không hàng thử lại, và lần cuộn tới cuối kế tiếp lấy lại đúng trang đó; làm mới huỷ lần tải trang kế; 401 thành `SessionRejected` (covers FR-271, FR-273, FR-274, FR-275, FR-276, FR-602, BR-013, SM-001, SM-003)
+- **SC-011** *(A22)* điều hướng: nút back, Back hệ thống và bấm lại tab Kudos về tab Kudos giữ cuộn, bộ lọc, trang carousel và không tải lại; bấm tab khác rời All Kudos; nút nổi "S", ABOUT KUDOS, "Chi tiết" mở tab Kudos (covers FR-103, FR-104, FR-241, DEC-005)
+- **SC-012** *(A21)* thả tim ở All Kudos đổi tim ở tab ngay; bấm hashtag chỉ hiện "Sắp ra mắt" và không đổi bộ lọc; Copy Link có toast; thanh trên và khối tiêu đề đứng yên khi cuộn; ảnh chụp máy thử so với Figma j_a2GQWKDJ theo chính sách visual-contract (covers FR-270, FR-277, FR-278, DEC-004)
+- **SC-013** *(A0, A18)* pgTAP cho lược đồ mới (thay đổi lược đồ nên kiểm thử DB chạy đủ): bảng `kudos` có chỉ mục `kudos_created_at_id_idx` theo `(created_at giảm dần, id)`; truy vấn con trỏ trả cùng thứ tự với truy vấn đầy đủ và không trùng, không sót ở ranh giới trang kể cả khi nhiều dòng cùng `created_at`; các khung nhìn, cột và quyền không đổi (covers FR-008, FR-272, BR-012)
 - **SC-008** *(A0)* pgTAP riêng tư: `authenticated` chạy `select` trên `sunners` (kể cả cột `email`), `kudos`, `kudos_hashtags`, `secret_boxes` đều bị từ chối `42501`; không khung nhìn nào có cột `email` hay `user_id` (`hasnt_column`); `kudos_feed.hearts_count` đếm đủ tim của mọi người trong khi `select` trực tiếp trên `kudos_hearts` chỉ trả dòng của chính người gọi (covers FR-601, FR-603, BR-011)
 
 #### US001_SeeKudosBoardState *(A1, A2, A3)*
@@ -683,7 +863,7 @@ SPECIAL_DAY_TIME_ZONE = Asia/Ho_Chi_Minh  # múi giờ ngày đặc biệt, do F
 
 #### US005_SeeNewestKudos *(A13)*
 
-**Independent Test:** Seed >3 Kudos; kiểm 3 dòng mới nhất và "View all Kudos".
+**Independent Test:** Seed >3 Kudos; kiểm 3 dòng mới nhất và "View all Kudos" mở màn All Kudos.
 
 **Acceptance Scenarios:**
 
@@ -707,6 +887,35 @@ SPECIAL_DAY_TIME_ZONE = Asia/Ho_Chi_Minh  # múi giờ ngày đặc biệt, do F
 
 1. **Given** tiền tố cấu hình và id "k-1", **When** bấm Copy Link, **Then** clipboard chứa tiền tố + "/kudos/k-1" và toast hiện.
 
+#### US009_BrowseAllKudos *(A18, A20, A21)*
+
+**Independent Test:** Seed 25 Kudos; mở All Kudos, cuộn tới cuối; kiểm số thẻ mỗi lần, thứ tự, tim đồng bộ với tab (logic phân trang bằng unit test RED-first, giao diện bằng ảnh chụp máy thử).
+
+**Acceptance Scenarios:**
+
+1. **Given** 25 Kudos, **When** mở All Kudos rồi cuộn tới cuối, **Then** 10 thẻ, thêm 10, thêm 5, rồi không tải nữa.
+2. **Given** hashtag đã chọn ở tab, **When** mở All Kudos, **Then** vẫn đủ mọi Kudos; bấm hashtag chỉ hiện "Sắp ra mắt".
+3. **Given** cùng Kudos ở Highlight và All Kudos, **When** thả tim ở All Kudos rồi về tab, **Then** tim ở Highlight đã đổi.
+
+#### US010_LeaveAllKudos *(A22)*
+
+**Independent Test:** Cuộn tab Kudos, chọn hashtag, mở All Kudos rồi rời bằng từng cách; kiểm vị trí và bộ lọc (logic vỏ bằng unit test RED-first; đoạn E2E trên máy thử: Kudos → View all Kudos → cuộn tải thêm → back).
+
+**Acceptance Scenarios:**
+
+1. **Given** All Kudos đang mở, **When** bấm nút back, Back hệ thống hoặc tab Kudos, **Then** về tab Kudos đúng vị trí cuộn, bộ lọc, trang carousel, không tải lại.
+2. **Given** All Kudos đang mở, **When** bấm tab Awards rồi tab Kudos, **Then** thấy tab Kudos.
+
+#### US011_SeeAllKudosLoadState *(A19, A20, A21)*
+
+**Independent Test:** Ép lỗi trang đầu và lỗi trang sau (khối giả `Failed`); xoá hết Kudos; kiểm từng trạng thái.
+
+**Acceptance Scenarios:**
+
+1. **Given** trang đầu lỗi, **When** bấm Đóng rồi kéo xuống, **Then** vùng trống kèm "Kéo xuống để tải lại" rồi tải từ trang đầu.
+2. **Given** trang kế lỗi, **When** toast lỗi hiện rồi Sunner cuộn rời và tới cuối lần nữa, **Then** thẻ cũ còn, không popup, không hàng thử lại; trang lỗi được tải lại.
+3. **Given** bảng Kudos rỗng, **When** mở All Kudos, **Then** "Hiện tại chưa có Kudos nào." và không popup.
+
 #### US008_TryUnbuiltAction *(A4)*
 
 **Independent Test:** Bấm lần lượt các nút chưa có màn.
@@ -722,6 +931,13 @@ SPECIAL_DAY_TIME_ZONE = Asia/Ho_Chi_Minh  # múi giờ ngày đặc biệt, do F
 - *(A8)* Mỗi Kudos có đúng một người nhận nên tổng Kudos bằng số dòng `kudos`; chưa có Kudos nhiều người nhận.
 - *(A17)* Tiền tố đường dẫn chia sẻ được đặt ở thời điểm build (`KUDOS_SHARE_URL_PREFIX`); host thật cấp sau nên giá trị mặc định `http://localhost` chỉ để chạy thử và không bao giờ vào bản release (task `verifyReleaseKudosShareUrlPrefix`).
 - *(A7)* Ảnh đại diện luôn là chữ cái đầu, `avatar_url` chưa được đọc; thêm ảnh thật sẽ cần thư viện ảnh (Coil) và quyết định riêng.
+- *(A18, A20)* Phân trang theo con trỏ (keyset) `(created_at giảm dần, id tăng dần)`, đã chốt (D029): điều kiện trang kế là `created_at < mốc` hoặc `created_at = mốc` và `id > id cuối`, dựng bằng `or { lt; and { eq; gt } }` của supabase-kt 3.9.0 (đọc từ nguồn ở tag 3.9.0: `or`, `and`, `lt`, `eq`, `gt` có trên `PostgrestFilterBuilder`; trong biểu thức logic thư viện tự bọc nháy kép giá trị có `:` hay `.`). So với phân trang theo vị trí (`range`, tức `offset` kèm `limit`): con trỏ không lặp, không sót khi có Kudos thêm vào lúc đang cuộn và đọc trang sâu không chậm dần nhờ chỉ mục (FR-008); đổi lại phải giữ mốc thời gian đúng tới micro giây (UTC dạng `Z`, tránh `+` trong URL) và truy vấn có nhánh `or`. Thứ tự toàn phần nên trang kế không lặp; client vẫn bỏ id đã hiện khi nối trang như lớp phòng thủ. Truy vấn gửi thêm cận thừa `created_at <= mốc` cạnh nhánh `or` để Postgres dùng chỉ mục làm cận bắt đầu (pgTAP `kudos_feed_keyset_index.test.sql` kiểm Index Cond trên truy vấn của bảng `kudos`, và duyệt keyset qua `kudos_feed` đủ mọi dòng đúng một lần, kể cả khi trùng `created_at` ở ranh giới trang). Chưa đo trên bảng lớn.
+- *(A19, A22)* Lệnh mở màn là sự kiện bấm "View all Kudos" (lambda ở `SignedInShellRoute`, cùng kiểu `openAwards`), không phải `LaunchedEffect` của composable: xoay máy hay dựng lại giao diện không tải lại, `LazyListState` lưu được nên vị trí cuộn sống qua xoay máy; lần mở mới thì danh sách là `Loading` nên cuộn từ đầu. *[INFERRED]*
+- *(A19, A21)* Danh sách All Kudos nằm trong `KudosState` của `KudosViewModel` dùng chung, không ViewModel mới: kho tim chỉ có một `hearts` và một `recordOrNull`; phương án thay thế là ViewModel riêng cộng một kho tim tách ra dùng chung, nhiều chỗ hơn mà không được thêm gì. Tên khối `allKudos` hiện có là 3 Kudos mới nhất, nên trường mới phải đặt tên khác (ví dụ `allKudosList`). *[INFERRED]*
+- *(A19)* Popup lỗi của All Kudos tách khỏi `showErrorPopup` của tab (chỉ tính năm khối của tab); `isSessionRejected` của tab tính thêm trạng thái của danh sách để thao tác trên tab chờ hộp thoại F001; khi phiên sang `Rejected`, `AllKudosLoaders#leave` bỏ trang kế đang bay nhưng giữ thẻ đã có. Kéo để làm mới và lỗi làm mới theo luật tải-lỗi của tab (thẻ cũ giữ, popup, sau Đóng vẫn thẻ cũ) vì clarifications chỉ nêu "kéo để làm mới tải từ trang đầu". *[INFERRED]*
+- *(A20)* `ALL_KUDOS_LOAD_AHEAD` = 3 thẻ là con số khởi điểm, chưa đo trên máy thử.
+- *(A0)* Màn All Kudos đọc đúng khung nhìn `kudos_feed` với cột an toàn có sẵn: không cột mới, không đổi quyền; chỉ thêm chỉ mục `kudos_created_at_id_idx` trên `kudos(created_at giảm dần, id)` bằng migration `20261211091500_add_kudos_created_at_id_index.sql` (FR-008, D028), nên đây là thay đổi lược đồ và kiểm thử DB chạy đủ; SC-006 và SC-008 vẫn là cổng riêng tư. pgTAP kiểm kế hoạch trên truy vấn của bảng `kudos`; kế hoạch của chính khung nhìn `kudos_feed` (nối `sunners`, các truy vấn con) có dùng chỉ mục hay không thì chưa kiểm. *[UNVERIFIED]*
+- *(A22)* Ghi chú liên feature, không sửa feature khác: F001_SunnerAuthentication sở hữu cờ màn con, nút back, Back hệ thống, bấm lại tab Kudos, ẩn header của vỏ, vị trí cuộn của tab và chỗ hiện toast chung (nay cũng nhận toast lỗi trang kế của All Kudos); F006_KudosHeart có quy tắc đồng bộ tim giữa hai danh sách, nay phủ cả danh sách All Kudos; F002_DisplayLanguage sở hữu chuỗi "All Kudos" (giữ tiếng Anh); không có chuỗi mới vì toast lỗi trang kế và nhãn nút back dùng lại chuỗi có sẵn (D027).
 - *(A0)* Postgres local là 17, minSdk 26, supabase-kt 3.9.0 (không lên 4.0 alpha); `kudos_hearts` và `special_days` đã có (F006) trước khi khung nhìn tạo.
 - *(A0)* Khung nhìn quyền chủ sở hữu vẫn thấy `auth.uid()` và claim `email` của người gọi vì chúng đọc từ cài đặt phiên yêu cầu, không từ vai trò chạy; cần pgTAP xác nhận khi đổi vai bằng `set local role authenticated` kèm `request.jwt.claims`.
 
@@ -735,6 +951,8 @@ SPECIAL_DAY_TIME_ZONE = Asia/Ho_Chi_Minh  # múi giờ ngày đặc biệt, do F
 6. ~~**Một hay hai khung nhìn cho Spotlight** *(A8)*~~ **Đã chốt**: giữ `kudos_spotlight_receivers` (100 người nhận khác nhau gần nhất) cộng đếm trên `kudos_feed` và một dòng mới nhất, không dùng RPC (KISS).
 7. ~~**Cách lấy danh sách phòng ban** *(A16)*~~ **Đã chốt**: khung nhìn `kudos_filter_departments` (mã phòng ban khác nhau từ `sunners`), vì client không đọc trực tiếp `sunners` (D013).
 8. **Cử chỉ lồng nhau** *(A10)*: kéo Spotlight trong màn cuộn dọc còn mở: `adb input` không gửi được cử chỉ chụm nên chưa có ảnh chụp Spotlight đã phóng trên A22 (tester-261209-kudos-visual-validation.md, G3); phần logic kẹp phóng và dịch có test (`SpotlightTransformTest`, `KudosRouteGestureTest`).
+9. **Khung ghim cho danh sách lười** *(A21)*: `PinnedHeaderScreen` nhận `ScrollState` và nội dung dạng cột nên không dùng cho `LazyColumn`; chưa chốt viết khung riêng cho All Kudos (đề xuất, KISS) hay tổng quát hoá `PinnedHeaderScreen`; người giao việc quyết khi đọc mã.
+10. **Mã hoá mốc thời gian của con trỏ** *(A18)*: supabase-kt 3.9.0 tự bọc nháy kép giá trị có `:` hay `.` trong biểu thức `or`/`and` (đọc từ nguồn); chưa chạy thử trên PostgREST thật với mốc dạng `Z` và micro giây; SC-009 phải kiểm trước khi coi là xong.
 
 ### 5.4 Source References
 
@@ -757,8 +975,18 @@ SPECIAL_DAY_TIME_ZONE = Asia/Ho_Chi_Minh  # múi giờ ngày đặc biệt, do F
 | A17 | `copyShareLink`, `KudosShareLink#of` | `android/app/src/main/java/com/thanhdnv/saa/ui/kudos/KudosRoute.kt:123-147` | Dựng link, chép clipboard, toast |
 | A0 | Khung nhìn đọc | `backend/supabase/migrations/20261209201000_create_kudos_read_views.sql:1-122` | Năm khung nhìn quyền chủ sở hữu, cột an toàn |
 | A0 | Bảng nền và seed | `backend/supabase/migrations/20261209093416_create_kudos_base_tables.sql:29-109` | Năm bảng, RLS, grant, ràng buộc |
+| A18 | `SupabaseKudosRepository#feed` | `android/app/src/main/java/com/thanhdnv/saa/kudos/SupabaseKudosRepository.kt:81-89` | Truy vấn dùng chung cột và bộ lọc của Highlight và 3 Kudos mới nhất; điểm mà A18 mở rộng (bỏ lọc, thêm `range`) |
+| A19 | `BlockLoader`, `BlockState` | `android/app/src/main/java/com/thanhdnv/saa/home/BlockLoader.kt:17-59`, `android/app/src/main/java/com/thanhdnv/saa/home/BlockState.kt:4-55` | Khuôn tải và chuyển trạng thái một khối mà trang đầu dùng lại |
+| A19, A20 | `KudosLoaders#listRequest`, `KudosHeartStore#onServerRecords` | `android/app/src/main/java/com/thanhdnv/saa/kudos/KudosLoaders.kt:73-79`, `android/app/src/main/java/com/thanhdnv/saa/kudos/KudosHeartStore.kt:63-73` | Cách một lần đọc danh sách lấy tem rồi đưa dòng vào kho tim; các trang All Kudos làm theo |
+| A21 | `KudosState#recordOrNull`, `KudosHeartStore#onHeartTap` | `android/app/src/main/java/com/thanhdnv/saa/kudos/KudosState.kt:55-57`, `android/app/src/main/java/com/thanhdnv/saa/kudos/KudosHeartStore.kt:41-61` | Chỉ tìm Kudos trong Highlight và 3 Kudos mới nhất; cần tìm thêm trong danh sách All Kudos để nút tim hoạt động |
+| A21 | `KudosCard` | `android/app/src/main/java/com/thanhdnv/saa/ui/kudos/components/KudosCard.kt:36-93` | Thẻ dùng lại nguyên cho All Kudos |
+| A22 | `ViewAllButton`, `AllKudosList` | `android/app/src/main/java/com/thanhdnv/saa/ui/kudos/components/KudosAllSection.kt:60-96` | Nút "View all Kudos" hiện nối `onComingSoon`; đổi sang `onViewAllKudos` |
+| A22 | `SignedInShellViewModel#onTabSelected`, `onBack` | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellViewModel.kt:34-74` | Trạng thái vỏ và chọn tab, Back hiện tại; chỗ thêm cờ màn con |
+| A22 | `SignedInShellRoute`, `SignedInShellTabBody`, `ShellScrollStates` | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt:60-78`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellTabBody.kt:73-82`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/ShellScrollStates.kt:9-23` | Lambda mở tab (`openKudos`, `openAwards`), `BackHandler`, nhánh thân tab Kudos, vị trí cuộn do vỏ giữ |
 
-**Lệch đã chấp nhận (clarifications.md, RP3 2026-12-09, RP5 và RP6 2026-12-10):** nút "Mở quà" bị vô hiệu khi `boxes_unopened = 0` với màu Material3 vô hiệu (container `onSurface` 12%, chữ 38%) vì thiết kế không có biến thể vô hiệu (`KudosStatsCard.kt:121-148`); dropdown hashtag là `Popup` neo rộng 129 theo V5GRjAdJyb, tên dài xuống dòng đủ (G4 đã đối chiếu lại với V5GRjAdJyb và sửa 2026-12-10, RP6: luôn mở dưới nút, cao tối đa 252dp, quá thì cuộn trong menu; hàng 40dp theo thiết kế, thấp hơn khuyến nghị vùng chạm 48dp của Android, người dùng chấp nhận); chip danh hiệu cắt "…" ở cỡ chữ 1.3; vuốt bắt đầu trong hộp chevron 48dp không chuyển trang (A1); huy hiệu "x2" dạng ngọn lửa (A2); toast Copy Link nằm dưới khung "Copied" của Android 13+ (A3); chữ phủ Spotlight rất nhỏ; tim xám trên Kudos của mình; câu nhắc gửi bản EN xuống dòng; thẻ cao hơn thiết kế 8dp so với vùng chạm 48dp. Ngoài mã: khung nhìn chạy bằng quyền chủ sở hữu (lint Supabase "security definer view" đã chấp nhận, ký duyệt 2026-12-10), W3 chưa có chỉ mục `kudos(created_at, id)` (thêm trước khi dữ liệu lớn dần), W4 xem `docs/system/permissions.md` § 3.
+Phần All Kudos (A18 tới A22) và migration chỉ mục (FR-008) nay đã có mã, nhưng các hàng mới ở trên vẫn chỉ trỏ vào điểm tích hợp cũ; số dòng `path:N-M` của mã mới chưa được bổ sung (chạy `/tkm:rebuild-spec --artifact F005`).
+
+**Lệch đã chấp nhận (clarifications.md, RP3 2026-12-09, RP5 và RP6 2026-12-10):** nút "Mở quà" bị vô hiệu khi `boxes_unopened = 0` với màu Material3 vô hiệu (container `onSurface` 12%, chữ 38%) vì thiết kế không có biến thể vô hiệu (`KudosStatsCard.kt:121-148`); dropdown hashtag là `Popup` neo rộng 129 theo V5GRjAdJyb, tên dài xuống dòng đủ (G4 đã đối chiếu lại với V5GRjAdJyb và sửa 2026-12-10, RP6: luôn mở dưới nút, cao tối đa 252dp, quá thì cuộn trong menu; hàng 40dp theo thiết kế, thấp hơn khuyến nghị vùng chạm 48dp của Android, người dùng chấp nhận); chip danh hiệu cắt "…" ở cỡ chữ 1.3; vuốt bắt đầu trong hộp chevron 48dp không chuyển trang (A1); huy hiệu "x2" dạng ngọn lửa (A2); toast Copy Link nằm dưới khung "Copied" của Android 13+ (A3); chữ phủ Spotlight rất nhỏ; tim xám trên Kudos của mình; câu nhắc gửi bản EN xuống dòng; thẻ cao hơn thiết kế 8dp so với vùng chạm 48dp. Ngoài mã: khung nhìn chạy bằng quyền chủ sở hữu (lint Supabase "security definer view" đã chấp nhận, ký duyệt 2026-12-10), W3 (chỉ mục `kudos(created_at, id)`) nay được thêm ở bản cập nhật All Kudos (FR-008), W4 xem `docs/system/permissions.md` § 3.
 
 #### Data Flow
 
@@ -769,6 +997,11 @@ Spotlight: đếm kudos_feed + kudos_spotlight_receivers + kudos_feed limit 1 ->
 Chỉ số: kudos_my_stats (khớp email JWT, kèm is_special_day) + kudos_recent_gifts -> KudosUiMapper -> khu thống kê, danh sách quà (derived from § 3, A11, A12)
 Đổi bộ lọc -> KudosViewModel#changeFilter -> KudosLoaders#reloadLists (cancel/load) Highlight + 3 Kudos mới nhất, trang 1 (derived from § 3, A14)
 Copy Link -> tiền tố cấu hình + /kudos/ + id -> clipboard -> toast chung của vỏ (derived from § 3, A17)
+Bấm "View all Kudos" -> lambda openAllKudos -> KudosViewModel#onAllKudosOpened (danh sách Loading) + SignedInShellViewModel#onOpenAllKudos (cờ màn con) -> AllKudosRoute (derived from § 3, A19, A22)
+Trang đầu: BlockLoader -> loadAllKudosPage(không con trỏ) -> kudos_feed (order created_at desc, id asc; limit 10) -> danh sách + kho tim (derived from § 3, A18, A19)
+Cuộn gần cuối -> onAllKudosLoadMore -> loadAllKudosPage(con trỏ = created_at, id của thẻ cuối; điều kiện or/and) -> ALG-004 (nối trang, nhận biết hết) -> đuôi chờ hoặc đã hết; lỗi -> KudosEvent.AllKudosPageFailed -> toast chung của vỏ (derived from § 3, A20, A21)
+Thả tim ở thẻ All Kudos -> KudosViewModel#onHeartTap -> KudosHeartStore -> KudosState#hearts (một mục theo id) -> tab Kudos và All Kudos cùng đổi (derived from § 3, A21)
+Back, nút back hoặc bấm lại tab Kudos -> SignedInShellViewModel (tắt cờ màn con) -> KudosRoute ở vị trí cuộn cũ (derived from § 3, A22)
 ```
 
 ### 5.5 Artifact References
@@ -779,6 +1012,8 @@ Copy Link -> tiền tố cấu hình + /kudos/ + id -> clipboard -> toast chung 
 | Architecture | TBD (draft) | TBD (draft) | [ ] |
 | Feature List | [feature-list.md](../feature-list.md) | F005 | [x] |
 | Entities | TBD (draft) | TBD (draft) | [ ] |
-| Screens | [functional-spec.md § 6](./functional-spec.md#6-screens) | SCR005_Kudos | [ ] |
+| Screens | [functional-spec.md § 6](./functional-spec.md#6-screens) | SCR005_Kudos, SCR006_AllKudos (tên nháp, mã SCR### cấp lúc promote) | [ ] |
 | Permissions Matrix | TBD (draft) | TBD (draft) | [ ] |
-| User Stories | [functional-spec.md § 7](./functional-spec.md#7-user-stories) | US001, US002, US003, US004, US005, US006, US007, US008 | [x] |
+| User Stories | [functional-spec.md § 7](./functional-spec.md#7-user-stories) | US001, US002, US003, US004, US005, US006, US007, US008, US009, US010, US011 | [x] |
+| Migration chỉ mục Kudos | `backend/supabase/migrations/20261211091500_add_kudos_created_at_id_index.sql` | FR-008 | [x] |
+| Kiểm thử pgTAP chỉ mục Kudos | `backend/supabase/tests/database/kudos_feed_keyset_index.test.sql` | FR-008, FR-272, BR-012 | [x] |

@@ -131,3 +131,11 @@
 |------|-------|-------|---------------------|
 | REG001 | Ô chọn ngôn ngữ ở header (cờ + mã + mũi tên) | F002_DisplayLanguage | distinct business workflow (chọn và lưu ngôn ngữ hiển thị, DataStore); dùng lại đúng `LanguageSelector` của Login |
 | REG002 | Nút tim trên thẻ Highlight và All Kudos (huy hiệu "x2" ở khối chỉ số do F005 vẽ theo cờ của F006) | F006_KudosHeart | distinct business workflow (thả/bỏ tim, ghi `kudos_hearts`, luật do DB bảo đảm: một tim mỗi người, không tự thả tim, trọng số x2 ngày đặc biệt) |
+
+## SCR006_AllKudos
+
+**Feature:** F005 — Kudos Board (khung màn); F001 — Sunner Authentication (màn con trong vỏ, back và tab); F006 — Kudos Heart (nút tim trên thẻ)
+**Route:** màn con của tab Kudos trong vỏ đã đăng nhập (không có nav route riêng; mở bằng nút "View all Kudos" ở khối ALL KUDOS của SCR005_Kudos)
+**Description:** All Kudos (MoMorph [iOS] Sun*Kudos_All Kudos j_a2GQWKDJ): thanh trên ghim (nút back + "All Kudos") và khối tiêu đề "Sun* Annual Awards 2025 / ALL KUDOS" ghim, nền key-visual phía sau; danh sách mọi Kudos (không lọc), mới nhất trước, cuộn vô hạn 10 thẻ mỗi trang theo mốc (created_at, id); thẻ giống Highlight với nút tim dùng chung kho tim của tab Kudos và Copy Link; thanh tab dưới giữ tab Kudos. Mỗi lần mở tải lại từ trang đầu; back, Back hệ thống hoặc bấm lại tab Kudos thì về tab Kudos ở vị trí cuộn cũ.
+**States:** loading, empty, error, error-dismissed, refreshing, loading-more, load-more-failed (toast), end-of-list, success
+
