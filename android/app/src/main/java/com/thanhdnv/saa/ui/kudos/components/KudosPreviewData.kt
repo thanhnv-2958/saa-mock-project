@@ -88,4 +88,4 @@ internal val PreviewScreen = KudosScreenUi(
     isRefreshing = false,
 )
 
-internal val PreviewActions = KudosBodyActions({}, {}, {}, {}, {}, {}, { _, _, _, _, _ -> }, {}, {})
+internal val PreviewActions = KudosBodyActions({}, {}, {}, {}, {}, {}, { _, _, _, _, _ -> }, {}, {}, {})

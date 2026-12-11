@@ -40,7 +40,7 @@ pinned_tests() {
     RevokedSessionJourney) echo 2 ;;
     LanguageJourney) echo 2 ;;
     AwardsE2ETest) echo 3 ;;
-    KudosE2ETest) echo 3 ;;
+    KudosE2ETest) echo 4 ;;
     ColdStartSessionJourney) echo 2 ;; # journey steps: a cold start with a stored session (C-1)
     *) die "no pinned test count for $1" ;;
   esac
@@ -151,7 +151,7 @@ log "installing the debug app and the test APK (install -r keeps the app's data)
 # is copied aside inside the app's own data and put back on exit, byte for byte.
 adbs shell am force-stop "$APP_ID"
 # `&&`: the language file is removed only once its backup exists, so a failed copy never loses it.
-app_sh "if [ -f $DATASTORE ]; then cp $DATASTORE files/e2e-language-backup; else touch files/e2e-language-none; fi \
+app_sh "mkdir -p files; if [ -f $DATASTORE ]; then cp $DATASTORE files/e2e-language-backup; else touch files/e2e-language-none; fi \
 && rm -f $DATASTORE" || die "could not back up the app's language file"
 LANGUAGE_NORMALISED=1
 

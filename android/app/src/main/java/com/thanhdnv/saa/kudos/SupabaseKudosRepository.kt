@@ -34,6 +34,30 @@ class SupabaseKudosRepository(private val postgrest: Postgrest) : KudosRepositor
         }
     }
 
+    override suspend fun loadAllKudosPage(after: KudosPageCursor?): LoadResult<List<KudosRecord>> = loadCatching {
+        postgrest.from(KUDOS_FEED).select(FEED_COLUMNS) {
+            // Never a hashtag / department filter here (BR-012). Strictly after the cursor in (created_at DESC, id ASC).
+            after?.let { cursor ->
+                val createdAt = cursor.createdAtParam()
+                filter {
+                    // Redundant with the OR below, but Postgres can only use it as the index start bound
+                    // (kudos_created_at_id_idx); the OR alone is a plain Filter that scans from the top.
+                    lte("created_at", createdAt)
+                    or {
+                        lt("created_at", createdAt)
+                        and {
+                            eq("created_at", createdAt)
+                            gt("id", cursor.id)
+                        }
+                    }
+                }
+            }
+            order("created_at", Order.DESCENDING)
+            order("id", Order.ASCENDING)
+            limit(ALL_KUDOS_PAGE_SIZE.toLong())
+        }.decodeKudosRecords()
+    }
+
     override suspend fun loadKudos(id: String): LoadResult<KudosRecord?> = loadCatching {
         val records = postgrest.from(KUDOS_FEED).select(FEED_COLUMNS) { filter { eq("id", id) } }.decodeKudosRecords()
         require(records.size <= 1) { "kudos_feed returned ${records.size} rows for one id" }

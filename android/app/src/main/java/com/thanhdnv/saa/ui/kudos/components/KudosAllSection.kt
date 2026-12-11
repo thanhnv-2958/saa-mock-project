@@ -69,7 +69,7 @@ private fun AllKudosList(cards: List<KudosCardUi>, actions: KudosBodyActions) {
                 KudosCard(card, cardActions.onHashtagTap, cardActions.onHeartTap, cardActions.onCopyLink, cardActions.onComingSoon)
             }
         }
-        ViewAllButton(actions.onComingSoon)
+        ViewAllButton(actions.onViewAllKudos)
     }
 }
 

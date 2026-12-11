@@ -24,6 +24,8 @@ import kotlinx.coroutines.launch
  * changes load. Blocks, filters, the carousel page and hearts survive tab switches, rotation and language changes;
  * `Rejected` keeps them while the F001 dialog shows, `SignedOut` cancels everything and starts from `KudosState()`.
  * A 401 on a read asks the session check; a heart write never does (its errors are one [KudosEvent.HeartFailed]).
+ * The All Kudos screen (F005 A19, A20) lives in the same state: its paged list is a sixth block outside the five,
+ * reloaded from page 1 on every [onAllKudosOpened]; a later page that fails is one [KudosEvent.AllKudosPageFailed].
  */
 class KudosViewModel(
     private val authRepository: AuthRepository,
@@ -46,10 +48,25 @@ class KudosViewModel(
         onFailed = { eventChannel.trySend(KudosEvent.HeartFailed) },
     )
     private val loaders = KudosLoaders(viewModelScope, _state, authRepository, kudosRepository, heartStore)
+    private val allKudosLoaders = AllKudosLoaders(
+        scope = viewModelScope,
+        state = _state,
+        auth = authRepository,
+        kudos = kudosRepository,
+        hearts = heartStore,
+        onPageFailed = { eventChannel.trySend(KudosEvent.AllKudosPageFailed) },
+    )
 
     init {
         viewModelScope.launch {
-            authRepository.sessionState.collect { if (it is AuthSessionState.SignedOut) reset() }
+            authRepository.sessionState.collect {
+                when (it) {
+                    is AuthSessionState.SignedOut -> reset()
+                    // The F001 dialog takes over: a page still in flight must not queue a toast under it.
+                    is AuthSessionState.Rejected -> allKudosLoaders.leave()
+                    else -> Unit
+                }
+            }
         }
     }
 
@@ -67,6 +84,29 @@ class KudosViewModel(
     /** Close on the popup: old data stays; a block without data turns blank with the reload hint. */
     fun onErrorClose() = unlessSessionRejected { loaders.closeFailed() }
 
+    /** "View all Kudos" was tapped (a tap, never a composable effect): page 1 loads again, old cards go (BR-013). */
+    fun onAllKudosOpened() {
+        if (authRepository.sessionState.value is AuthSessionState.SignedIn) unlessSessionRejected { allKudosLoaders.open() }
+    }
+
+    /** Pull on All Kudos: page 1 again behind the cards; a page in flight is dropped. */
+    fun onAllKudosPullToRefresh() = unlessSessionRejected { allKudosLoaders.refresh() }
+
+    /** Retry on the All Kudos popup: reloads page 1 when it failed. */
+    fun onAllKudosErrorRetry() = unlessSessionRejected { allKudosLoaders.retryFailed() }
+
+    /** Close on the All Kudos popup: cards stay, or the blank list shows the reload hint. */
+    fun onAllKudosErrorClose() = unlessSessionRejected { allKudosLoaders.closeFailed() }
+
+    /** The list scrolled near its end: the next page, only when SM-003 allows it; a failure is one toast event. */
+    fun onAllKudosLoadMore() = unlessSessionRejected { allKudosLoaders.loadMore() }
+
+    /**
+     * All Kudos closed (its back, system Back, a tab, a re-tap): a page in flight is dropped, so its failure never
+     * becomes a toast after the user left, nor an event waiting for the next open. The cards stay until that open.
+     */
+    fun onAllKudosClosed() = allKudosLoaders.leave()
+
     /** A Hashtag dropdown row; the selected one clears the hashtag. */
     fun onHashtagSelected(id: String) = changeFilter { it.selectHashtag(id) }
 
@@ -81,7 +121,7 @@ class KudosViewModel(
         it.copy(highlightPage = HighlightPaging.clamp(page, it.highlight.dataOrNull()?.size ?: 0))
     }
 
-    /** The heart button of a card in either list (F006 A1). */
+    /** The heart button of a card in any list, All Kudos included (F006 A1). */
     fun onHeartTap(kudosId: String) = heartStore.onHeartTap(kudosId)
 
     /** New filter: back to page 1, and only Highlight and All Kudos reload (BR-003). Same filter: nothing happens. */
@@ -101,9 +141,10 @@ class KudosViewModel(
 
     private fun reset() {
         loaders.cancelAll()
+        allKudosLoaders.cancel()
         heartStore.cancel()
         _state.value = KudosState()
-        // A heart error the previous session never showed must not pop up in the next one.
+        // A heart or page error the previous session never showed must not pop up in the next one.
         while (eventChannel.tryReceive().isSuccess) {
             // dropped unseen
         }

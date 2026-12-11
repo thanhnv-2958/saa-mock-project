@@ -59,4 +59,9 @@
     <string name="a11y_kudos_stars">%1$d sao</string>
     <string name="a11y_kudos_spotlight_board">Bảng Spotlight, %1$d Kudos</string>
     <string name="a11y_kudos_card_detail">Xem chi tiết Kudos của %1$s</string>
+
+    <!-- SCR006 All Kudos ([iOS] Sun*Kudos_All Kudos j_a2GQWKDJ). The top-bar title stays English in every language (FR-401). The VN back
+         label is an agent draft (no back string existed); the EN and JA labels are in values-en and values-ja. -->
+    <string name="kudos_all_screen_title" translatable="false">All Kudos</string>
+    <string name="a11y_all_kudos_back">Quay lại</string>
 </resources>

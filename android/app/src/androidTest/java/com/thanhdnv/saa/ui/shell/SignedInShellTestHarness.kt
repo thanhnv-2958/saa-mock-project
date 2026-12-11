@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -49,6 +51,7 @@ internal typealias ActivityComposeRule =
  * the session ([auth]), Home's event ([events]) and awards ([awards]), the Awards tab's own awards ([awardsScreen]) and
  * the Kudos tab's reads ([kudos]) and heart writes ([kudosHearts]). While [eventGate] or [awardsScreenGate] is set,
  * those reads stay in flight until it completes. [language] is the app locale, written by the header's selector.
+ * [restoration], set before [launch], re-creates the content from its saved state as a rotation does (ViewModels stay).
  */
 internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
     lateinit var auth: FakeSessionAuthRepository
@@ -57,13 +60,13 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
     val awards = ScriptedAwardRepository()
     val awardsScreen = ScriptedAwardRepository()
     val kudos = ScriptedKudosRepository()
-    val kudosHearts = ScriptedKudosHeartRepository()
+    val kudosHearts = ScriptedKudosHeartRepository(server = kudos)
 
     @Volatile var eventGate: CompletableDeferred<Unit>? = null
-
     @Volatile var awardsScreenGate: CompletableDeferred<Unit>? = null
     val loginCompositions = AtomicInteger()
     var language by mutableStateOf(AppLanguage.VN)
+    var restoration: StateRestorationTester? = null
 
     fun launch(initial: AuthSessionState = AuthSessionState.SignedIn(EMAIL), language: AppLanguage = AppLanguage.VN) {
         this.language = language
@@ -73,7 +76,7 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
         val homeViewModel = HomeViewModel(auth, gatedEvents, awards)
         val awardsViewModel = AwardsViewModel(auth, gatedAwardsScreen)
         val kudosViewModel = KudosViewModel(auth, kudos, kudosHearts)
-        compose.setContent {
+        val content = @Composable {
             ProvideAppLocale(this.language) {
                 SaaTheme {
                     AppRoot(
@@ -98,6 +101,7 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
                 }
             }
         }
+        restoration?.setContent(content) ?: compose.setContent(content)
     }
 
     private val gatedEvents = object : EventRepository {
@@ -185,7 +189,6 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
         const val TAB_AWARDS = "Awards"
         const val TAB_KUDOS = "Kudos"
         const val TAB_PROFILE = "Profile"
-
         private const val POLL_MS = 50L
         private const val STEP_MS = 250L
 

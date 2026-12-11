@@ -2,6 +2,9 @@ package com.thanhdnv.saa.kudos
 
 import com.thanhdnv.saa.content.LoadResult
 
+/** BR-012: the All Kudos screen pages 10 Kudos at a time. */
+const val ALL_KUDOS_PAGE_SIZE = 10
+
 /**
  * Reads of the Kudos screen, each with the signed-in user's session, through the owner-rights views only
  * (integration contract § 3). Like Home and Awards: 401 -> [LoadResult.Unauthorized], any other error or invalid row
@@ -13,6 +16,12 @@ interface KudosRepository {
 
     /** The 3 newest Kudos (ties by id); [filter] applies (AND). */
     suspend fun loadAllKudos(filter: KudosFilter): LoadResult<List<KudosRecord>>
+
+    /**
+     * Up to [ALL_KUDOS_PAGE_SIZE] Kudos for the All Kudos screen: never filtered (BR-012), created_at DESC then id ASC,
+     * strictly after [after] (null = first page).
+     */
+    suspend fun loadAllKudosPage(after: KudosPageCursor?): LoadResult<List<KudosRecord>>
 
     /** One Kudos by id, re-read after a heart write; `Success(null)` when it no longer exists. */
     suspend fun loadKudos(id: String): LoadResult<KudosRecord?>

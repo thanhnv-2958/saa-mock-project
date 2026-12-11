@@ -53,6 +53,7 @@ internal class KudosRouteTestHost(val compose: ActivityComposeRule) {
                             header = {},
                             showToast = toast::show,
                             onComingSoon = {},
+                            onViewAllKudos = {},
                             modifier = Modifier.fillMaxSize(),
                         )
                         toast.Host(Modifier.align(Alignment.BottomCenter))

@@ -90,7 +90,8 @@ data class KudosBodyActions(
     val onCopyLink: (kudosId: String) -> Unit,
     val onSpotlightTransform: (zoomChange: Float, panX: Float, panY: Float, boardWidthPx: Int, boardHeightPx: Int) -> Unit,
     val onSpotlightDoubleTap: () -> Unit,
-    val onComingSoon: () -> Unit, // send field, sender/receiver/card, "Xem chi tiết", Spotlight search, "Mở quà", "View all Kudos"
+    val onComingSoon: () -> Unit, // send field, sender/receiver/card, "Xem chi tiết", Spotlight search, "Mở quà"
+    val onViewAllKudos: () -> Unit, // "View all Kudos": opens the All Kudos screen
 )
 
 /** The card-level callbacks of [KudosBodyActions], handed to every card of Highlight and All Kudos. */

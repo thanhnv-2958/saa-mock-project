@@ -84,7 +84,8 @@
       "type": "mixed",
       "related": {
         "screens": [
-          "SCR005_Kudos"
+          "SCR005_Kudos",
+          "SCR006_AllKudos"
         ],
         "user_stories": [],
         "routes": [],
