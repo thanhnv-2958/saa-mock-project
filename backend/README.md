@@ -23,9 +23,11 @@ reaches Home, so an authorization layer is needed before the app holds real data
 ```bash
 supabase start                       # start the stack; prints local URLs and keys
 supabase status                      # show local URLs and keys again
-supabase db reset                    # recreate the DB, re-apply supabase/migrations, then load seed.sql and seed_kudos.sql
+supabase db reset                    # recreate the DB, re-apply supabase/migrations, load seed.sql, seed_kudos.sql and
+                                     # seed_kudos_detail.sql, then upload the Kudo seed images into bucket kudos-images
+supabase seed buckets                # re-upload the seed images only (DB rows untouched); see "Kudo images" below
 supabase migration up                # apply only new migrations to a DB that is already seeded (keeps its rows)
-supabase test db                     # 328 pgTAP tests in supabase/tests/database (see Tests below)
+supabase test db                     # 386 pgTAP tests in supabase/tests/database (see Tests below)
 supabase stop                        # stop the stack (data is kept)
 ```
 
@@ -73,7 +75,8 @@ come from `supabase/seed_kudos.sql`, which `supabase db reset` loads after `seed
 | Table | Feature | Client access (`authenticated`; `anon` gets nothing anywhere) | Seed rows |
 |---|---|---|---|
 | `sunners` | F005 | None (holds `email`) | 9, each with an `@example.invalid` email |
-| `kudos`, `kudos_hashtags`, `secret_boxes` | F005 | None | 388 kudos; 12 opened boxes, 6 unopened |
+| `kudos`, `kudos_hashtags`, `secret_boxes` | F005 | None | 388 kudos (one anonymous); 12 opened boxes, 6 unopened |
+| `kudos_images` | F005 | `SELECT` every row; no write | 6: five on the newest kudos, one on the second newest |
 | `hashtags` | F005 | `SELECT` every row (not personal data) | 10 (`WASSHOI` is on no kudos) |
 | `special_days` | F006 | None | One past day, 2025-10-30 (never "today") |
 | `kudos_hearts` | F006 | `SELECT`, `INSERT`, `DELETE` of its own rows (`user_id = auth.uid()`); no `UPDATE` | 29 |
@@ -84,7 +87,7 @@ Read views (`20261209201000_create_kudos_read_views.sql`). They run with their o
 
 | View | Columns | Notes |
 |---|---|---|
-| `kudos_feed` | `id`, `sender_id`, `receiver_id`, `title`, `content`, `created_at`, `sender_`/`receiver_` `name`, `department`, `title_badge`, `kudos_received`, `hashtag_ids` uuid[], `hashtags` jsonb, `hearts_count`, `hearted_by_me`, `sent_by_me` | One row per kudos. Filter with `hashtag_ids=cs.{<id>}` and `receiver_department=eq.<code>` |
+| `kudos_feed` | `id`, `sender_id`, `receiver_id`, `title`, `content`, `created_at`, `sender_`/`receiver_` `name`, `department`, `title_badge`, `kudos_received`, `hashtag_ids` uuid[], `hashtags` jsonb, `hearts_count`, `hearted_by_me`, `sent_by_me`, `is_anonymous`, `anonymous_name` | One row per kudos. Filter with `hashtag_ids=cs.{<id>}` and `receiver_department=eq.<code>`. Anonymous kudos: every `sender_*` column is null |
 | `kudos_spotlight_receivers` | `receiver_id`, `receiver_name`, `kudos_count`, `last_kudos_at` | One row per receiver |
 | `kudos_my_stats` | `kudos_received`, `kudos_sent`, `hearts_received`, `boxes_opened`, `boxes_unopened`, `is_special_day` | Always exactly one row: zeros when the JWT email matches no sunner |
 | `kudos_recent_gifts` | `opened_at`, `gift_name_vn`/`_en`/`_ja`, `sunner_name` | Opened boxes only |
@@ -115,10 +118,48 @@ Read views (`20261209201000_create_kudos_read_views.sql`). They run with their o
   `{"type":"magiclink","email":"<seed email>"}` with the secret key, then `POST /auth/v1/verify`
   `{"type":"magiclink","token_hash":"<hashed_token>"}` with the publishable key. Use the returned `access_token` as the
   bearer. With the publishable key alone, every Kudos view returns 401.
+- Anonymous kudos (`20261212013450_add_kudos_anonymity_images_and_bucket.sql`): `kudos.is_anonymous` (default false)
+  and `kudos.anonymous_name` (required when anonymous: not null, at least one non-whitespace character, at most 50
+  characters; the CHECK does not forbid a name on a non-anonymous row, the view returns it only when anonymous). `kudos_feed` returns null in
+  `sender_id`, `sender_name`, `sender_department`, `sender_title_badge` and `sender_kudos_received` for every caller,
+  the sender included, and adds `is_anonymous` and `anonymous_name` (null when not anonymous). The other rules do not
+  change: `sent_by_me` is still true for the sender, the trigger still refuses their own heart, and `kudos_my_stats`
+  still counts the kudos and its hearts for them. Only `kudos_feed` carries sender identity, so only it masks.
+- Deploy order (any shared or hosted database): an older app build cannot decode a masked anonymous `kudos_feed` row
+  (`sender_id` and `sender_name` are null, and one invalid row fails the whole list), so ship the app build that handles
+  it before, or together with, migration `20261212013450`. Local development is not affected. No down migration is
+  shipped; the manual down steps are in the header of the migration file.
+- Seed for the Kudo detail screen: `seed_kudos_detail.sql` (after `seed_kudos.sql`) inserts no kudos. It marks the
+  third newest anonymous ("Anh Hùng Xạ Điêu") and gives the newest five images and the second newest one. The
+  senders of those two are relied on by on-device E2E and pgTAP, so they stay named.
+
+## Kudo images (bucket `kudos-images`)
+
+- The bucket is private. The migration creates it with an upsert (`on conflict (id) do update set public = false,
+  allowed_mime_types = ...`, JPEG/PNG only), so a database built from migrations alone has it, and a `kudos-images`
+  bucket that already exists as public is made private again. `config.jsonc` `storage.buckets.kudos-images` declares the same values plus
+  `objects_path: ./seed-storage/kudos-images`. The two coexist: on a reset the CLI prints
+  `Updating Storage bucket: kudos-images` (the row exists already), no error. It also sets the bucket's
+  `file_size_limit` to the global 50 MiB.
+- Reads: `GET /storage/v1/object/authenticated/kudos-images/<storage_path>` with
+  `Authorization: Bearer <user access token>`. No `apikey` is needed (adding it does no harm). `storage_path` comes
+  from `kudos_images` and is `<kudos_id>/<position>.jpg`, never sender data. Signed in: 200. No token, the anon role,
+  a bad signature, a missing object or the public URL: HTTP 400 with the real status (403/404) in the JSON body.
+  Upload and delete with a user token fail too (no write policy). Evidence:
+  `plans/261211-1648-kudo-detail-screen/reports/phase-02-storage-auth-check.md`.
+- How the seed files get into the bucket (checked with CLI 3.4.0): `supabase db reset` uploads them by itself after
+  the seed SQL (`Uploading: supabase/seed-storage/kudos-images/<kudos_id>/<n>.jpg => kudos-images/...`). `db reset`
+  recreates the database, and with it the `storage.objects` rows, so nothing else is needed after a reset.
+  `supabase seed buckets` uploads the same files again without touching the DB rows (upsert, safe to repeat): use it
+  after adding a file to `seed-storage/` without a reset.
+- The six files are the design's own image fill (Figma "[iOS] Sun*Kudos_View kudo" 6885:10128, image strip
+  instances 6885:10169..6885:10173, which all show the same photo), exported, cropped of the tile's border and
+  rounded corners, 800x800 JPEG (about 116 KB each). They are local sample data: do not upload them to a real project.
+- Outside the local stack the migration gives an empty private bucket and its read policy. No API path writes to it.
 
 ## Tests
 
-`supabase test db` runs 328 pgTAP tests. They read the seed rows, so run `supabase db reset` first on a fresh stack.
+`supabase test db` runs 386 pgTAP tests. They read the seed rows, so run `supabase db reset` first on a fresh stack.
 
 - Home and Awards (108): `event_rls.test.sql` (23), `awards_rls.test.sql` (36) and `award_prizes_rls.test.sql` (33)
   check the columns, FK, policies, grants, blocked writes, the single `event` row, the seed content (quantities,
@@ -137,3 +178,13 @@ Read views (`20261209201000_create_kudos_read_views.sql`). They run with their o
   returns every row exactly once, including ties on `created_at` across a page boundary and a Kudos created mid-walk.
   The plan checks run on `kudos`, not on the `kudos_feed` view. The migration uses a plain `create index`, which locks
   writes while it builds: fine at seed size; on a large table create it with `create index concurrently` by hand.
+- Kudo detail (58): `kudos_images_and_bucket.test.sql` (41) checks the anonymity columns and their CHECK (null,
+  blank, tab/newline and 51-character names refused, 50 accepted), `kudos_images` (shape, PK, positions 1..5, blank
+  path, cascade, RLS, grants), the private bucket (and that the upsert turns a public, wider-MIME bucket back to private JPEG/PNG), its one SELECT
+  policy scoped to the bucket, refused uploads and edits, and the seed (5/1/0 images and the anonymous kudos on the three newest, every path
+  `<kudos_id>/<position>.jpg`). It inserts its own `storage.objects` rows, so it does not depend on the file upload.
+  `kudos_feed_anonymity.test.sql` (17) checks that every `sender_*` column of an anonymous kudos is null under the
+  sender's JWT and another account's, that `sent_by_me`, the self-heart refusal and `kudos_my_stats` still work for
+  the sender, that filtering by the real sender finds nothing, and that the other four views have no sender column.
+  The frozen column lists in `kudos_views_privacy.test.sql` and `kudos_base_tables.test.sql`, and the row-by-row
+  comparison in `kudos_views_feed_and_stats.test.sql`, include the new columns and the masking.

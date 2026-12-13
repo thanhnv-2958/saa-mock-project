@@ -26,6 +26,7 @@ select results_eq(
             ('kudos', 'id', 'uuid', 'NO'), ('kudos', 'sender_id', 'uuid', 'NO'), ('kudos', 'receiver_id', 'uuid', 'NO'),
             ('kudos', 'title', 'text', 'YES'), ('kudos', 'content', 'text', 'NO'),
             ('kudos', 'created_at', 'timestamp with time zone', 'NO'),
+            ('kudos', 'is_anonymous', 'boolean', 'NO'), ('kudos', 'anonymous_name', 'text', 'YES'),
             ('kudos_hashtags', 'kudos_id', 'uuid', 'NO'), ('kudos_hashtags', 'hashtag_id', 'uuid', 'NO'),
             ('secret_boxes', 'id', 'uuid', 'NO'), ('secret_boxes', 'sunner_id', 'uuid', 'NO'),
             ('secret_boxes', 'opened_at', 'timestamp with time zone', 'YES'), ('secret_boxes', 'gift_name_vn', 'text', 'NO'),

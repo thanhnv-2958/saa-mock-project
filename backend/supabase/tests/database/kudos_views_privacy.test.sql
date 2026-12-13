@@ -2,7 +2,8 @@
 -- read views are the app's only door to Kudos data, so their column lists are a security boundary. Pins the contract
 -- (views, exact columns, no email / user_id, owner rights, grants, anon refused, no writes) and proves the views still
 -- see the CALLER (auth.uid() and the JWT email are request settings, not the executing role) with two JWTs (V7).
--- Content, order, filters and stats: kudos_views_feed_and_stats.test.sql. Run `supabase db reset && supabase test db`.
+-- Content, order, filters and stats: kudos_views_feed_and_stats.test.sql; anonymous senders masked in kudos_feed
+-- (FR-291, SC-015): kudos_feed_anonymity.test.sql. Run `supabase db reset && supabase test db`.
 begin;
 create extension if not exists pgtap with schema extensions;
 
@@ -29,6 +30,7 @@ select results_eq(
             ('kudos_feed', 'receiver_kudos_received', 'integer'), ('kudos_feed', 'hashtag_ids', 'uuid[]'),
             ('kudos_feed', 'hashtags', 'jsonb'), ('kudos_feed', 'hearts_count', 'integer'),
             ('kudos_feed', 'hearted_by_me', 'boolean'), ('kudos_feed', 'sent_by_me', 'boolean'),
+            ('kudos_feed', 'is_anonymous', 'boolean'), ('kudos_feed', 'anonymous_name', 'text'),
             ('kudos_filter_departments', 'department_code', 'text'),
             ('kudos_my_stats', 'kudos_received', 'integer'), ('kudos_my_stats', 'kudos_sent', 'integer'),
             ('kudos_my_stats', 'hearts_received', 'integer'), ('kudos_my_stats', 'boxes_opened', 'integer'),
@@ -39,7 +41,7 @@ select results_eq(
             ('kudos_spotlight_receivers', 'receiver_id', 'uuid'), ('kudos_spotlight_receivers', 'receiver_name', 'text'),
             ('kudos_spotlight_receivers', 'kudos_count', 'integer'),
             ('kudos_spotlight_receivers', 'last_kudos_at', 'timestamp with time zone') $$,
-  'view columns: names, order and types exactly as the contract (kudos_feed = Android FEED_COLUMNS + hashtag_ids)');
+  'view columns: names, order and types exactly as the contract (kudos_feed = Android FEED_COLUMNS + hashtag_ids, with is_anonymous / anonymous_name appended by the Kudo detail plan)');
 select hasnt_column('public', v, c, format('%s has no %s column', v, c))
   from unnest(array['kudos_feed', 'kudos_spotlight_receivers', 'kudos_my_stats', 'kudos_recent_gifts',
                     'kudos_filter_departments']) v

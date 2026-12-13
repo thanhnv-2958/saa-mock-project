@@ -27,18 +27,22 @@ select set_config('kudos_test.k_linh', (select k.id::text from public.kudos k
 -- ── Feed rows against the base tables (owner) ──
 select results_eq($$ select count(*)::int, count(distinct id)::int from public.kudos_feed $$, $$ values (388, 388) $$,
   'kudos_feed: one row per kudos (388), so a HEAD count=exact is the Spotlight total');
+-- An anonymous kudos (FR-291) shows no sender: its sender_* columns are expected NULL, every other row unchanged.
 select is_empty($$ select f.id from public.kudos_feed f join public.kudos k on k.id = f.id
     join public.sunners s on s.id = k.sender_id join public.sunners r on r.id = k.receiver_id
    where (f.sender_id, f.receiver_id, f.title, f.content, f.created_at, f.sender_name, f.receiver_name, f.sender_department,
           f.receiver_department, f.sender_title_badge, f.receiver_title_badge)
-         is distinct from (k.sender_id, k.receiver_id, k.title, k.content, k.created_at, s.full_name, r.full_name,
-          s.department_code, r.department_code, s.title_badge, r.title_badge) $$,
-  'every feed row carries its kudos'' text and time, and each side''s own name, department and badge');
-select is_empty($$ select f.id from public.kudos_feed f
+         is distinct from (case when k.is_anonymous then null else k.sender_id end, k.receiver_id, k.title, k.content,
+          k.created_at, case when k.is_anonymous then null else s.full_name end, r.full_name,
+          case when k.is_anonymous then null else s.department_code end, r.department_code,
+          case when k.is_anonymous then null else s.title_badge end, r.title_badge) $$,
+  'every feed row carries its kudos'' text and time, and each side''s own name, department and badge (sender NULL when anonymous)');
+select is_empty($$ select f.id from public.kudos_feed f join public.kudos k on k.id = f.id
    where f.hearts_count is distinct from (select count(*)::int from public.kudos_hearts h where h.kudos_id = f.id)
-      or f.sender_kudos_received is distinct from (select count(*)::int from public.kudos k where k.receiver_id = f.sender_id)
-      or f.receiver_kudos_received is distinct from (select count(*)::int from public.kudos k where k.receiver_id = f.receiver_id) $$,
-  'hearts_count = heart rows (BR-006), *_kudos_received = kudos that side received; never null on any row');
+      or f.sender_kudos_received is distinct from
+         (case when k.is_anonymous then null else (select count(*)::int from public.kudos x where x.receiver_id = k.sender_id) end)
+      or f.receiver_kudos_received is distinct from (select count(*)::int from public.kudos x where x.receiver_id = f.receiver_id) $$,
+  'hearts_count = heart rows (BR-006), *_kudos_received = kudos that side received; null only for an anonymous sender');
 select results_eq($$ select count(*)::int from public.kudos_feed where hashtags = '[]'::jsonb and hashtag_ids = '{}'::uuid[] $$,
   $$ values (69) $$, 'the 69 untagged seed kudos read [] and {} (never null)');
 select results_eq($$ select hashtags from public.kudos_feed where id = md5('kudos-seed:kudos:1')::uuid $$,

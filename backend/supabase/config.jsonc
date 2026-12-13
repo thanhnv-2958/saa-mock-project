@@ -79,8 +79,9 @@
       "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      // Order matters: Home/Awards content first, then the Kudos screen (F005) content.
-      "sql_paths": ["./seed.sql", "./seed_kudos.sql"]
+      // Order matters: Home/Awards content first, then the Kudos screen (F005) content, then the Kudo detail additions
+      // (anonymous Kudos, image rows) that update rows seed_kudos.sql inserted.
+      "sql_paths": ["./seed.sql", "./seed_kudos.sql", "./seed_kudos_detail.sql"]
     },
 
     "network_restrictions": {
@@ -136,15 +137,17 @@
     // The maximum file size allowed (e.g. "5MB", "500KB").
     "file_size_limit": "50MiB",
 
-    // Uncomment to configure local storage buckets
-    // "buckets": {
-    //   "images": {
-    //     "public": false,
-    //     "file_size_limit": "50MiB",
-    //     "allowed_mime_types": ["image/png", "image/jpeg"],
-    //     "objects_path": "./images"
-    //   }
-    // },
+    // Local storage buckets. kudos-images (F005 FR-010): private, read by signed-in users only (policy in migration
+    // 20261212013450_add_kudos_anonymity_images_and_bucket.sql, which also creates the bucket row with the same
+    // values). objects_path holds the seed image files, uploaded as <kudos_id>/<position>.jpg; how they get there on a
+    // reset is in backend/README.md ("Kudo images").
+    "buckets": {
+      "kudos-images": {
+        "public": false,
+        "allowed_mime_types": ["image/jpeg", "image/png"],
+        "objects_path": "./seed-storage/kudos-images"
+      }
+    },
 
     // Allow connections via S3 compatible clients
     "s3_protocol": {
