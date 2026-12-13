@@ -65,7 +65,7 @@ class KudosCardUiMapperTest {
     @Test
     fun `stars follow the kudos each person received, 0 below 10`() {
         val record = sampleKudosRecord().let {
-            it.copy(sender = it.sender.copy(kudosReceived = 9), receiver = it.receiver.copy(kudosReceived = 20))
+            it.copy(sender = it.sender!!.copy(kudosReceived = 9), receiver = it.receiver.copy(kudosReceived = 20))
         }
 
         val card = KudosCardUiMapper.card(record, emptyMap(), ict)
@@ -82,6 +82,30 @@ class KudosCardUiMapperTest {
         assertNull(noTitle.title)
         assertNull(blank.title)
         assertEquals(emptyList<KudosHashtagUi>(), blank.hashtags)
+    }
+
+    @Test
+    fun `an anonymous kudos shows the pseudonym with no initials, department, stars or chip, the receiver unchanged`() {
+        val record = sampleKudosRecord(id = "kudos-5").copy(sender = null, anonymousName = "Người gửi bí ẩn")
+
+        val card = KudosCardUiMapper.card(record, emptyMap(), ict)
+
+        val anonymous = KudosPersonUi(initials = "", name = "Người gửi bí ẩn", departmentCode = "", stars = 0, titleBadge = null, isAnonymous = true)
+        assertEquals(anonymous, card.sender)
+        assertEquals(KudosPersonUi("TB", "Trần Thị B", "CEVC1", stars = 3, titleBadge = null), card.receiver)
+        assertEquals(false, card.receiver.isAnonymous)
+        assertEquals(false, KudosCardUiMapper.card(sampleKudosRecord(), emptyMap(), ict).sender.isAnonymous)
+    }
+
+    @Test
+    fun `my own anonymous kudos keeps its count with the heart disabled, the shared entry still wins`() {
+        val record = sampleKudosRecord(id = "kudos-6", heartsCount = 2, sentByMe = true).copy(sender = null, anonymousName = "Ẩn danh")
+
+        val own = KudosCardUiMapper.card(record, emptyMap(), ict)
+        val shared = KudosCardUiMapper.card(record, mapOf("kudos-6" to HeartEntry(5, false, false)), ict)
+
+        assertEquals(KudosHeartUi(2, hearted = false, pending = false, enabled = false), own.heart)
+        assertEquals(KudosHeartUi(5, hearted = false, pending = false, enabled = false), shared.heart)
     }
 
     @Test

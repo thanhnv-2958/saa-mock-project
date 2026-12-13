@@ -26,6 +26,12 @@ interface KudosRepository {
     /** One Kudos by id, re-read after a heart write; `Success(null)` when it no longer exists. */
     suspend fun loadKudos(id: String): LoadResult<KudosRecord?>
 
+    /**
+     * One Kudos by id with its images by position (F005 A23, FR-282). `Success(null)` when it does not exist (the images
+     * are then not read); either read failing fails the whole load, 401 on either is Unauthorized.
+     */
+    suspend fun loadKudoDetail(id: String): LoadResult<KudoDetailData?>
+
     /** Total, receiver names and newest Kudos; any of the three reads failing fails the whole block. */
     suspend fun loadSpotlight(): LoadResult<SpotlightData>
 
