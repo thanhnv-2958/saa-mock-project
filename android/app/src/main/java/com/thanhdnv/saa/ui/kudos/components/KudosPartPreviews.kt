@@ -65,13 +65,13 @@ private fun StatsPreview() = KudosPage {
 @Composable
 private fun HeartStatesPreview() = KudosPage {
     Column {
-        KudosCard(PreviewCard.copy(heart = KudosHeartUi(1000, hearted = false, pending = false, enabled = true)), {}, {}, {}, {})
+        KudosCard(PreviewCard.copy(heart = KudosHeartUi(1000, hearted = false, pending = false, enabled = true)), {}, {}, {}, {}, {})
         Spacer(Modifier.height(8.dp))
-        KudosCard(PreviewCard.copy(heart = KudosHeartUi(1000, hearted = true, pending = false, enabled = true)), {}, {}, {}, {})
+        KudosCard(PreviewCard.copy(heart = KudosHeartUi(1000, hearted = true, pending = false, enabled = true)), {}, {}, {}, {}, {})
         Spacer(Modifier.height(8.dp))
-        KudosCard(PreviewCard.copy(heart = KudosHeartUi(1000, hearted = false, pending = true, enabled = true)), {}, {}, {}, {})
+        KudosCard(PreviewCard.copy(heart = KudosHeartUi(1000, hearted = false, pending = true, enabled = true)), {}, {}, {}, {}, {})
         Spacer(Modifier.height(8.dp))
-        KudosCard(PreviewCard.copy(heart = KudosHeartUi(1000, hearted = false, pending = false, enabled = false)), {}, {}, {}, {})
+        KudosCard(PreviewCard.copy(heart = KudosHeartUi(1000, hearted = false, pending = false, enabled = false)), {}, {}, {}, {}, {})
     }
 }
 
@@ -79,8 +79,8 @@ private fun HeartStatesPreview() = KudosPage {
 @Composable
 private fun CardPlainPreview() = KudosPage {
     Column {
-        KudosCard(PreviewCardNoExtras, {}, {}, {}, {})
+        KudosCard(PreviewCardNoExtras, {}, {}, {}, {}, {})
         Spacer(Modifier.height(8.dp))
-        KudosCard(PreviewCard, {}, {}, {}, {})
+        KudosCard(PreviewCard, {}, {}, {}, {}, {})
     }
 }

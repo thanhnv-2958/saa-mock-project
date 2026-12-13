@@ -12,6 +12,7 @@ internal class FakeKudosRepository : KudosRepository {
     val allKudos = PendingLoads<List<KudosRecord>>()
     val allKudosPages = PendingLoads<List<KudosRecord>>()
     val oneKudos = PendingLoads<KudosRecord?>()
+    val kudoDetail = PendingLoads<KudoDetailData?>()
     val spotlight = PendingLoads<SpotlightData>()
     val stats = PendingLoads<KudosStatsData>()
     val filterOptions = PendingLoads<FilterOptions>()
@@ -19,6 +20,7 @@ internal class FakeKudosRepository : KudosRepository {
     val allKudosFilters = mutableListOf<KudosFilter>()
     val allKudosPageCursors = mutableListOf<KudosPageCursor?>()
     val reReadIds = mutableListOf<String>()
+    val kudoDetailIds = mutableListOf<String>()
 
     override suspend fun loadHighlight(filter: KudosFilter): LoadResult<List<KudosRecord>> {
         highlightFilters += filter
@@ -38,6 +40,11 @@ internal class FakeKudosRepository : KudosRepository {
     override suspend fun loadKudos(id: String): LoadResult<KudosRecord?> {
         reReadIds += id
         return oneKudos.request()
+    }
+
+    override suspend fun loadKudoDetail(id: String): LoadResult<KudoDetailData?> {
+        kudoDetailIds += id
+        return kudoDetail.request()
     }
 
     override suspend fun loadSpotlight(): LoadResult<SpotlightData> = spotlight.request()
@@ -100,6 +107,16 @@ internal fun sampleKudosRecord(
     heartsCount = heartsCount,
     heartedByMe = heartedByMe,
     sentByMe = sentByMe,
+)
+
+/** An anonymous Kudos (F005 A23): no sender, a free name; [sentByMe] when the signed-in user wrote it. */
+internal fun sampleAnonymousKudosRecord(id: String = "kudos-1", sentByMe: Boolean = false) =
+    sampleKudosRecord(id = id, sentByMe = sentByMe).copy(sender = null, anonymousName = "Một người bạn")
+
+/** The detail read of [record] with [imageCount] images at positions 1..n. */
+internal fun sampleKudoDetail(record: KudosRecord = sampleKudosRecord(), imageCount: Int = 2) = KudoDetailData(
+    record = record,
+    images = List(imageCount) { KudoImage(it + 1, "${record.id}/${it + 1}.jpg") },
 )
 
 internal val sampleSpotlight = SpotlightData(

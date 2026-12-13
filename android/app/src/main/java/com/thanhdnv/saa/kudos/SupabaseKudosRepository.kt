@@ -58,11 +58,9 @@ class SupabaseKudosRepository(private val postgrest: Postgrest) : KudosRepositor
         }.decodeKudosRecords()
     }
 
-    override suspend fun loadKudos(id: String): LoadResult<KudosRecord?> = loadCatching {
-        val records = postgrest.from(KUDOS_FEED).select(FEED_COLUMNS) { filter { eq("id", id) } }.decodeKudosRecords()
-        require(records.size <= 1) { "kudos_feed returned ${records.size} rows for one id" }
-        records.firstOrNull()
-    }
+    override suspend fun loadKudos(id: String): LoadResult<KudosRecord?> = loadCatching { postgrest.readKudos(id) }
+
+    override suspend fun loadKudoDetail(id: String): LoadResult<KudoDetailData?> = loadCatching { postgrest.readKudoDetail(id) }
 
     override suspend fun loadSpotlight(): LoadResult<SpotlightData> = loadCatching {
         // HEAD with count=exact: the total arrives in Content-Range and no rows are transferred.

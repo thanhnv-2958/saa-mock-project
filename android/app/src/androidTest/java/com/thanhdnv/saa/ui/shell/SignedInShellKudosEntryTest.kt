@@ -94,7 +94,7 @@ class SignedInShellKudosEntryTest {
                             scrolls = rememberShellScrollStates(),
                             errorPopupAllowed = true, logoutEnabled = true, onLogoutClick = {},
                             onOpenAwards = { openAwards.incrementAndGet() },
-                            kudosNav = ShellKudosNav(false, { openKudos.incrementAndGet() }, {}, {}),
+                            kudosNav = ShellKudosNav(false, null, { openKudos.incrementAndGet() }, {}, {}, {}),
                             onComingSoon = { comingSoonCalls.incrementAndGet() },
                             showToast = {},
                             header = {},

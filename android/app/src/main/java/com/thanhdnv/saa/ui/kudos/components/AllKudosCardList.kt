@@ -74,6 +74,7 @@ private fun LazyListScope.pageItems(page: AllKudosPageUi, actions: AllKudosActio
             onHeartTap = actions.onHeartTap,
             onCopyLink = actions.onCopyLink,
             onComingSoon = actions.onComingSoon,
+            onOpenDetail = actions.onOpenKudoDetail,
             modifier = Modifier.testTag("allKudosCard:" + card.id),
         )
     }

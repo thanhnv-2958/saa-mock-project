@@ -18,6 +18,8 @@ import java.time.OffsetDateTime
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -67,6 +69,16 @@ class SupabaseKudosRepositoryTest {
             "receiver_department":"CEVC1","sender_title_badge":${s(badge)},"receiver_title_badge":null,
             "sender_kudos_received":12,"receiver_kudos_received":50,"hashtag_ids":["h-1","h-2"],"hashtags":$hashtags,
             "hearts_count":$hearts,"hearted_by_me":true,"sent_by_me":false}"""
+    }
+
+    /** A row as the masked `kudos_feed` writes it (contract § 3): every `sender_*` column null, `is_anonymous` true. */
+    private fun anonymousRow(anonymousName: String? = "Người gửi bí ẩn", senderName: String? = null, isAnonymous: Boolean = true): String {
+        fun s(v: String?) = v?.let { "\"$it\"" } ?: "null"
+        return """{"id":"k-1","sender_id":null,"receiver_id":"r-1","title":null,"content":"Nội dung","created_at":"$AT",
+            "sender_name":${s(senderName)},"receiver_name":"Trần Thị B","sender_department":null,"receiver_department":"CEVC1",
+            "sender_title_badge":null,"receiver_title_badge":null,"sender_kudos_received":null,"receiver_kudos_received":50,
+            "hashtags":[],"hearts_count":0,"hearted_by_me":false,"sent_by_me":true,
+            "is_anonymous":$isAnonymous,"anonymous_name":${s(anonymousName)}}"""
     }
 
     private val record = KudosRecord(
@@ -121,8 +133,37 @@ class SupabaseKudosRepositoryTest {
 
         val records = (repo("kudos_feed" to ok(rows)).loadAllKudos(KudosFilter()) as LoadResult.Success).value
 
-        val bare = record.copy(title = null, sender = record.sender.copy(titleBadge = null), hashtags = emptyList())
+        val bare = record.copy(title = null, sender = record.sender!!.copy(titleBadge = null), hashtags = emptyList())
         assertEquals(listOf(bare, bare), records)
+    }
+
+    @Test
+    fun `an anonymous row has no sender and carries the pseudonym, a normal row ignores a stray anonymous name`() = runBlocking {
+        val rows = "[${anonymousRow()},${feedRow().replace("\"sent_by_me\":false", "\"sent_by_me\":false,\"is_anonymous\":false,\"anonymous_name\":\"x\"")}]"
+
+        val records = (repo("kudos_feed" to ok(rows)).loadAllKudos(KudosFilter()) as LoadResult.Success).value
+
+        val anonymous = records.first()
+        assertNull(anonymous.sender)
+        assertTrue(anonymous.isAnonymous)
+        assertEquals("Người gửi bí ẩn", anonymous.anonymousName)
+        assertEquals("Trần Thị B", anonymous.receiver.name)
+        assertEquals(0, anonymous.heartsCount)
+        assertTrue(anonymous.sentByMe)
+        assertFalse(records.last().isAnonymous)
+        assertEquals(record.sender, records.last().sender)
+    }
+
+    @Test
+    fun `an anonymous row with a sender column, a blank or missing pseudonym, or a normal row without a sender fails the whole load`() = runBlocking {
+        val badRows = listOf(
+            anonymousRow(senderName = "Nguyễn Văn A"), anonymousRow(anonymousName = " "), anonymousRow(anonymousName = null),
+            anonymousRow(anonymousName = null, isAnonymous = false),
+            anonymousRow(anonymousName = "Ẩn danh").replace("\"sender_id\":null", "\"sender_id\":\"s-1\""),
+        )
+        for (bad in badRows) {
+            assertSame(bad, LoadResult.Failure, repo("kudos_feed" to ok("[${feedRow()},$bad]")).loadHighlight(KudosFilter()))
+        }
     }
 
     @Test
@@ -235,6 +276,6 @@ class SupabaseKudosRepositoryTest {
         const val HASHTAGS_JSON = """[{"id":"h-1","name":"Dedicated"},{"id":"h-2","name":"Inspiring"}]"""
         const val FEED_SELECT = "id,sender_id,receiver_id,title,content,created_at,sender_name,receiver_name," +
             "sender_department,receiver_department,sender_title_badge,receiver_title_badge,sender_kudos_received," +
-            "receiver_kudos_received,hashtags,hearts_count,hearted_by_me,sent_by_me"
+            "receiver_kudos_received,hashtags,hearts_count,hearted_by_me,sent_by_me,is_anonymous,anonymous_name"
     }
 }

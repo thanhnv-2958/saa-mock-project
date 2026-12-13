@@ -16,6 +16,7 @@ data class KudosPersonUi(
     val departmentCode: String,
     val stars: Int, // 0..3
     val titleBadge: String?, // null = no chip
+    val isAnonymous: Boolean = false, // anonymous sender (FR-290): incognito avatar + "Người gửi ẩn danh"; name = the sender's chosen alias
 )
 
 data class KudosHeartUi(
@@ -90,8 +91,9 @@ data class KudosBodyActions(
     val onCopyLink: (kudosId: String) -> Unit,
     val onSpotlightTransform: (zoomChange: Float, panX: Float, panY: Float, boardWidthPx: Int, boardHeightPx: Int) -> Unit,
     val onSpotlightDoubleTap: () -> Unit,
-    val onComingSoon: () -> Unit, // send field, sender/receiver/card, "Xem chi tiết", Spotlight search, "Mở quà"
+    val onComingSoon: () -> Unit, // send field, sender/receiver, Spotlight search, "Mở quà"
     val onViewAllKudos: () -> Unit, // "View all Kudos": opens the All Kudos screen
+    val onOpenKudoDetail: (kudosId: String) -> Unit, // card body + "Xem chi tiết"
 )
 
 /** The card-level callbacks of [KudosBodyActions], handed to every card of Highlight and All Kudos. */
@@ -100,6 +102,7 @@ internal data class KudosCardActions(
     val onHeartTap: (kudosId: String) -> Unit,
     val onCopyLink: (kudosId: String) -> Unit,
     val onComingSoon: () -> Unit,
+    val onOpenDetail: (kudosId: String) -> Unit, // card body + "Xem chi tiết"
 )
 
-internal fun KudosBodyActions.cardActions() = KudosCardActions(onCardHashtagTap, onHeartTap, onCopyLink, onComingSoon)
+internal fun KudosBodyActions.cardActions() = KudosCardActions(onCardHashtagTap, onHeartTap, onCopyLink, onComingSoon, onOpenKudoDetail)

@@ -59,4 +59,11 @@
 
     <!-- SCR006 All Kudos: the top-bar back button (the title "All Kudos" is non-translatable). -->
     <string name="a11y_all_kudos_back">戻る</string>
+
+    <!-- SCR007 Kudo detail (JA draft: pending native review). The title "Kudo" is non-translatable (values/). -->
+    <string name="kudos_anonymous_sender">匿名の送信者</string>
+    <string name="kudo_detail_not_found">このKudosはもう存在しません。</string>
+    <string name="a11y_kudo_image">Kudosの画像 %1$d/%2$d</string>
+    <string name="a11y_kudo_image_viewer">画像 %1$d/%2$d、全画面表示</string>
+    <string name="a11y_kudo_image_viewer_close">画像を閉じる</string>
 </resources>

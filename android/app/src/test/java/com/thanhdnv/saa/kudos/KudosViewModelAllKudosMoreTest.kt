@@ -192,4 +192,25 @@ internal class KudosViewModelAllKudosMoreTest : KudosViewModelTestBase() {
             settle()
             assertTrue(events.isEmpty())
         }
+
+    @Test
+    fun `closing All Kudos keeps the end of the list, so a detail visit and back asks for no further page`() =
+        runTest(dispatcher) {
+            val all = allKudosRows(0, 13)
+            val vm = allKudosLoadedViewModel(all.take(10))
+            vm.onAllKudosLoadMore()
+            settle()
+            kudos.allKudosPages.complete(LoadResult.Success(all.drop(10)))
+            settle()
+            assertEquals(AllKudosTail.End, vm.state.value.allKudosTail)
+            val pagesSent = kudos.allKudosPageCursors.size
+
+            vm.onAllKudosClosed()
+            vm.onAllKudosLoadMore()
+            settle()
+
+            assertEquals(AllKudosTail.End, vm.state.value.allKudosTail)
+            assertEquals(pagesSent, kudos.allKudosPageCursors.size)
+            assertEquals(0, kudos.allKudosPages.inFlight)
+        }
 }

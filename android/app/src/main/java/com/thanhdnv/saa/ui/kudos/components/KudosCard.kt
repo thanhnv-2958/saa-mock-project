@@ -37,7 +37,7 @@ internal val KudosCardWidth = 273.dp
  * "mms_B.3_KUDO - Highlight" (node 6885:9092, 273x255; the same card in Highlight and in All Kudos): #FFF8E1 fill, 1 light-gold
  * border, 8 radius, 8 / 11.5 padding (the 1 border sits inside the 12 of the design). Top to bottom, 8 apart: people row (62),
  * 0.46 gold rule, content (121), rule, action row. The action row is 48 high (touch targets), so the 8 above it and the 8 padding
- * below it are dropped: the card is 263 instead of 255. A tap on the card or on a person or on "Xem chi tiết" shows "Sắp ra mắt".
+ * below it are dropped: the card is 263 instead of 255. A tap on the card or on "Xem chi tiết" opens the Kudos detail; a person shows "Sắp ra mắt".
  */
 @Composable
 internal fun KudosCard(
@@ -46,6 +46,7 @@ internal fun KudosCard(
     onHeartTap: (kudosId: String) -> Unit,
     onCopyLink: (kudosId: String) -> Unit,
     onComingSoon: () -> Unit,
+    onOpenDetail: (kudosId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -55,7 +56,7 @@ internal fun KudosCard(
             .width(KudosCardWidth)
             .clip(shape)
             .background(colors.surfaceContainerHighest)
-            .clickable(onClick = onComingSoon)
+            .clickable(onClick = { onOpenDetail(card.id) })
             .border(1.dp, colors.primary, shape)
             .padding(start = 11.5.dp, end = 11.5.dp, top = 8.dp),
     ) {
@@ -68,24 +69,24 @@ internal fun KudosCard(
             )
             KudosCardPerson(card.receiver, onComingSoon)
         }
-        Rule(Modifier.padding(vertical = 8.dp))
+        KudosCardRule(Modifier.padding(vertical = 8.dp))
         KudosCardContent(card, onHashtagTap)
-        Rule(Modifier.padding(top = 8.dp))
+        KudosCardRule(Modifier.padding(top = 8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             KudosHeartButton(card.heart, onClick = { onHeartTap(card.id) })
             Row(horizontalArrangement = Arrangement.spacedBy(3.703.dp), verticalAlignment = Alignment.CenterVertically) {
                 val copyDescription = stringResource(R.string.a11y_kudos_copy_link, card.receiver.name)
-                ActionButton(
+                KudosCardActionButton(
                     label = stringResource(R.string.kudos_copy_link),
                     icon = R.drawable.kudos_ic_copy_link,
                     description = copyDescription,
                     onClick = { onCopyLink(card.id) },
                 )
-                ActionButton(
+                KudosCardActionButton(
                     label = stringResource(R.string.kudos_card_detail),
                     icon = R.drawable.kudos_ic_arrow_outward_dark,
                     description = stringResource(R.string.a11y_kudos_card_detail, card.receiver.name),
-                    onClick = onComingSoon,
+                    onClick = { onOpenDetail(card.id) },
                 )
             }
         }
@@ -94,13 +95,13 @@ internal fun KudosCard(
 
 /** "Rectangle 14 / 15": 250 wide, 0.463 thick, light gold. */
 @Composable
-private fun Rule(modifier: Modifier = Modifier) {
+internal fun KudosCardRule(modifier: Modifier = Modifier) {
     Spacer(modifier.fillMaxWidth().height(0.463.dp).background(MaterialTheme.colorScheme.primary))
 }
 
 /** "Button" (79x24 / 90x24): 4 padding, 2 radius, 10/11.1 Medium label and the 16 icon 4 apart; 48 high touch target. */
 @Composable
-private fun ActionButton(label: String, icon: Int, description: String, onClick: () -> Unit) {
+internal fun KudosCardActionButton(label: String, icon: Int, description: String, onClick: () -> Unit) {
     Row(
         Modifier
             .heightIn(min = 48.dp)

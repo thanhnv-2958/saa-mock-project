@@ -61,4 +61,11 @@
 
     <!-- SCR006 All Kudos: the top-bar back button (the title "All Kudos" is non-translatable). -->
     <string name="a11y_all_kudos_back">Back</string>
+
+    <!-- SCR007 Kudo detail (EN draft: pending native review). The title "Kudo" is non-translatable (values/). -->
+    <string name="kudos_anonymous_sender">Anonymous sender</string>
+    <string name="kudo_detail_not_found">This Kudos no longer exists.</string>
+    <string name="a11y_kudo_image">Image %1$d of %2$d of this Kudos</string>
+    <string name="a11y_kudo_image_viewer">Image %1$d of %2$d, full screen</string>
+    <string name="a11y_kudo_image_viewer_close">Close image</string>
 </resources>

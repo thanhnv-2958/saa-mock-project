@@ -59,6 +59,19 @@ internal abstract class KudosViewModelTestBase {
             advanceUntilIdle()
         }
 
+    /** The detail of [id] was opened (the tap): its read is in flight and nothing has answered yet. */
+    protected fun TestScope.kudoDetailOpenedViewModel(id: String = DETAIL_ID): KudosViewModel = newViewModel().also {
+        it.onKudoDetailOpened(id)
+        advanceUntilIdle()
+    }
+
+    /** The detail shows [detail] (kudos-1 with two images by default). */
+    protected fun TestScope.kudoDetailLoadedViewModel(detail: KudoDetailData = sampleKudoDetail()): KudosViewModel =
+        kudoDetailOpenedViewModel(detail.record.id).also {
+            kudos.kudoDetail.complete(LoadResult.Success(detail))
+            advanceUntilIdle()
+        }
+
     /** Answers the oldest request of every block with success. */
     protected fun answerAll(highlight: List<KudosRecord> = highlightCards, newest: List<KudosRecord> = newestCards) {
         kudos.highlight.complete(LoadResult.Success(highlight))
@@ -89,6 +102,7 @@ internal abstract class KudosViewModelTestBase {
         const val HASHTAG = "hashtag-1"
         const val OTHER_HASHTAG = "hashtag-2"
         const val DEPARTMENT = "CEVC1"
+        const val DETAIL_ID = "kudos-1"
 
         val highlightCards = listOf(
             sampleKudosRecord(id = "kudos-1", heartsCount = 5),

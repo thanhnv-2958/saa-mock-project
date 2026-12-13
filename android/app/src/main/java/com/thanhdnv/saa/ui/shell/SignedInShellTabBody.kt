@@ -12,6 +12,7 @@ import com.thanhdnv.saa.ui.awards.AwardsRoute
 import com.thanhdnv.saa.ui.home.HomeRoute
 import com.thanhdnv.saa.ui.home.components.HomeTapTarget
 import com.thanhdnv.saa.ui.kudos.AllKudosRoute
+import com.thanhdnv.saa.ui.kudos.KudoDetailRoute
 import com.thanhdnv.saa.ui.kudos.KudosRoute
 
 /** The Activity-scoped ViewModels of the shell's data tabs, handed to [SignedInShellTabBody] as one. */
@@ -21,26 +22,30 @@ internal class ShellTabViewModels(val home: HomeViewModel, val awards: AwardsVie
 /**
  * The shell's Kudos navigation, handed to [SignedInShellTabBody] as one: [onOpenKudos] opens the tab at the top
  * (FAB "S", ABOUT KUDOS, "Chi tiết"); [onOpenAllKudos] opens the All Kudos sub-screen ("View all Kudos"), shown while
- * [allKudosOpen]; [onCloseAllKudos] is its back (F005 A22, DEC-005).
+ * [allKudosOpen] (F005 A22, DEC-005); [onOpenKudoDetail] opens the Kudo detail of a card over its opener, shown while
+ * [kudoDetailId] is set (A27, DEC-007); [onBack] closes the innermost of the two (the sub-screens' top-bar back).
  */
 internal class ShellKudosNav(
     val allKudosOpen: Boolean,
+    val kudoDetailId: String?,
     val onOpenKudos: () -> Unit,
     val onOpenAllKudos: () -> Unit,
-    val onCloseAllKudos: () -> Unit,
+    val onOpenKudoDetail: (kudosId: String) -> Unit,
+    val onBack: () -> Unit,
 )
 
 /**
  * The body of [selectedTab] in the signed-in shell, each with the shared [header]: Home, Awards and Kudos pin it above
  * their page, Profile shows it above its body; All Kudos, the Kudos tab's sub-screen, shows instead of the tab while
- * [ShellKudosNav.allKudosOpen], with its own top bar and no header. Home's ABOUT AWARD (first award) and award cards'
+ * [ShellKudosNav.allKudosOpen], and the Kudo detail over either while [ShellKudosNav.kudoDetailId] is set, each with
+ * its own top bar and no header. Home's ABOUT AWARD (first award) and award cards'
  * "Chi tiết" (that award) hand over to Awards through [onOpenAwards]; ABOUT KUDOS and the Kudos "Chi tiết" on Home and
- * on Awards open the Kudos tab, and "View all Kudos" All Kudos, through [kudosNav]; every other target not built yet
+ * on Awards open the Kudos tab, "View all Kudos" All Kudos, and a Kudos card its detail, through [kudosNav]; every other target not built yet
  * shows [onComingSoon], and Kudos raises its own messages through [showToast]. Each screen's load-error popup belongs
  * to it, so it only shows while the screen does, and only when [errorPopupAllowed].
  *
- * @param scrolls the shell's per-session scroll positions, one per tab: All Kudos never touches the Kudos one, so the
- *   tab comes back where it was.
+ * @param scrolls the shell's per-session scroll positions, one per tab plus the All Kudos list: All Kudos never touches
+ *   the Kudos one, and the detail touches neither, so the opener comes back where it was.
  */
 @Composable
 internal fun SignedInShellTabBody(
@@ -86,13 +91,25 @@ internal fun SignedInShellTabBody(
             onKudosDetailClick = kudosNav.onOpenKudos,
             modifier = modifier,
         )
-        SelectedTab.Kudos -> if (kudosNav.allKudosOpen) {
-            AllKudosRoute(
+        SelectedTab.Kudos -> if (kudosNav.kudoDetailId != null) {
+            KudoDetailRoute(
+                kudosId = kudosNav.kudoDetailId,
                 viewModel = viewModels.kudos,
                 errorPopupAllowed = errorPopupAllowed,
                 showToast = showToast,
                 onComingSoon = onComingSoon,
-                onBack = kudosNav.onCloseAllKudos,
+                onBack = kudosNav.onBack,
+                modifier = modifier,
+            )
+        } else if (kudosNav.allKudosOpen) {
+            AllKudosRoute(
+                viewModel = viewModels.kudos,
+                listState = scrolls.allKudos,
+                errorPopupAllowed = errorPopupAllowed,
+                showToast = showToast,
+                onComingSoon = onComingSoon,
+                onOpenKudoDetail = kudosNav.onOpenKudoDetail,
+                onBack = kudosNav.onBack,
                 modifier = modifier,
             )
         } else {
@@ -105,6 +122,7 @@ internal fun SignedInShellTabBody(
                 showToast = showToast,
                 onComingSoon = onComingSoon,
                 onViewAllKudos = kudosNav.onOpenAllKudos,
+                onOpenKudoDetail = kudosNav.onOpenKudoDetail,
                 modifier = modifier,
             )
         }

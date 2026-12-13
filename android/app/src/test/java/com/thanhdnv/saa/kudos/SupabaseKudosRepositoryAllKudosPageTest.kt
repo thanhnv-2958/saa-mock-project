@@ -118,6 +118,6 @@ class SupabaseKudosRepositoryAllKudosPageTest {
         const val ID = "0b5e8f2a-0000-4000-8000-000000000001"
         const val FEED_SELECT = "id,sender_id,receiver_id,title,content,created_at,sender_name,receiver_name," +
             "sender_department,receiver_department,sender_title_badge,receiver_title_badge,sender_kudos_received," +
-            "receiver_kudos_received,hashtags,hearts_count,hearted_by_me,sent_by_me"
+            "receiver_kudos_received,hashtags,hearts_count,hearted_by_me,sent_by_me,is_anonymous,anonymous_name"
     }
 }

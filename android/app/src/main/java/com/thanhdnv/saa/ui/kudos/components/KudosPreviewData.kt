@@ -38,6 +38,29 @@ internal val PreviewCards = listOf(
     PreviewCard.copy(id = "k5"),
 )
 
+/*
+ * Kudo detail ([iOS] Sun*Kudos_View kudo 6885:10128 / ẩn danh 6885:10194): the texts of the frames. The message is the design's sentence
+ * repeated (its box is eleven lines), the six hashtags are the design's "#Dedicated #Inspring" pairs, the heart count is 10.
+ */
+private const val DETAIL_SENTENCE = "Cảm ơn người em bình thường nhưng phi thường :D Cảm ơn sự chăm chỉ, cần mẫn của em đã tạo động lực rất nhiều " +
+    "cho team, để luôn nhắc mình luôn phải nỗ lực hơn nữa trong công việc. <3 và cuộc sống"
+
+internal val PreviewDetailCard = KudosCardUi(
+    id = "d1",
+    sender = PreviewSender,
+    receiver = KudosPersonUi("DX", "Dương Xuân Huỳnh...", "CECV10", stars = 0, titleBadge = "Legend Hero"),
+    time = "10:00 - 10/30/2025",
+    title = "NGƯỜI HÙNG CỦA LÒNG EM",
+    content = List(3) { DETAIL_SENTENCE }.joinToString("...") + "...",
+    hashtags = List(6) { KudosHashtagUi("dh$it", if (it % 2 == 0) "Dedicated" else "Inspring") },
+    heart = KudosHeartUi(count = 10, hearted = true, pending = false, enabled = true),
+)
+
+internal val PreviewDetailAnonymousCard = PreviewDetailCard.copy(
+    id = "d2",
+    sender = KudosPersonUi("", "Anh Hùng Xạ Điêu", "", stars = 0, titleBadge = null, isAnonymous = true),
+)
+
 private val SpotlightSampleNames = listOf(
     "Đỗ hoàng Hiệp", "Dương thúy An", "Mai phương Thúy", "Lê Kiều Trang", "Nguyễn Văn Quy", "Nguyễn Bá Chức", "Nguyễn Hoàng Linh",
 )
@@ -88,4 +111,4 @@ internal val PreviewScreen = KudosScreenUi(
     isRefreshing = false,
 )
 
-internal val PreviewActions = KudosBodyActions({}, {}, {}, {}, {}, {}, { _, _, _, _, _ -> }, {}, {}, {})
+internal val PreviewActions = KudosBodyActions({}, {}, {}, {}, {}, {}, { _, _, _, _, _ -> }, {}, {}, {}, { _ -> })

@@ -30,7 +30,8 @@ import com.thanhdnv.saa.ui.home.components.StatusBarScrim
  * (Home only), the one toast ("Sắp ra mắt" for every destination not built yet, and the Kudos messages), and the
  * dialogs, in this order of precedence: session expired > logout confirm > the shown screen's load-error popup.
  * All Kudos (F005 A22) shows over the Kudos tab, without the header: its back, Back and a re-tap of Kudos close it,
- * another tab leaves it. Otherwise the selected tab re-tapped does nothing; Back on Awards, Kudos or Profile goes to
+ * another tab leaves it. The Kudo detail (A27) shows over the tab or over All Kudos, also without the header: its back and
+ * Back return to the opener where it was, a re-tap of Kudos goes to the tab, another tab leaves both. Otherwise the selected tab re-tapped does nothing; Back on Awards, Kudos or Profile goes to
  * Home, and on Home it is left unhandled, so the app exits.
  *
  * @param email and [showSessionExpired] come from the root state, which follows the session.
@@ -64,8 +65,9 @@ fun SignedInShellRoute(
         kudosViewModel.onAllKudosClosed()
         shellViewModel.onTabSelected(tab)
     }
+    // Back from the detail returns to its opener, so only a Back that leaves All Kudos drops its page in flight.
     val back = {
-        kudosViewModel.onAllKudosClosed()
+        if (shellViewModel.uiState.value.kudoDetailId == null) kudosViewModel.onAllKudosClosed()
         shellViewModel.onBack()
     }
     // The FAB "S", ABOUT KUDOS and the Kudos "Chi tiết" on Home and Awards: Kudos at the top, its filters and carousel
@@ -78,8 +80,17 @@ fun SignedInShellRoute(
     // "View all Kudos" (F005 A22): page 1 again, then All Kudos over the tab. A tap, never a composable effect, so a
     // rotation reloads nothing.
     val openAllKudos = {
+        scrolls.allKudos.requestScrollToItem(0) // the hoisted list outlives the screen: every open starts at the top
         kudosViewModel.onAllKudosOpened()
         shellViewModel.onOpenAllKudos()
+    }
+    // A Kudos card's body or "Xem chi tiết" (F005 A27, BR-014), on the tab, Highlight or All Kudos: a page of All Kudos in
+    // flight is dropped, the Kudos is asked for, then the detail shows over its opener, but only when the Kudos side
+    // accepted the open (not signed out, no rejected session): else the detail would hold another Kudos or spin forever.
+    // A tap, never an effect.
+    val openKudoDetail = { kudosId: String ->
+        kudosViewModel.onAllKudosClosed()
+        if (kudosViewModel.onKudoDetailOpened(kudosId)) shellViewModel.onOpenKudoDetail(kudosId)
     }
     // ABOUT AWARD (null: first award) or a card's "Chi tiết" (its id): the award is set before the tab shows.
     val openAwards = { awardId: String? ->
@@ -130,7 +141,9 @@ fun SignedInShellRoute(
                 logoutEnabled = !uiState.isLoggingOut,
                 onLogoutClick = shellViewModel::onLogoutClick,
                 onOpenAwards = openAwards,
-                kudosNav = ShellKudosNav(uiState.allKudosOpen, openKudos, openAllKudos, back),
+                kudosNav = ShellKudosNav(
+                    uiState.allKudosOpen, uiState.kudoDetailId, openKudos, openAllKudos, openKudoDetail, back,
+                ),
                 onComingSoon = showComingSoon,
                 showToast = toast::show,
                 header = header,
