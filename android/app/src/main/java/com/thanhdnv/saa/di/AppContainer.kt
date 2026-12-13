@@ -6,6 +6,7 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
+import coil3.ImageLoader
 import com.thanhdnv.saa.BuildConfig
 import com.thanhdnv.saa.auth.AndroidConnectivityChecker
 import com.thanhdnv.saa.auth.AuthRepository
@@ -26,6 +27,10 @@ import com.thanhdnv.saa.kudos.KudosHeartRepository
 import com.thanhdnv.saa.kudos.KudosRepository
 import com.thanhdnv.saa.kudos.SupabaseKudosHeartRepository
 import com.thanhdnv.saa.kudos.SupabaseKudosRepository
+import com.thanhdnv.saa.kudos.image.CoilKudosImageCache
+import com.thanhdnv.saa.kudos.image.KudosImageCache
+import com.thanhdnv.saa.kudos.image.buildKudosImageLoader
+import com.thanhdnv.saa.kudos.image.launchKudosImageCacheSignOutReset
 import com.thanhdnv.saa.language.DataStoreLanguageRepository
 import com.thanhdnv.saa.language.LanguageRepository
 import io.github.jan.supabase.SupabaseClient
@@ -64,8 +69,22 @@ class AppContainer(context: Context) {
     val connectivityChecker: ConnectivityChecker by lazy { AndroidConnectivityChecker(appContext) }
 
     val authRepository: AuthRepository by lazy {
-        SupabaseAuthRepository(supabaseClient.auth, sessionManager, googleIdTokenProvider, applicationScope)
+        SupabaseAuthRepository(supabaseClient.auth, sessionManager, googleIdTokenProvider, applicationScope).also {
+            // F005 BR-018: started with the repository, so no SignedOut (sign-out, expired OK) goes unheard.
+            applicationScope.launchKudosImageCacheSignOutReset(it.sessionState, kudosImageCache)
+        }
     }
+
+    /**
+     * Coil's singleton loader (via `SaaApplication`): adds the current session's Bearer to `kudos-images` URLs only
+     * (F005 INT-003), read per request so a refreshed token needs no rebuild.
+     */
+    val kudosImageLoader: ImageLoader by lazy {
+        buildKudosImageLoader(appContext, BuildConfig.SUPABASE_URL) { supabaseClient.auth.currentAccessTokenOrNull() }
+    }
+
+    /** Memory + disk cache of [kudosImageLoader]; cleared on every SignedOut (BR-018, FR-288). */
+    val kudosImageCache: KudosImageCache by lazy { CoilKudosImageCache(imageLoader = { kudosImageLoader }) }
 
     val eventRepository: EventRepository by lazy { SupabaseEventRepository(supabaseClient.postgrest) }
 
