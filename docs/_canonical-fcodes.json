@@ -85,7 +85,8 @@
       "related": {
         "screens": [
           "SCR005_Kudos",
-          "SCR006_AllKudos"
+          "SCR006_AllKudos",
+          "SCR007_KudoDetail"
         ],
         "user_stories": [],
         "routes": [],

@@ -19,6 +19,8 @@
 | SCR003_Profile | Profile | composite | TBD (draft) | TBD (draft) |
 | SCR004_Awards | Awards | composite | TBD (draft) | TBD (draft) |
 | SCR005_Kudos | Kudos | composite | TBD (draft) | TBD (draft) |
+| SCR006_AllKudos | All Kudos | composite | TBD (draft) | TBD (draft) |
+| SCR007_KudoDetail | Kudo detail | composite | TBD (draft) | TBD (draft) |
 
 ---
 
@@ -139,3 +141,9 @@
 **Description:** All Kudos (MoMorph [iOS] Sun*Kudos_All Kudos j_a2GQWKDJ): thanh trên ghim (nút back + "All Kudos") và khối tiêu đề "Sun* Annual Awards 2025 / ALL KUDOS" ghim, nền key-visual phía sau; danh sách mọi Kudos (không lọc), mới nhất trước, cuộn vô hạn 10 thẻ mỗi trang theo mốc (created_at, id); thẻ giống Highlight với nút tim dùng chung kho tim của tab Kudos và Copy Link; thanh tab dưới giữ tab Kudos. Mỗi lần mở tải lại từ trang đầu; back, Back hệ thống hoặc bấm lại tab Kudos thì về tab Kudos ở vị trí cuộn cũ.
 **States:** loading, empty, error, error-dismissed, refreshing, loading-more, load-more-failed (toast), end-of-list, success
 
+## SCR007_KudoDetail
+
+**Feature:** F005 — Kudos Board (khung màn); F001 — Sunner Authentication (màn con trong vỏ, back và tab); F006 — Kudos Heart (nút tim trên thẻ)
+**Route:** màn con của tab Kudos trong vỏ đã đăng nhập (không có nav route riêng; mở bằng "Xem chi tiết" hoặc bấm thân thẻ ở Highlight, khối ALL KUDOS của SCR005_Kudos và màn SCR006_AllKudos)
+**Description:** Chi tiết Kudo (Figma [iOS] Sun*Kudos_View kudo 6885:10128 và biến thể ẩn danh 6885:10194; MoMorph IzYIL5Q1mp): thanh trên (nút back + "Kudo"), một thẻ đầy đủ trên nền key-visual: người gửi (hoặc người gửi ẩn danh với biệt danh) → người nhận, thời gian, tiêu đề, toàn bộ nội dung, dải 0..5 ảnh từ Storage riêng tư (bấm mở trình xem toàn màn hình, vuốt ngang chuyển ảnh), mọi hashtag, tim dùng chung kho tim của tab Kudos, Copy Link; không có nút "Xem chi tiết"; thanh tab dưới giữ tab Kudos. Mỗi lần mở tải lại theo id; back hoặc Back hệ thống về màn đã mở nó ở vị trí cuộn cũ.
+**States:** loading, success, refreshing, refresh-failed, error-popup, error-dismissed, not-found, session-rejected, image-viewer
