@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
  * A 401 on a read asks the session check; a heart write never does (its errors are one [KudosEvent.HeartFailed]).
  * The All Kudos screen (F005 A19, A20) lives in the same state: its paged list is a sixth block outside the five,
  * reloaded from page 1 on every [onAllKudosOpened]; a later page that fails is one [KudosEvent.AllKudosPageFailed].
+ * The Kudo detail (F005 A24, SM-004) is a seventh block with its own popup, read by id on every [onKudoDetailOpened].
  */
 class KudosViewModel(
     private val authRepository: AuthRepository,
@@ -56,6 +57,8 @@ class KudosViewModel(
         hearts = heartStore,
         onPageFailed = { eventChannel.trySend(KudosEvent.AllKudosPageFailed) },
     )
+
+    private val kudoDetailLoaders = KudoDetailLoaders(viewModelScope, _state, authRepository, kudosRepository, heartStore)
 
     init {
         viewModelScope.launch {
@@ -107,6 +110,26 @@ class KudosViewModel(
      */
     fun onAllKudosClosed() = allKudosLoaders.leave()
 
+    /**
+     * A card body or "Xem chi tiết" was tapped (a tap, never an effect): the old card goes and [kudosId] is read (BR-014).
+     * Returns false when nothing was opened (signed out, or a rejected session waiting for the F001 dialog): the shell
+     * then stays where it is instead of showing a detail that holds another Kudos or never loads.
+     */
+    fun onKudoDetailOpened(kudosId: String): Boolean {
+        if (authRepository.sessionState.value !is AuthSessionState.SignedIn || _state.value.isSessionRejected) return false
+        kudoDetailLoaders.open(kudosId)
+        return true
+    }
+
+    /** Pull on the detail, in any state: a card reloads behind itself, any other state shows the spinner. */
+    fun onKudoDetailPullToRefresh() = unlessSessionRejected { kudoDetailLoaders.refresh() }
+
+    /** Retry on the detail popup: reloads the Kudos when the read failed. */
+    fun onKudoDetailErrorRetry() = unlessSessionRejected { kudoDetailLoaders.retryFailed() }
+
+    /** Close on the detail popup: the card stays, or the blank screen shows the reload hint. */
+    fun onKudoDetailErrorClose() = unlessSessionRejected { kudoDetailLoaders.closeFailed() }
+
     /** A Hashtag dropdown row; the selected one clears the hashtag. */
     fun onHashtagSelected(id: String) = changeFilter { it.selectHashtag(id) }
 
@@ -142,6 +165,7 @@ class KudosViewModel(
     private fun reset() {
         loaders.cancelAll()
         allKudosLoaders.cancel()
+        kudoDetailLoaders.cancel()
         heartStore.cancel()
         _state.value = KudosState()
         // A heart or page error the previous session never showed must not pop up in the next one.

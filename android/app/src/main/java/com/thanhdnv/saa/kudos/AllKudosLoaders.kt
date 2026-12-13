@@ -63,10 +63,13 @@ internal class AllKudosLoaders(
         cancelMore()
     }
 
-    /** The screen closed: a page in flight is dropped and the tail starts over; the next [open] reloads anyway. */
+    /**
+     * The screen closed (or a detail opened over it): a page in flight is dropped, and the tail it had marked loading goes
+     * back to idle. An end of list stays, so coming back from a detail asks for no further page; the next [open] reloads anyway.
+     */
     fun leave() {
         cancelMore()
-        state.update { it.copy(allKudosTail = AllKudosTail.Idle) }
+        state.update { if (it.allKudosTail == AllKudosTail.LoadingMore) it.copy(allKudosTail = AllKudosTail.Idle) else it }
     }
 
     /** The next page, only while the list is loaded, not refreshing, and the tail idle (SM-003). */
