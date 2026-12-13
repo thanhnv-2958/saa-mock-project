@@ -15,7 +15,7 @@ data class AllKudosScreenUi(
 )
 
 /**
- * Every callback of the screen. Hashtag, sender, receiver, card body and "Xem chi tiết" all go to [onComingSoon]: a hashtag on an
+ * Every callback of the screen. Hashtag, sender and receiver go to [onComingSoon] (card body and "Xem chi tiết" to [onOpenKudoDetail]): a hashtag on an
  * All Kudos card never reaches a filter.
  */
 data class AllKudosActions(
@@ -24,4 +24,5 @@ data class AllKudosActions(
     val onHeartTap: (kudosId: String) -> Unit, // only fired when heart.enabled && !heart.pending (KudosCard rule)
     val onCopyLink: (kudosId: String) -> Unit,
     val onComingSoon: () -> Unit,
+    val onOpenKudoDetail: (kudosId: String) -> Unit, // card body + "Xem chi tiết"
 )

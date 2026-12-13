@@ -36,10 +36,15 @@ private const val TOP_BAR_OPACITY = 0.9f
  * the 24 back icon at x 7 and the centred "All Kudos" title (17/24 Medium, +0.5, white). The bar is a vertical fade of the page colour:
  * solid at the top, 0.30 at 76.44 %, then down to clear at the bottom edge, so cards scrolling under it dim out.
  * The row is 48 high (touch target; the design's 42) and the back target is 48x48 with the icon centred in it, so the icon sits 5 right of
- * the design's x 7.
+ * the design's x 7. [title] defaults to "All Kudos"; the Kudo detail screen ("[iOS] Sun*Kudos_View kudo", same bar) passes "Kudo".
  */
 @Composable
-internal fun AllKudosTopBar(statusBarHeight: Dp, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun AllKudosTopBar(
+    statusBarHeight: Dp,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.kudos_all_screen_title),
+) {
     val base = MaterialTheme.colorScheme.background
     val fade = Brush.verticalGradient(
         0f to base,
@@ -68,7 +73,7 @@ internal fun AllKudosTopBar(statusBarHeight: Dp, onBack: () -> Unit, modifier: M
                 )
             }
             Text(
-                text = stringResource(R.string.kudos_all_screen_title),
+                text = title,
                 modifier = Modifier.align(Alignment.Center).semantics { heading() },
                 style = kudosText(17.sp, 24.sp, FontWeight.Medium, 0.5.sp),
                 color = MaterialTheme.colorScheme.onBackground,

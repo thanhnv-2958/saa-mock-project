@@ -1,6 +1,6 @@
 package com.thanhdnv.saa.ui.kudos
 
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,7 +29,8 @@ import java.time.ZoneId
  * tap already asked for page 1 (A19), so a rotation reloads nothing. It maps the list to [AllKudosScreen] in the device
  * zone, asks for the next page as the list nears its end, shows its own load-error popup, and routes the rest: pull,
  * hearts (shared with the tab, FR-277), Retry and Close to [KudosViewModel]; Copy Link, a failed heart and a failed
- * later page (FR-274) to [showToast]; every card target not built yet to [onComingSoon] (FR-278); its back to [onBack].
+ * later page (FR-274) to [showToast]; every card target not built yet to [onComingSoon] (FR-278); a card body or "Xem chi tiết" to [onOpenKudoDetail]
+ * (A24); its back to [onBack].
  *
  * The list position is saved, so it survives a rotation; a new open composes a new route, at the top (FR-271).
  *
@@ -38,18 +39,20 @@ import java.time.ZoneId
 @Composable
 fun AllKudosRoute(
     viewModel: KudosViewModel,
+    listState: LazyListState,
     errorPopupAllowed: Boolean,
     showToast: (String) -> Unit,
     onComingSoon: () -> Unit,
+    onOpenKudoDetail: (kudosId: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val zone = ZoneId.systemDefault() // BR-004: the device's local time
     val screen = remember(state, zone) { AllKudosUiMapper.toUi(state, zone) }
-    val listState = rememberLazyListState()
     val currentShowToast by rememberUpdatedState(showToast)
     val currentComingSoon by rememberUpdatedState(onComingSoon)
+    val currentOpenKudoDetail by rememberUpdatedState(onOpenKudoDetail)
     val currentBack by rememberUpdatedState(onBack)
     val linkCopied by rememberUpdatedState(stringResource(R.string.kudos_link_copied_toast))
     val heartFailed by rememberUpdatedState(stringResource(R.string.kudos_heart_error_toast))
@@ -63,6 +66,7 @@ fun AllKudosRoute(
             onHeartTap = viewModel::onHeartTap,
             onCopyLink = { kudosId -> copyShareLink(kudosId, clipboard, scope) { currentShowToast(linkCopied) } },
             onComingSoon = { currentComingSoon() },
+            onOpenKudoDetail = { kudosId -> currentOpenKudoDetail(kudosId) },
         )
     }
 

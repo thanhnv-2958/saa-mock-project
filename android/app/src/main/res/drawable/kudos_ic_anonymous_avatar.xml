@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Incognito avatar of an anonymous sender: node 6885:10216 > I6885:10216;193:4299 (24x24 ellipse of "[iOS] Sun*Kudos_View kudo ẩn danh").
+  Vector trace of the node's export (momorph/anonymous-sender-infor-6885-10216.svg, a 225x225 PNG fill, #D3D3D3 disc with #222222
+  hat, brim and glasses), measured pixel by pixel. The picture sits in a 22.13 disc (r 11.0656) at 0.934 from the edge, so the hat is at
+  0.0984 of the PNG scale; the disc is drawn to r 12 so any white border the caller draws (0.865 on the lists, 1.869 on the Kudo detail)
+  lies over grey, never over a gap.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#D3D3D3"
+        android:pathData="M12,0a12,12 0 1,0 0,24a12,12 0 1,0 0,-24z" />
+    <path
+        android:fillColor="#222222"
+        android:pathData="M8.11,9.69L9.2,6.25Q12,7.03 14.8,6.05L15.89,9.69Z" />
+    <path
+        android:fillColor="#222222"
+        android:pathData="M4.77,12.64Q12.05,9.49 19.33,12.64Z" />
+    <path
+        android:fillColor="#222222"
+        android:pathData="M10.77,14.7H13.13V15.34H10.77Z" />
+    <path
+        android:strokeColor="#222222"
+        android:strokeWidth="0.62"
+        android:pathData="M7.22,15.69a1.93,1.93 0 1,0 3.86,0a1.93,1.93 0 1,0 -3.86,0zM12.92,15.69a1.93,1.93 0 1,0 3.86,0a1.93,1.93 0 1,0 -3.86,0z" />
+</vector>

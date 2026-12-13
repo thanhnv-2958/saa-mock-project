@@ -66,7 +66,7 @@ private fun AllKudosList(cards: List<KudosCardUi>, actions: KudosBodyActions) {
         } else {
             val cardActions = actions.cardActions()
             cards.forEach { card ->
-                KudosCard(card, cardActions.onHashtagTap, cardActions.onHeartTap, cardActions.onCopyLink, cardActions.onComingSoon)
+                KudosCard(card, cardActions.onHashtagTap, cardActions.onHeartTap, cardActions.onCopyLink, cardActions.onComingSoon, cardActions.onOpenDetail)
             }
         }
         ViewAllButton(actions.onViewAllKudos)

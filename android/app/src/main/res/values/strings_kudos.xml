@@ -64,4 +64,13 @@
          label is an agent draft (no back string existed); the EN and JA labels are in values-en and values-ja. -->
     <string name="kudos_all_screen_title" translatable="false">All Kudos</string>
     <string name="a11y_all_kudos_back">Quay lại</string>
+
+    <!-- SCR007 Kudo detail ([iOS] Sun*Kudos_View kudo 6885:10128 / ẩn danh 6885:10194). The top-bar title stays English in every language
+         like "All Kudos". The not-found text is decided (D041); the image labels are agent drafts. EN and JA are in values-en and values-ja. -->
+    <string name="kudo_detail_title" translatable="false">Kudo</string>
+    <string name="kudos_anonymous_sender">Người gửi ẩn danh</string>
+    <string name="kudo_detail_not_found">Kudos này không còn tồn tại.</string>
+    <string name="a11y_kudo_image">Ảnh %1$d trên %2$d của Kudos</string>
+    <string name="a11y_kudo_image_viewer">Ảnh %1$d trên %2$d, xem toàn màn hình</string>
+    <string name="a11y_kudo_image_viewer_close">Đóng ảnh</string>
 </resources>

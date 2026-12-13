@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
 import com.thanhdnv.saa.ui.theme.SaaTheme
 
 private val FigmaCards = List(4) { PreviewCard.copy(id = "all$it") } // the design lists 4 identical cards (6891:16171/16172/16173/16578)
-private val PreviewAllKudosActions = AllKudosActions({}, {}, { _ -> }, { _ -> }, {})
+private val PreviewAllKudosActions = AllKudosActions({}, {}, { _ -> }, { _ -> }, {}, { _ -> })
 
 private fun content(cards: List<KudosCardUi> = FigmaCards, loadingMore: Boolean = false, refreshing: Boolean = false) =
     AllKudosScreenUi(KudosBlockUi.Content(AllKudosPageUi(cards, loadingMore)), refreshing)

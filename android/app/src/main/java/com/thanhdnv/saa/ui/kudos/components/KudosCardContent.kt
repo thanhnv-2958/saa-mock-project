@@ -5,7 +5,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -34,56 +37,93 @@ import androidx.compose.ui.unit.sp
  *
  * Each hashtag is a link inside one wrapping text (as the design's single text), so a tap files [onHashtagTap]. At 10 the
  * chips are far below 48 high: making them bigger would change the card, so the touch size follows the design.
+ *
+ * [expanded] (Kudo detail, node 6885:10157, 311 wide): the full message and every hashtag, no line limit and no 121 minimum.
+ * Time and title sit in 12 high boxes (nodes 6885:10155 / 6885:10156), the message box border is 0.5. [belowMessage] is the image strip,
+ * drawn between the message box and the hashtags; it is a 48 high touch target whose tiles are 8 from its top and bottom edge, so it
+ * stands in for both 8 gaps the design has around the strip (null = no images: one plain 8 gap to the hashtags).
  */
 @Composable
-internal fun KudosCardContent(card: KudosCardUi, onHashtagTap: (hashtagId: String) -> Unit, modifier: Modifier = Modifier) {
+internal fun KudosCardContent(
+    card: KudosCardUi,
+    onHashtagTap: (hashtagId: String) -> Unit,
+    modifier: Modifier = Modifier,
+    expanded: Boolean = false,
+    belowMessage: (@Composable () -> Unit)? = null,
+) {
+    if (!expanded) {
+        Column(modifier.fillMaxWidth().heightIn(min = 121.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+            KudosTime(card)
+            KudosTitle(card, maxLines = 1)
+            KudosMessageBox(card, maxLines = 3, borderWidth = 0.463.dp)
+            if (card.hashtags.isNotEmpty()) HashtagLine(card.hashtags, onHashtagTap, maxLines = 2)
+        }
+        return
+    }
+    Column(modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            KudosTime(card, Modifier.heightIn(min = ExpandedLineBox))
+            KudosTitle(card, maxLines = Int.MAX_VALUE, Modifier.heightIn(min = ExpandedLineBox))
+            KudosMessageBox(card, maxLines = Int.MAX_VALUE, borderWidth = 0.5.dp)
+        }
+        if (belowMessage != null) belowMessage() else if (card.hashtags.isNotEmpty()) Spacer(Modifier.height(8.dp))
+        if (card.hashtags.isNotEmpty()) HashtagLine(card.hashtags, onHashtagTap, maxLines = Int.MAX_VALUE)
+    }
+}
+
+/** The 12 the design gives the 11.1 line of the time and the title on the Kudo detail. */
+private val ExpandedLineBox = 12.dp
+
+@Composable
+private fun KudosTime(card: KudosCardUi, modifier: Modifier = Modifier) {
+    Text(
+        text = card.time,
+        modifier = modifier.fillMaxWidth(),
+        style = kudosText(10.sp, 11.109.sp, FontWeight.Medium, 0.231.sp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+    )
+}
+
+@Composable
+private fun KudosTitle(card: KudosCardUi, maxLines: Int, modifier: Modifier = Modifier) {
+    val title = card.title ?: return
+    Text(
+        text = title,
+        modifier = modifier.fillMaxWidth(),
+        style = kudosText(10.sp, 11.109.sp, FontWeight.Bold, 0.231.sp),
+        color = MaterialTheme.colorScheme.onPrimary,
+        textAlign = TextAlign.Center,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun KudosMessageBox(card: KudosCardUi, maxLines: Int, borderWidth: Dp) {
     val colors = MaterialTheme.colorScheme
-    Column(
-        modifier.fillMaxWidth().heightIn(min = 121.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+    val shape = RoundedCornerShape(5.554.dp)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 50.dp)
+            .background(colors.primary.copy(alpha = 0.4f), shape)
+            .border(borderWidth, colors.primary, shape)
+            .padding(4.dp),
     ) {
         Text(
-            text = card.time,
-            modifier = Modifier.fillMaxWidth(),
-            style = kudosText(10.sp, 11.109.sp, FontWeight.Medium, 0.231.sp),
-            color = colors.onSurfaceVariant,
-            maxLines = 1,
+            text = card.content,
+            style = kudosText(10.sp, 14.sp),
+            color = colors.onPrimary,
+            textAlign = TextAlign.Justify,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
         )
-        card.title?.let {
-            Text(
-                text = it,
-                modifier = Modifier.fillMaxWidth(),
-                style = kudosText(10.sp, 11.109.sp, FontWeight.Bold, 0.231.sp),
-                color = colors.onPrimary,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        val shape = RoundedCornerShape(5.554.dp)
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 50.dp)
-                .background(colors.primary.copy(alpha = 0.4f), shape)
-                .border(0.463.dp, colors.primary, shape)
-                .padding(4.dp),
-        ) {
-            Text(
-                text = card.content,
-                style = kudosText(10.sp, 14.sp),
-                color = colors.onPrimary,
-                textAlign = TextAlign.Justify,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (card.hashtags.isNotEmpty()) HashtagLine(card.hashtags, onHashtagTap)
     }
 }
 
 @Composable
-private fun HashtagLine(hashtags: List<KudosHashtagUi>, onTap: (String) -> Unit) {
+private fun HashtagLine(hashtags: List<KudosHashtagUi>, onTap: (String) -> Unit, maxLines: Int) {
     val color = MaterialTheme.colorScheme.tertiary
     val text = remember(hashtags, color) {
         buildAnnotatedString {
@@ -103,7 +143,7 @@ private fun HashtagLine(hashtags: List<KudosHashtagUi>, onTap: (String) -> Unit)
         modifier = Modifier.fillMaxWidth(),
         style = kudosText(10.sp, 11.109.sp, FontWeight.Normal, 0.231.sp),
         color = color,
-        maxLines = 2,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )
 }

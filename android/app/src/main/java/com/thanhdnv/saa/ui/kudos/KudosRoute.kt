@@ -43,6 +43,7 @@ private const val SPOTLIGHT_LAYOUT_SEED = 2025
  * @param showToast the shell's one toast; the text is resolved here, in the language at that moment.
  * @param onComingSoon "Sắp ra mắt" for every destination not built yet.
  * @param onViewAllKudos opens All Kudos (F005 A22): the shell shows [AllKudosRoute] instead of this route meanwhile.
+ * @param onOpenKudoDetail a card body or "Xem chi tiết" (A24, A27): the shell shows [KudoDetailRoute] meanwhile.
  */
 @Composable
 fun KudosRoute(
@@ -54,6 +55,7 @@ fun KudosRoute(
     showToast: (String) -> Unit,
     onComingSoon: () -> Unit,
     onViewAllKudos: () -> Unit,
+    onOpenKudoDetail: (kudosId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -63,6 +65,7 @@ fun KudosRoute(
     val currentShowToast by rememberUpdatedState(showToast)
     val currentComingSoon by rememberUpdatedState(onComingSoon)
     val currentViewAllKudos by rememberUpdatedState(onViewAllKudos)
+    val currentOpenKudoDetail by rememberUpdatedState(onOpenKudoDetail)
     val linkCopied by rememberUpdatedState(stringResource(R.string.kudos_link_copied_toast))
     val heartFailed by rememberUpdatedState(stringResource(R.string.kudos_heart_error_toast))
     val clipboard = LocalClipboard.current
@@ -79,6 +82,7 @@ fun KudosRoute(
             onSpotlightDoubleTap = transform::onDoubleTap,
             onComingSoon = { currentComingSoon() },
             onViewAllKudos = { currentViewAllKudos() },
+            onOpenKudoDetail = { kudosId -> currentOpenKudoDetail(kudosId) },
         )
     }
 

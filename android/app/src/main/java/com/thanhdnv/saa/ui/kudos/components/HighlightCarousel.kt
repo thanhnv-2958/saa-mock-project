@@ -91,6 +91,7 @@ internal fun HighlightCarousel(
                     onHeartTap = cardActions.onHeartTap,
                     onCopyLink = cardActions.onCopyLink,
                     onComingSoon = cardActions.onComingSoon,
+                    onOpenDetail = cardActions.onOpenDetail,
                 )
             }
             SideFade(forward = false, enabled = pagerState.currentPage > 0, sidePadding, Modifier.matchParentSize()) {
