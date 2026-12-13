@@ -17,6 +17,8 @@ import com.thanhdnv.saa.content.LocalizedText
 import com.thanhdnv.saa.kudos.FilterOptions
 import com.thanhdnv.saa.kudos.Hashtag
 import com.thanhdnv.saa.kudos.HeartWriteResult
+import com.thanhdnv.saa.kudos.KudoDetailData
+import com.thanhdnv.saa.kudos.KudoImage
 import com.thanhdnv.saa.kudos.KudosFilter
 import com.thanhdnv.saa.kudos.KudosHeartRepository
 import com.thanhdnv.saa.kudos.KudosPageCursor
@@ -32,7 +34,9 @@ import com.thanhdnv.saa.kudos.SpotlightReceiver
 import java.time.OffsetDateTime
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CompletableDeferred
 
 private val kudosTestTime: OffsetDateTime = OffsetDateTime.parse("2026-12-09T08:30:00+07:00")
 private val dedicated = Hashtag("hashtag-1", "Dedicated")
@@ -75,6 +79,16 @@ internal class ScriptedKudosRepository : KudosRepository {
 
     val calls = AtomicInteger()
 
+    val detailCalls = AtomicInteger()
+    val detailIds: MutableList<String> = CopyOnWriteArrayList()
+    val goneKudos: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    @Volatile var detailImages: Map<String, List<KudoImage>> = emptyMap()
+
+    @Volatile var failDetail = false
+
+    @Volatile var detailGate: CompletableDeferred<Unit>? = null
+
     val allKudosPages = ScriptedAllKudosPages()
 
     /** Kudos I hearted through a [ScriptedKudosHeartRepository] that writes here: read with my heart, one more. */
@@ -100,6 +114,20 @@ internal class ScriptedKudosRepository : KudosRepository {
     override suspend fun loadKudos(id: String) = counted(
         LoadResult.Success((shellTestKudos + allKudosPages.feed).firstOrNull { it.id == id }?.live()),
     )
+
+    /**
+     * The detail read: counted in [detailCalls] (never in [calls], which counts the tab's reads) with its id in
+     * [detailIds]; images from [detailImages] (none by default); failing while [failDetail], and [goneKudos] answer
+     * Success(null) like a deleted row. While [detailGate] is set the read waits for it.
+     */
+    override suspend fun loadKudoDetail(id: String): LoadResult<KudoDetailData?> {
+        detailCalls.incrementAndGet()
+        detailIds += id
+        detailGate?.await()
+        if (failDetail) return LoadResult.Failure
+        val record = (shellTestKudos + allKudosPages.feed).firstOrNull { it.id == id && id !in goneKudos }?.live()
+        return LoadResult.Success(record?.let { KudoDetailData(it, detailImages[id].orEmpty()) })
+    }
 
     override suspend fun loadSpotlight() = counted(spotlight)
 

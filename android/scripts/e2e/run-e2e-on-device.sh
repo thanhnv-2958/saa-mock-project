@@ -41,6 +41,7 @@ pinned_tests() {
     LanguageJourney) echo 2 ;;
     AwardsE2ETest) echo 3 ;;
     KudosE2ETest) echo 4 ;;
+    KudoDetailE2ETest) echo 2 ;; # F005 phase 08: Kudo detail from the tab and All Kudos, images, viewer, back
     ColdStartSessionJourney) echo 2 ;; # journey steps: a cold start with a stored session (C-1)
     *) die "no pinned test count for $1" ;;
   esac
@@ -48,14 +49,14 @@ pinned_tests() {
 E2E_TEST_DIR="$ANDROID_DIR/app/src/androidTest/java/com/thanhdnv/saa/e2e"
 verify_pins() {
   local cls file found
-  for cls in SignInE2ETest LogoutE2ETest HomeContentE2ETest AwardsE2ETest KudosE2ETest OfflineColdStartJourney RevokedSessionJourney LanguageJourney ColdStartSessionJourney; do
+  for cls in SignInE2ETest LogoutE2ETest HomeContentE2ETest AwardsE2ETest KudosE2ETest KudoDetailE2ETest OfflineColdStartJourney RevokedSessionJourney LanguageJourney ColdStartSessionJourney; do
     file="$E2E_TEST_DIR/$cls.kt"
     case "$cls" in *Journey) found="$(grep -c '@E2EJourneyStep' "$file" || true)" ;; *) found="$(grep -c '^    @Test' "$file" || true)" ;; esac
     [ "$found" = "$(pinned_tests "$cls")" ] || die "$cls has $found tests in source, pinned $(pinned_tests "$cls"): update the pin"
   done
 }
 ok_line() { if [ "$1" = 1 ]; then echo "OK (1 test)"; else echo "OK ($1 tests)"; fi; }
-ONE_PROCESS_TESTS=$(( $(pinned_tests SignInE2ETest) + $(pinned_tests LogoutE2ETest) + $(pinned_tests HomeContentE2ETest) + $(pinned_tests AwardsE2ETest) + $(pinned_tests KudosE2ETest) ))
+ONE_PROCESS_TESTS=$(( $(pinned_tests SignInE2ETest) + $(pinned_tests LogoutE2ETest) + $(pinned_tests HomeContentE2ETest) + $(pinned_tests AwardsE2ETest) + $(pinned_tests KudosE2ETest) + $(pinned_tests KudoDetailE2ETest) ))
 
 log() { printf '[e2e %s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 die() { log "ABORT: $*"; exit 2; }
@@ -228,7 +229,7 @@ case "$ONLY" in
   LanguageJourney) journey_j3 ;;
   ColdStartSessionJourney) journey_j4 ;;
   *#*) step "${ONLY%%#*}" "${ONLY#*#}" ;;
-  SignInE2ETest|LogoutE2ETest|HomeContentE2ETest|AwardsE2ETest|KudosE2ETest)
+  SignInE2ETest|LogoutE2ETest|HomeContentE2ETest|AwardsE2ETest|KudosE2ETest|KudoDetailE2ETest)
     adbs shell am force-stop "$APP_ID"; instrument "$ONLY" "$(pinned_tests "$ONLY")" -e class "$E2E_PKG.$ONLY" ;;
   *) die "--only $ONLY is not a known E2E class, Class#method or journey" ;;
 esac

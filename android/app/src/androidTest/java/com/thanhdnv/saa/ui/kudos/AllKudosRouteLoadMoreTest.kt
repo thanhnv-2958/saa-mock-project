@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.SemanticsMatcher
@@ -64,8 +65,9 @@ class AllKudosRouteLoadMoreTest {
                 SaaTheme {
                     val toast = rememberShellToast()
                     Box(Modifier.fillMaxSize()) {
-                        AllKudosRoute(viewModel, errorPopupAllowed = true, showToast = toast::show, onComingSoon = {},
-                            onBack = {}, modifier = Modifier.fillMaxSize())
+                        AllKudosRoute(viewModel, rememberLazyListState(), errorPopupAllowed = true,
+                            showToast = toast::show, onComingSoon = {}, onOpenKudoDetail = {}, onBack = {},
+                            modifier = Modifier.fillMaxSize())
                         toast.Host(Modifier.align(Alignment.BottomCenter))
                     }
                 }
