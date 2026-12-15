@@ -128,9 +128,11 @@ select results_eq(
   $$ select policyname::text collate "default", cmd::text collate "default", roles::text collate "default"
        from pg_policies
       where schemaname = 'storage' and tablename = 'objects'
-        and (policyname like 'kudos_images%' or concat(qual, with_check) like '%kudos-images%') $$,
-  $$ values ('kudos_images_objects_select_authenticated', 'SELECT', '{authenticated}') $$,
-  'storage.objects: one policy for kudos-images, SELECT for authenticated (no write policy)');
+        and (policyname like 'kudos_images%' or concat(qual, with_check) like '%kudos-images%')
+      order by policyname collate "C" $$,
+  $$ values ('kudos_images_objects_insert_own_kudos', 'INSERT', '{authenticated}'),
+            ('kudos_images_objects_select_authenticated', 'SELECT', '{authenticated}') $$,
+  'storage.objects: kudos-images has the SELECT policy and the F007 own-Kudos INSERT policy, no UPDATE or DELETE policy');
 
 -- Fixture (owner): one object in kudos-images and one in another private bucket. The bucket insert is a no-op once the
 -- migration created kudos-images; it only lets the policy checks below fail as assertions on a database without it.
