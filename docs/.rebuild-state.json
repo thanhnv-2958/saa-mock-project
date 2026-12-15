@@ -1,7 +1,7 @@
 {
   "primary_lang": "vi",
   "last_rebuild_sha": "",
-  "last_feature_spec_run_sha": "3554a4e2ebc53f285847a063fe5a7d6e72fb3ffd",
+  "last_feature_spec_run_sha": "0fa805d292bf8368516b809b0fb0e21be81c9a7d",
   "fcode_index_sha": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "doc_shas": {},
   "screen_spec_shas": {
@@ -9,8 +9,10 @@
     "SCR002": "629036f0afa87714332334b0d1ee810cc6a831b77dd10f917c50bd49e5977ef4",
     "SCR003": "ced0133926520a3dc9b06124bc989fd9e1c1cde461b3ca2153717a5649f76621",
     "SCR004": "10d3bfa3cfcc8411f1c73ca7368a43422f5d21eba3067e63910358e0ac393e60",
-    "SCR005": "f3bfff131ebb77b0e3c6ac3dda519c868675f57beb952bc3ef452322dcb7690d",
+    "SCR005": "1957680f008247778682abc0f693b21f8acc660932cac6c04efda75871109be8",
     "SCR006": "73dfe2fd092a0ec8040fd5aaa28d50c15e0e7ca688824393cb9c92c3004d1e98",
-    "SCR007": "fae5c1e81504b7cf981a1c0fb75c7204af94e0676f7897720418209a95af9583"
+    "SCR007": "915338fa3ef96e9fe9727666ae1f439a9fa14008d41246760ab3bf24a1e29f74",
+    "SCR008": "d0bff093ecfc51eea551f654eecb009f01d3145213116adcfdc0dfdd6ea9d5e5",
+    "SCR009": "8da73652cb252ce7b27fe096c769be24a26aa7cd1c9da8bf816833677b6f74b2"
   }
 }

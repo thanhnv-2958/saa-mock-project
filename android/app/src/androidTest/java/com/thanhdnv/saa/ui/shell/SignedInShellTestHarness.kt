@@ -33,6 +33,7 @@ import com.thanhdnv.saa.event.EventRecord
 import com.thanhdnv.saa.event.EventRepository
 import com.thanhdnv.saa.home.HomeViewModel
 import com.thanhdnv.saa.kudos.KudosViewModel
+import com.thanhdnv.saa.kudos.write.WriteKudoViewModel
 import com.thanhdnv.saa.language.AppLanguage
 import com.thanhdnv.saa.language.ProvideAppLocale
 import com.thanhdnv.saa.ui.navigation.AppRoot
@@ -49,8 +50,8 @@ internal typealias ActivityComposeRule =
 /**
  * The real root and signed-in shell in an Activity window, wired as MainActivity wires them, over fake repositories:
  * the session ([auth]), Home's event ([events]) and awards ([awards]), the Awards tab's own awards ([awardsScreen]) and
- * the Kudos tab's reads ([kudos]) and heart writes ([kudosHearts]). While [eventGate] or [awardsScreenGate] is set,
- * those reads stay in flight until it completes. [language] is the app locale, written by the header's selector.
+ * the Kudos tab's reads ([kudos]), heart writes ([kudosHearts]) and the Write Kudo form's backend ([kudosCompose]).
+ * While [eventGate] or [awardsScreenGate] is set, those reads stay in flight until it completes. [language] is the app locale, written by the header's selector.
  * [restoration], set before [launch], re-creates the content from its saved state as a rotation does (ViewModels stay).
  */
 internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
@@ -61,6 +62,7 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
     val awardsScreen = ScriptedAwardRepository()
     val kudos = ScriptedKudosRepository()
     val kudosHearts = ScriptedKudosHeartRepository(server = kudos)
+    val kudosCompose = FakeKudosComposeRepository()
 
     @Volatile var eventGate: CompletableDeferred<Unit>? = null
     @Volatile var awardsScreenGate: CompletableDeferred<Unit>? = null
@@ -76,6 +78,7 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
         val homeViewModel = HomeViewModel(auth, gatedEvents, awards)
         val awardsViewModel = AwardsViewModel(auth, gatedAwardsScreen)
         val kudosViewModel = KudosViewModel(auth, kudos, kudosHearts)
+        val writeKudoViewModel = WriteKudoViewModel(auth, kudosCompose)
         val content = @Composable {
             ProvideAppLocale(this.language) {
                 SaaTheme {
@@ -95,6 +98,7 @@ internal class SignedInShellTestHarness(val compose: ActivityComposeRule) {
                                 homeViewModel = homeViewModel,
                                 awardsViewModel = awardsViewModel,
                                 kudosViewModel = kudosViewModel,
+                                writeKudoViewModel = writeKudoViewModel,
                             )
                         },
                     )

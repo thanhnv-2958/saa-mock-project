@@ -8,7 +8,7 @@ created: 2026-12-01
 
 **Project**: SAA Mock Project — ứng dụng Android (Kotlin + Jetpack Compose, package `com.thanhdnv.saa`) cùng backend Supabase chạy local
 **Generated**: 2026-12-02
-**Analysis Scope**: Màn Login (MoMorph [iOS] Login 8HGlvYGJWq, 375×812), màn Home SAA 2025 (MoMorph [iOS] Home OuH1BUTYT0, 375×1942) và màn Profile tạm; nguồn là `clarifications.md`, specs MoMorph và `.intent-enum.json` của plan login-screen (2026-12-01) và plan home-screen (2026-12-02). Màn Awards (MoMorph [iOS] Award_MVP b2BuS8HYIt) thuộc plan awards-screen (2026-12-03). Cả bốn màn và bốn feature đã có code trên nhánh `feat/home-awards` (đối chiếu 2026-12-04). Màn Kudos (MoMorph [iOS] Sun*Kudos fO0Kt19sZZ, SCR005_Kudos) và hai feature mới F005_KudosBoard, F006_KudosHeart thuộc plan kudos-screen (2026-12-09), đăng ký lúc promote trước khi có code (nhánh `feat/home-kudos`); F001–F004 cập nhật delta cùng plan.
+**Analysis Scope**: Màn Login (MoMorph [iOS] Login 8HGlvYGJWq, 375×812), màn Home SAA 2025 (MoMorph [iOS] Home OuH1BUTYT0, 375×1942) và màn Profile tạm; nguồn là `clarifications.md`, specs MoMorph và `.intent-enum.json` của plan login-screen (2026-12-01) và plan home-screen (2026-12-02). Màn Awards (MoMorph [iOS] Award_MVP b2BuS8HYIt) thuộc plan awards-screen (2026-12-03). Cả bốn màn và bốn feature đã có code trên nhánh `feat/home-awards` (đối chiếu 2026-12-04). Màn Kudos (MoMorph [iOS] Sun*Kudos fO0Kt19sZZ, SCR005_Kudos) và hai feature mới F005_KudosBoard, F006_KudosHeart thuộc plan kudos-screen (2026-12-09), đăng ký lúc promote trước khi có code (nhánh `feat/home-kudos`); F001–F004 cập nhật delta cùng plan. Màn Viết Kudo (MoMorph PV7jBVZU1N, SCR008_WriteKudo) và màn Tiêu chuẩn cộng đồng (MoMorph xms7csmDhD, SCR009_CommunityStandards) cùng feature mới F007_KudosCompose thuộc plan write-kudo-screen (2026-12-13), đăng ký lúc promote trước khi có code (nhánh `feat/home-write-kudo`).
 
 **Code Format**: All codes MUST follow `F###_NameSlug` format (e.g., F001_Auth, F002_UserProfile)
 **Screen Code Format**: All screen codes MUST follow `SCR###_NameSlug` format (e.g., SCR001_LoginForm)
@@ -43,6 +43,7 @@ created: 2026-12-01
 | F006_KudosHeart | Kudos Heart | mixed | Kotlin, SQL | android/, backend/ | P0 |
 | F002_DisplayLanguage | Display Language Selection | ui | Kotlin | android/ | P1 |
 | F004_AwardCatalog | Award Catalog | mixed | Kotlin, SQL | android/, backend/ | P1 |
+| F007_KudosCompose | Kudos Compose | mixed | Kotlin, SQL | android/, backend/ | P1 |
 
 ## Feature Details
 
@@ -193,7 +194,7 @@ created: 2026-12-01
 
 **Type**: mixed
 **Description**: Feature mới, mang phần lớn công việc của plan. Mục đích nghiệp vụ duy nhất: Sunner đã đăng nhập nắm tình hình ghi nhận đồng nghiệp ("Sun* Kudos") ở một màn, thu hẹp theo hashtag hoặc phòng ban người nhận, và chép link một Kudos để chia sẻ. Thiết kế dùng iOS Sun*Kudos fO0Kt19sZZ; hành vi lấy từ spec web MaZUn5xHXZ ở chỗ spec iOS trống. Dữ liệu thật từ Supabase cho mọi khối. Các khả năng (CAP) dự kiến:
-- **Khung màn và tải dữ liệu**: tiêu đề "Sun* Annual Awards 2025 / Sun* Kudos" dùng lại `HomeSectionHeader`, header ghim (`PinnedHeaderScreen`) và thanh tab dưới của vỏ; không có nút nổi trên màn này (ô "Hôm nay, bạn muốn gửi kudos đến ai?" thay vai trò cây bút, bấm thì hiện "Sắp ra mắt"). Tải lần đầu khi mở tab trong phiên, spinner khi tải; lỗi thì popup Đóng/Thử lại dùng chung kiểu Home/Awards, sau Đóng hiện gợi ý "Kéo xuống để tải lại"; kéo để làm mới; rỗng thì "Hiện tại chưa có Kudos nào."; đăng xuất thì xoá. Bốn khối (Highlight, Spotlight, chỉ số cá nhân + quà, All Kudos) tải độc lập, khối lỗi báo lỗi trong vùng của mình và cùng góp vào một popup chung. Các lối vào từ Home/Awards chỉ cần mở tab, cuộn lên đầu.
+- **Khung màn và tải dữ liệu**: tiêu đề "Sun* Annual Awards 2025 / Sun* Kudos" dùng lại `HomeSectionHeader`, header ghim (`PinnedHeaderScreen`) và thanh tab dưới của vỏ; không có nút nổi trên màn này (ô "Hôm nay, bạn muốn gửi kudos đến ai?" thay vai trò cây bút, bấm thì mở màn Viết Kudo của F007_KudosCompose). Tải lần đầu khi mở tab trong phiên, spinner khi tải; lỗi thì popup Đóng/Thử lại dùng chung kiểu Home/Awards, sau Đóng hiện gợi ý "Kéo xuống để tải lại"; kéo để làm mới; rỗng thì "Hiện tại chưa có Kudos nào."; đăng xuất thì xoá. Bốn khối (Highlight, Spotlight, chỉ số cá nhân + quà, All Kudos) tải độc lập, khối lỗi báo lỗi trong vùng của mình và cùng góp vào một popup chung. Các lối vào từ Home/Awards chỉ cần mở tab, cuộn lên đầu.
 - **Highlight Kudos (top 5)**: carousel ngang, thẻ giữa nổi bật, chỉ báo trang "n/5", nút trước/sau (vô hiệu ở hai đầu). Xếp hạng theo số người đã thả tim (số hiện trên thẻ, không tính trọng số); hoà thì Kudos mới hơn trước, rồi theo id. Thẻ hiện người gửi, người nhận (kèm số sao theo số Kudos nhận được: từ 10/20/50 là 1/2/3 sao), thời gian, nội dung, hashtag, số tim, nút Copy Link; bấm người gửi/người nhận/thẻ → "Sắp ra mắt".
 - **Spotlight board**: tổng số Kudos và tên người nhận lấy từ DB, bày trong khung theo bố cục cố định (tính từ id để ổn định giữa các lần tải); kéo để pan, chụm để thu phóng, nhấn đúp để đặt lại; dòng "08:30PM X đã nhận được một Kudos mới" lấy từ Kudos mới nhất; ô tìm kiếm Sunner → "Sắp ra mắt". Không bị bộ lọc tác động.
 - **Chỉ số cá nhân và danh sách quà**: số Kudos nhận, số Kudos gửi, số tim nhận được (tổng trọng số trên các Kudos mình gửi, lấy từ bảng của F006), số Secret Box đã mở/chưa mở; danh sách "10 SUNNER NHẬN QUÀ MỚI NHẤT" lấy từ khung nhìn `kudos_recent_gifts` (dữ liệu `secret_boxes` seed, chỉ đọc; chưa có hộp nào mở thì hiện "Chưa có dữ liệu"); huy hiệu "x2" ở khối thống kê theo cờ `is_special_day` do máy chủ tính. Tài khoản đăng nhập khớp một `sunners` theo email phía server; không khớp thì các chỉ số cá nhân bằng 0. "Mở quà" → "Sắp ra mắt".
@@ -260,10 +261,40 @@ Dữ liệu (migration `20261209093416_*` và `20261209201000_*`): bảng mới 
 
 ---
 
+### F007_KudosCompose: Kudos Compose
+
+**Type**: mixed
+**Description**: Feature (plan 261213-1058-write-kudo-screen, nhánh `feat/home-write-kudo`; đã có mã, đối chiếu 2026-12-14; đăng ký lúc promote trước khi có code). Mục đích nghiệp vụ duy nhất: Sunner đã đăng nhập soạn và gửi một Kudos cho đồng nghiệp, với luật gửi do máy chủ bảo đảm. Luồng: bấm ô "Hôm nay, bạn muốn gửi kudos đến ai?" của tab Kudos (thay "Sắp ra mắt") → màn Viết Kudo mở với form trống → chọn người nhận (danh sách Sunner khác, không email), nhập danh hiệu (thành tiêu đề Kudos) và nội dung văn bản thuần, chọn 1 đến 5 hashtag có sẵn, đính 0 đến 5 ảnh, tuỳ chọn gửi ẩn danh kèm nickname → "Gửi đi" chỉ bật khi form hợp lệ → app gọi hàm SQL `send_kudos` (SECURITY DEFINER; người gửi suy ra từ JWT, app không gửi; mã Kudos do app sinh một lần cho mỗi form nên gửi lại không tạo trùng; tạo Kudos và liên kết hashtag trong một giao dịch) → nén từng ảnh thành JPEG, tải lên bucket riêng tư `kudos-images` rồi gọi hàm ghi `kudos_images` → về tab Kudos, toast, tải lại các khối. Lỗi thì giữ form để gửi lại; lúc đang gửi, "Huỷ" vô hiệu và Back hệ thống không làm gì; Huỷ hoặc back bỏ form ngay, không hộp thoại xác nhận. Nút "Tiêu chuẩn cộng đồng" trên thanh công cụ mở một màn tĩnh chỉ có chữ (VN/EN/JA, không gọi mạng); back về form còn nguyên. Ngoài phạm vi: định dạng chữ (nút chỉ báo "Sắp ra mắt"), gợi ý "@ + tên", sửa hoặc xoá Kudos, tạo hashtag mới, lưu nháp, áp quy tắc spam khi gửi; thẻ, All Kudos và chi tiết Kudos vẫn thuộc F005. Đây là đường ghi nội dung Kudos đầu tiên và đường ghi Storage đầu tiên của app: cần cập nhật `docs/system/permissions.md` và `architecture.md` (đã promote cùng plan), chạy đầy đủ pgTAP và các bộ test theo danh sách an toàn trọng yếu, và cần người duyệt như các thay đổi auth/migration ở plan trước. Quy tắc kiểm thử: UI hai màn theo `visual-contract`; trạng thái form, kiểm tra, gửi (SM-005) RED-first bằng unit test; SQL, RLS và chính sách Storage bằng pgTAP.
+
+**Workspace**: android/ (hai màn Compose, trạng thái form và kiểm tra, repository ghi Kudos và ảnh, nén JPEG, mô-đun Storage của supabase-kt, cờ màn con ở vỏ), backend/ (migration: hàm `send_kudos`, hàm ghi `kudos_images`, khung nhìn người nhận, chính sách INSERT của bucket `kudos-images`, ràng buộc độ dài `title` và `content`, test pgTAP)
+**Languages**: Kotlin, SQL
+**Components**: TBD (draft)
+
+**Related Screens**:
+- SCR008_WriteKudo: Write Kudo (Figma [iOS] Sun*Kudos_Gửi lời chúc Kudos 6885:9883; MoMorph PV7jBVZU1N). F007 sở hữu nội dung màn; cờ màn con, back, tab dưới, toast chung và hộp thoại phiên hết hạn thuộc vỏ F001; ô gửi Kudos ở lối vào thuộc F005
+- SCR009_CommunityStandards: Community Standards (Figma [iOS] Sun*Kudos_Tiêu chuẩn cộng đồng 6885:10806; MoMorph xms7csmDhD). Màn tĩnh, F007 sở hữu nội dung; màn con, back và tab thuộc vỏ F001
+
+**Related User Stories**:
+- TBD (draft) — ý định: mở màn Viết Kudo từ tab Kudos; chọn người nhận và hashtag; nhập form và thấy lỗi kiểm tra; gửi Kudos công khai hoặc ẩn danh; đính tối đa 5 ảnh; huỷ để bỏ form; xem Tiêu chuẩn cộng đồng rồi quay lại form còn nguyên
+
+**Related APIs/Routes**:
+- TBD (draft) — Supabase PostgREST đọc khung nhìn người nhận và bảng `hashtags`; RPC `send_kudos` và hàm ghi `kudos_images`; Storage `POST` ảnh vào `kudos-images/<kudos_id>/<position>.jpg` (tên hàm và khung nhìn đã chốt theo migration `20261214015313_*`: `send_kudos`, `record_kudos_images`, `kudos_recipient_options`; chưa gán mã ROUTE###)
+
+**Related Data Models**:
+- TBD (draft) — ghi vào `kudos`, `kudos_hashtags`, `kudos_images` (bảng của F005, không thêm bảng mới); khung nhìn người nhận mới; ràng buộc độ dài mới ở `kudos`; chưa gán mã MODEL###
+
+**Related Background Logic**:
+- Không có
+
+**Related Permissions**:
+- TBD (draft) — hàm ghi chỉ cho `authenticated` (anon không có EXECUTE), người gửi do máy chủ suy ra, khung nhìn người nhận không có `email`, chính sách INSERT của bucket `kudos-images` chỉ vào thư mục của Kudos do mình gửi; chưa gán mã PERM###
+
+---
+
 ## Summary
 
-- **Total Features**: 6
-- **Total Screens**: 5
+- **Total Features**: 7
+- **Total Screens**: 9
 - **Total User Stories**: TBD (draft)
 - **Total Routes**: TBD (draft)
 - **Total Data Models**: TBD (draft)

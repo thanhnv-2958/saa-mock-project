@@ -111,6 +111,24 @@
         "bl": [],
         "perms": []
       }
+    },
+    {
+      "fcode": "F007",
+      "name": "Kudos Compose",
+      "slug": "F007_KudosCompose",
+      "priority": "P1",
+      "type": "mixed",
+      "related": {
+        "screens": [
+          "SCR008",
+          "SCR009"
+        ],
+        "user_stories": [],
+        "routes": [],
+        "models": [],
+        "bl": [],
+        "perms": []
+      }
     }
   ]
 }

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR008_WriteKudo, EN. Key names mirror values/strings_write_kudo.xml (frozen: plans/261213-1058-write-kudo-screen/integration-contract.md
+     section 2); texts are the EN column of docs/screens/SCR008_WriteKudo/spec.md section 3. Every string here is an agent draft:
+     pending native review (D015). "New Kudo" (write_kudo_title), "Hashtag" and "Image" stay English in every language. -->
+<resources>
+    <string name="write_kudo_card_title">Send thanks and recognition to your teammates</string>
+
+    <string name="write_kudo_recipient_label">Recipient</string>
+    <string name="write_kudo_recipient_placeholder">Choose a recipient</string>
+    <string name="write_kudo_recipient_empty">No Sunner found.</string>
+
+    <string name="write_kudo_award_label">Title</string>
+    <string name="write_kudo_award_placeholder">Give a title to…</string>
+    <string name="write_kudo_award_hint">Example: The person who motivates me.\nThe title will be shown as the headline of your Kudos.</string>
+
+    <string name="write_kudo_content_placeholder">Write your thanks and recognition to your teammate here!</string>
+    <string name="write_kudo_mention_hint">You can type “@ + name” to mention another colleague</string>
+    <string name="write_kudo_community_standards">Community Standards</string>
+
+    <!-- Same text as VN on purpose -->
+    <string name="write_kudo_hashtag_label">Hashtag</string>
+    <string name="write_kudo_hashtag_add">Hashtag (Max 5)</string>
+    <!-- Same text as VN on purpose -->
+    <string name="write_kudo_image_label">Image</string>
+    <string name="write_kudo_image_add">Image (Max 5)</string>
+
+    <string name="write_kudo_anonymous_label">Send thanks and recognition anonymously</string>
+    <string name="write_kudo_nickname_label">Anonymous nickname</string>
+
+    <string name="write_kudo_cancel">Cancel</string>
+    <string name="write_kudo_send">Send</string>
+
+    <string name="write_kudo_error_recipient">Please choose a recipient.</string>
+    <string name="write_kudo_error_award">Please enter a title.</string>
+    <string name="write_kudo_error_content">Please enter your message.</string>
+    <string name="write_kudo_error_hashtag">Please choose at least 1 hashtag.</string>
+    <string name="write_kudo_error_nickname">Please enter an anonymous nickname.</string>
+    <string name="write_kudo_error_award_too_long">The title can be up to 100 characters.</string>
+    <string name="write_kudo_error_content_too_long">The message can be up to 1000 characters.</string>
+    <string name="write_kudo_error_nickname_too_long">The nickname can be up to 50 characters.</string>
+
+    <!-- %1$d = number of images that failed -->
+    <string name="write_kudo_sent">Kudos sent!</string>
+    <string name="write_kudo_send_failed">Couldn\'t send your Kudos. Please try again.</string>
+    <plurals name="write_kudo_images_failed">
+        <item quantity="one">Kudos sent, but %1$d image couldn\'t be uploaded.</item>
+        <item quantity="other">Kudos sent, but %1$d images couldn\'t be uploaded.</item>
+    </plurals>
+
+    <!-- %1$s = hashtag name without "#", %1$d (image) = 1-based position -->
+    <string name="a11y_write_kudo_remove_hashtag">Remove hashtag %1$s</string>
+    <string name="a11y_write_kudo_remove_image">Remove image %1$d</string>
+    <string name="a11y_write_kudo_format_bold">Bold</string>
+    <string name="a11y_write_kudo_format_italic">Italic</string>
+    <string name="a11y_write_kudo_format_strike">Strikethrough</string>
+    <string name="a11y_write_kudo_format_numbered">Numbered list</string>
+    <string name="a11y_write_kudo_format_link">Link</string>
+    <string name="a11y_write_kudo_format_quote">Quote</string>
+</resources>

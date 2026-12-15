@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Write Kudo icon, Figma node 6885:9930 (16x16), exported as SVG from Figma. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <path
+        android:fillColor="#00101A"
+        android:pathData="M8.66659 4V9.33333H9.91992L8.58659 12H12.4133L13.9999 8.82667V4M9.99992 5.33333H12.6666V8.50667L11.5866 10.6667H10.7466L12.0799 8H9.99992M1.99992 4V9.33333H3.25326L1.91992 12H5.74659L7.33325 8.82667V4M3.33326 5.33333H5.99992V8.50667L4.91992 10.6667H4.07992L5.41325 8H3.33326V5.33333Z" />
+</vector>

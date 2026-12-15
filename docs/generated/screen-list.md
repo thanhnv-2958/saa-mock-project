@@ -21,6 +21,8 @@
 | SCR005_Kudos | Kudos | composite | TBD (draft) | TBD (draft) |
 | SCR006_AllKudos | All Kudos | composite | TBD (draft) | TBD (draft) |
 | SCR007_KudoDetail | Kudo detail | composite | TBD (draft) | TBD (draft) |
+| SCR008_WriteKudo | Write Kudo | composite | TBD (draft) | TBD (draft) |
+| SCR009_CommunityStandards | Community Standards | atomic | TBD (draft) | TBD (draft) |
 
 ---
 
@@ -116,7 +118,7 @@
 
 **Feature:** F005 — Kudos Board (khung màn); F002 — Display Language Selection (vùng REG001); F006 — Kudos Heart (vùng REG002)
 **Route:** tab Kudos của vỏ đã đăng nhập (không có nav route riêng; mở bằng tab Kudos, nút nổi "S", ABOUT KUDOS hoặc "Chi tiết" của khối Kudos ở Home, "Chi tiết" của khối Kudos ở Awards)
-**Description:** Sun* Kudos (MoMorph [iOS] Sun*Kudos fO0Kt19sZZ, dropdown lọc V5GRjAdJyb): header ghim (logo SAA, ô chọn ngôn ngữ, tìm kiếm, chuông), banner và ô gửi Kudos ("Sắp ra mắt"), Highlight Kudos top 5 (carousel, nút lọc Hashtag / Phòng ban), Spotlight board (kéo, chụm thu phóng, nhấn đúp đặt lại), chỉ số cá nhân và 10 Sunner nhận quà mới nhất, 3 Kudos mới nhất kèm "View all Kudos", Copy Link kèm toast, nút tim trên thẻ, thanh tab dưới với tab Kudos đang chọn. Năm khối tải riêng từ các khung nhìn Supabase chỉ đọc lần đầu mở tab trong phiên.
+**Description:** Sun* Kudos (MoMorph [iOS] Sun*Kudos fO0Kt19sZZ, dropdown lọc V5GRjAdJyb): header ghim (logo SAA, ô chọn ngôn ngữ, tìm kiếm, chuông), banner và ô gửi Kudos (mở màn Viết Kudo, SCR008_WriteKudo), Highlight Kudos top 5 (carousel, nút lọc Hashtag / Phòng ban), Spotlight board (kéo, chụm thu phóng, nhấn đúp đặt lại), chỉ số cá nhân và 10 Sunner nhận quà mới nhất, 3 Kudos mới nhất kèm "View all Kudos", Copy Link kèm toast, nút tim trên thẻ, thanh tab dưới với tab Kudos đang chọn. Năm khối tải riêng từ các khung nhìn Supabase chỉ đọc lần đầu mở tab trong phiên.
 **States:** loading, empty, empty-gifts, error, error-dismissed, refreshing, refresh-failed, success (copy link toast), session-rejected, zoomed
 **Type**: composite
 
@@ -147,3 +149,17 @@
 **Route:** màn con của tab Kudos trong vỏ đã đăng nhập (không có nav route riêng; mở bằng "Xem chi tiết" hoặc bấm thân thẻ ở Highlight, khối ALL KUDOS của SCR005_Kudos và màn SCR006_AllKudos)
 **Description:** Chi tiết Kudo (Figma [iOS] Sun*Kudos_View kudo 6885:10128 và biến thể ẩn danh 6885:10194; MoMorph IzYIL5Q1mp): thanh trên (nút back + "Kudo"), một thẻ đầy đủ trên nền key-visual: người gửi (hoặc người gửi ẩn danh với biệt danh) → người nhận, thời gian, tiêu đề, toàn bộ nội dung, dải 0..5 ảnh từ Storage riêng tư (bấm mở trình xem toàn màn hình, vuốt ngang chuyển ảnh), mọi hashtag, tim dùng chung kho tim của tab Kudos, Copy Link; không có nút "Xem chi tiết"; thanh tab dưới giữ tab Kudos. Mỗi lần mở tải lại theo id; back hoặc Back hệ thống về màn đã mở nó ở vị trí cuộn cũ.
 **States:** loading, success, refreshing, refresh-failed, error-popup, error-dismissed, not-found, session-rejected, image-viewer
+
+## SCR008_WriteKudo
+
+**Feature:** F007 — Kudos Compose (nội dung màn); F001 — Sunner Authentication (màn con trong vỏ, back, tab, toast chung và hộp thoại phiên hết hạn); F005 — Kudos Board (ô gửi Kudos ở lối vào)
+**Route:** màn con của tab Kudos trong vỏ đã đăng nhập (không có nav route riêng; mở bằng ô "Hôm nay, bạn muốn gửi kudos đến ai?" của SCR005_Kudos)
+**Description:** Viết Kudo (Figma [iOS] Sun*Kudos_Gửi lời chúc Kudos 6885:9883; MoMorph PV7jBVZU1N): thanh trên (nút back + "New Kudo"), thẻ form gồm Người nhận (bảng chọn từ danh sách Sunner khác, không email), Danh hiệu, thanh công cụ định dạng (nút chỉ báo "Sắp ra mắt") và nội dung, Hashtag (1 đến 5), Image (0 đến 5 ảnh từ Photo Picker, nén JPEG), hộp ẩn danh kèm Nickname, hai nút Huỷ và Gửi đi (bật khi form hợp lệ); thanh tab dưới giữ tab Kudos. Mỗi lần mở bắt đầu với form trống; gửi xong về tab Kudos kèm toast và tải lại các khối; Huỷ, back hoặc Back hệ thống bỏ form và về tab Kudos; nút "Tiêu chuẩn cộng đồng" mở SCR009_CommunityStandards.
+**States:** empty, loading (người nhận), loading (hashtag), error (tải người nhận hoặc hashtag), invalid, saving, error (gửi), success, session-rejected
+
+## SCR009_CommunityStandards
+
+**Feature:** F007 — Kudos Compose (nội dung màn); F001 — Sunner Authentication (màn con trong vỏ, back, tab và hộp thoại phiên hết hạn); F002 — Display Language Selection (chuỗi VN/EN/JA)
+**Route:** màn con của tab Kudos trong vỏ đã đăng nhập (không có nav route riêng; mở bằng nút chữ "Tiêu chuẩn cộng đồng" trên thanh công cụ của SCR008_WriteKudo, chồng lên màn đó)
+**Description:** Tiêu chuẩn cộng đồng (Figma [iOS] Sun*Kudos_Tiêu chuẩn cộng đồng 6885:10806; MoMorph xms7csmDhD): màn tĩnh chỉ có chữ, không gọi mạng; thanh trên (nút back + "Tiêu chuẩn chung"), logo "ROOT FURTHER", mục Tiêu chuẩn cộng đồng (giới thiệu, cảnh báo Spam, 10 tiêu chí), mục Tiêu chuẩn bảo mật (cam kết, hai ý, dòng liên hệ hỗ trợ); thanh tab dưới giữ tab Kudos. Back hoặc Back hệ thống về SCR008_WriteKudo còn nguyên dữ liệu đã nhập.
+**States:** none (màn tĩnh, không có thao tác bất đồng bộ)

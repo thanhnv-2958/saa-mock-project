@@ -26,7 +26,7 @@ fun KudosBody(
     Column(modifier.fillMaxWidth()) {
         KudosBanner()
         Spacer(Modifier.height(36.dp))
-        KudosSendField(actions.onComingSoon)
+        KudosSendField(actions.onOpenWriteKudo)
         Spacer(Modifier.height(36.dp))
         KudosHighlightBlock(ui.highlight, ui.filters, actions)
         Spacer(Modifier.height(28.dp))

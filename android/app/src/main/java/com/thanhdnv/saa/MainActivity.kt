@@ -17,6 +17,7 @@ import com.thanhdnv.saa.auth.LoginViewModel
 import com.thanhdnv.saa.awards.AwardsViewModel
 import com.thanhdnv.saa.home.HomeViewModel
 import com.thanhdnv.saa.kudos.KudosViewModel
+import com.thanhdnv.saa.kudos.write.WriteKudoViewModel
 import com.thanhdnv.saa.language.LanguageViewModel
 import com.thanhdnv.saa.language.ProvideAppLocale
 import com.thanhdnv.saa.ui.navigation.AppRoot
@@ -75,6 +76,7 @@ class MainActivity : ComponentActivity() {
                                         homeViewModel = viewModel(factory = HomeViewModel.Factory),
                                         awardsViewModel = viewModel(factory = AwardsViewModel.Factory),
                                         kudosViewModel = viewModel(factory = KudosViewModel.Factory),
+                                        writeKudoViewModel = viewModel(factory = WriteKudoViewModel.Factory),
                                     )
                                 },
                             )
