@@ -46,7 +46,8 @@ import org.junit.runner.RunWith
 /**
  * The shell's entry points (F003 A4/A9, F004 A12) and its per-session scroll holder (F001 A6). The FAB "S", ABOUT KUDOS
  * and the Kudos "Chi tiết" on Home and on Awards call the shell's one open-Kudos action once, never the toast directly
- * (where it lands: SignedInShellKudosTabTest). Every destination not built yet shows "Sắp ra mắt" and stays on Home.
+ * (where it lands: SignedInShellKudosTabTest); the FAB pen calls the open-Write-Kudo action once (SignedInShellWriteKudoFromHomeTest).
+ * Every destination not built yet shows "Sắp ra mắt" and stays on Home.
  * The scroll positions live as long as the shell: new after sign-out and after the expired OK.
  */
 @RunWith(AndroidJUnit4::class)
@@ -73,6 +74,7 @@ class SignedInShellKudosEntryTest {
 
     private val openKudos = AtomicInteger()
     private val comingSoonCalls = AtomicInteger()
+    private val openWriteKudo = AtomicInteger()
     private val openAwards = AtomicInteger()
 
     /**
@@ -103,7 +105,7 @@ class SignedInShellKudosEntryTest {
                         )
                         if (tab == SelectedTab.Home) {
                             SignedInShellFab(
-                                onComingSoon = { comingSoonCalls.incrementAndGet() },
+                                onOpenWriteKudo = { openWriteKudo.incrementAndGet() },
                                 onOpenKudos = { openKudos.incrementAndGet() },
                                 modifier = Modifier.align(Alignment.TopEnd), // clear of the targets scrolled to
                             )
@@ -115,7 +117,7 @@ class SignedInShellKudosEntryTest {
     }
 
     @Test
-    fun onHomeTheFabSAboutKudosAndKudosDetailEachOpenKudosOnceAndThePenShowsComingSoon() {
+    fun onHomeTheFabSAboutKudosAndKudosDetailEachOpenKudosOnceAndThePenOpensWriteKudo() {
         launchEntryPoints()
         shell.waitForNode(hasText("Top Talent"))
 
@@ -124,13 +126,12 @@ class SignedInShellKudosEntryTest {
             compose.waitForIdle()
             assertEquals("$target did not open Kudos once", done + 1, openKudos.get())
         }
-        assertEquals("a Kudos entry point showed the toast itself", 0, comingSoonCalls.get())
+        assertEquals("a Kudos entry point showed the toast or opened Write Kudo", 0, comingSoonCalls.get() + openWriteKudo.get())
         assertEquals(0, openAwards.get())
-
         tapDescribed(R.string.a11y_home_fab_pen)
         compose.waitForIdle()
-        assertEquals(1, comingSoonCalls.get())
-        assertEquals(kudosEntriesOnHome.size, openKudos.get())
+        assertEquals("the pen opened Write Kudo once, with no toast", 1 to 0, openWriteKudo.get() to comingSoonCalls.get())
+        assertEquals("the pen opened Kudos", kudosEntriesOnHome.size, openKudos.get())
     }
 
     @Test
@@ -155,7 +156,6 @@ class SignedInShellKudosEntryTest {
                 compose.onNodeWithContentDescription(shell.text(R.string.a11y_home_notifications))
                     .performTouchInput { click(Offset(centerX, -6.dp.toPx())) }
             },
-            "FAB pen" to { tapDescribed(R.string.a11y_home_fab_pen) },
         )
 
         shell.tapTab(TAB_HOME) // the selected tab: does nothing

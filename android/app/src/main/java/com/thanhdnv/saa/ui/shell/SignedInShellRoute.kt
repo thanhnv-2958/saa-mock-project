@@ -3,6 +3,7 @@ package com.thanhdnv.saa.ui.shell
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +35,7 @@ import com.thanhdnv.saa.ui.home.components.StatusBarScrim
  * another tab leaves it. The Kudo detail (A27) shows over the tab or over All Kudos, also without the header: its back and
  * Back return to the opener where it was, a re-tap of Kudos goes to the tab, another tab leaves both. Write Kudo (F007) and
  * Community Standards over it show likewise without the header: while a Kudos is being sent Back and every tab are ignored
- * (see [ShellKudosNavigation]). Otherwise the selected tab re-tapped does nothing; Back on Awards, Kudos or Profile goes to
+ * (see [ShellKudosNavigation]). The form also opens from Home's FAB pen; Back or Huỷ there return to Home. Otherwise the selected tab re-tapped does nothing; Back on Awards, Kudos or Profile goes to
  * Home, and on Home it is left unhandled, so the app exits.
  *
  * @param email and [showSessionExpired] come from the root state, which follows the session.
@@ -97,7 +98,9 @@ fun SignedInShellRoute(
         },
         snackbarHost = { toast.Host() },
         floatingActionButton = {
-            if (onHome) SignedInShellFab(onComingSoon = showComingSoon, onOpenKudos = kudosNavigation::openKudos)
+            if (onHome) {
+                SignedInShellFab(onOpenWriteKudo = kudosNavigation::openWriteKudo, onOpenKudos = kudosNavigation::openKudos)
+            }
         },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0), // the header and the bottom bar pad for the system bars
@@ -129,7 +132,9 @@ fun SignedInShellRoute(
                 onComingSoon = showComingSoon,
                 showToast = toast::show,
                 header = header,
-                modifier = Modifier.fillMaxSize().padding(padding),
+                // The padding is the bottom bar plus the navigation bar: consumed, so a screen's imePadding() adds only the
+                // keyboard height above that (else the keyboard leaves a bar-high gap under the content).
+                modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
             )
             StatusBarScrim() // content scrolls under the status bar (edge-to-edge): keep the clock legible
         }
@@ -145,12 +150,12 @@ fun SignedInShellRoute(
     }
 }
 
-/** Home's FAB in the shell: the pen is not built yet ([onComingSoon]); "S" opens Kudos ([onOpenKudos]). */
+/** Home's FAB in the shell: the pen opens Write Kudo ([onOpenWriteKudo]); "S" opens Kudos ([onOpenKudos]). */
 @Composable
-internal fun SignedInShellFab(onComingSoon: () -> Unit, onOpenKudos: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SignedInShellFab(onOpenWriteKudo: () -> Unit, onOpenKudos: () -> Unit, modifier: Modifier = Modifier) {
     // Scaffold keeps the FAB 16 from the end and above the bar; the design has 20 and 32.
     HomeFab(
-        onPenClick = onComingSoon,
+        onPenClick = onOpenWriteKudo,
         onKudosClick = onOpenKudos,
         modifier = modifier.padding(end = FAB_EXTRA_END, bottom = FAB_EXTRA_BOTTOM),
     )
