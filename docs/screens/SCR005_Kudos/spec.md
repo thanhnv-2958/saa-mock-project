@@ -19,7 +19,7 @@ lang: vi
 **Purpose:** Sunner đã đăng nhập dùng màn này để xem đồng nghiệp đang ghi nhận nhau thế nào: 5 Kudos được yêu thích nhất, bảng Spotlight, chỉ số của mình, 10 Sunner nhận quà mới nhất và 3 Kudos mới nhất; có thể lọc theo hashtag hoặc phòng ban và chép link một Kudos.
 **Actors:** Sunner
 **Entry Conditions:** Đã đăng nhập; bấm tab Kudos trên thanh tab dưới, nút nổi "S" hoặc ABOUT KUDOS hoặc "Chi tiết" của khối Kudos trên Home, hoặc "Chi tiết" của khối Kudos trên Awards. Lần mở đầu tiên trong phiên thì mỗi khối tải dữ liệu riêng.
-**Exit Conditions:** Bấm tab khác trên thanh tab dưới hoặc Back hệ thống (về Home); phiên bị máy chủ từ chối thì hộp thoại phiên hết hạn của F001 hiện và về Login sau khi bấm OK. Các đích chưa có (viết Kudo, chi tiết Kudo, hồ sơ Sunner, Secret Box, tìm Sunner, màn All Kudos) chỉ hiện "Sắp ra mắt" và không rời màn.
+**Exit Conditions:** Bấm tab khác trên thanh tab dưới hoặc Back hệ thống (về Home); phiên bị máy chủ từ chối thì hộp thoại phiên hết hạn của F001 hiện và về Login sau khi bấm OK. Ô gửi Kudos (E03) mở màn Viết Kudo (SCR008_WriteKudo). Các đích chưa có (hồ sơ Sunner, Secret Box, tìm Sunner) chỉ hiện "Sắp ra mắt" và không rời màn.
 
 Quyền sở hữu: F005_KudosBoard sở hữu khung màn và mọi vùng của nó (kể cả huy hiệu x2 trong khu thống kê, vẽ theo cờ của F006), trừ ô chọn ngôn ngữ ở header (F002_DisplayLanguage), header chung, thanh tab dưới, kiểu spinner, popup lỗi (F003_HomeEventOverview), nút tim trên thẻ và luật ngày đặc biệt (F006_KudosHeart), và việc tab Kudos tồn tại trong vỏ, nút Back, giữ vị trí cuộn trong phiên, chỗ hiện toast chung (F001_SunnerAuthentication).
 
@@ -85,7 +85,7 @@ Phần cuộn là một cột dọc duy nhất chứa R2 tới R7; R1 ghim phía
 |----|---------|------|----------|---------|------------|--------|--------|--------|-----------------|-----------|
 | E01 | Header chung (logo, ô chọn ngôn ngữ, tìm kiếm, chuông) | region label | — | Hiện | Always | Tìm kiếm, chuông: "Sắp ra mắt"; ngôn ngữ: đổi ngôn ngữ | static | — | — | N/A |
 | E02 | Banner "Hệ thống ghi nhận và cảm ơn" + logo KUDOS | region label | — | Hiện | Always | — | static | — | — | N/A |
-| E03 | Ô gửi Kudos "Hôm nay, bạn muốn gửi kudos đến ai?" | button | — | Enabled | Always | Hiện "Sắp ra mắt" | static | — | — | N/A |
+| E03 | Ô gửi Kudos "Hôm nay, bạn muốn gửi kudos đến ai?" | button | — | Enabled | Always | Mở màn Viết Kudo (SCR008_WriteKudo, F007) trên tab Kudos | static | — | — | N/A |
 | E04 | Tiêu đề khối: dòng nhỏ "Sun* Annual Awards 2025" + "HIGHLIGHT KUDOS" / "SPOTLIGHT BOARD" / "ALL KUDOS" (3 lần); luôn tiếng Anh ở cả ba ngôn ngữ | display field | — | Hiện | Always | — | static | vàng, đậm | — | N/A |
 | E05 | Nút lọc "Hashtag" (nhãn luôn tiếng Anh) và "Phòng ban" (nhãn dịch VN/EN/JA); hiện giá trị đang chọn, placeholder khi chưa chọn | select | no | Chưa chọn | Always | Mở dropdown E06 | computed | nhãn ngắn, mũi tên xuống | placeholder | binding: `filters.hashtag`, `filters.department` |
 | E06 | Dropdown lọc (danh sách hashtag hoặc phòng ban, mục đang chọn tô sáng) | list | — | Đóng | Conditional | Chọn một mục; bấm lại mục đang chọn thì bỏ lọc | API field | tên hashtag; mã phòng ban | hidden | binding: `hashtags.name`, `kudos_filter_departments.department_code` |
@@ -135,7 +135,8 @@ Chữ EN/JA của các nhãn tĩnh do agent soạn, chờ người bản ngữ d
 | Chép link | E13 | tap | Thẻ đang hiện | Link vào clipboard; hiện E31 "Link copied — ready to share!" | TBD (draft) |
 | Phóng và dịch bảng | E16 | chụm, kéo | Kéo chỉ dịch khi đã phóng | Bảng phóng tới 4x, dịch trong biên khung | TBD (draft) |
 | Về 1x | E16 | nhấn đúp | Bảng đã phóng | Bảng về 1x | TBD (draft) |
-| Bấm nút chưa có màn | E03, E09, E14, E18, E21, E25 | tap | — | Hiện E31 "Sắp ra mắt"; ở lại màn; bấm liên tiếp không xếp chồng | TBD (draft) |
+| Mở màn Viết Kudo | E03 | tap | Đã đăng nhập | Màn Viết Kudo (SCR008_WriteKudo) mở thay thân tab Kudos, form trống; tab Kudos vẫn sáng | `ShellKudosNavigation#openWriteKudo` |
+| Bấm nút chưa có màn | E09, E14, E18, E21, E25 | tap | — | Hiện E31 "Sắp ra mắt"; ở lại màn; bấm liên tiếp không xếp chồng | TBD (draft) |
 | Cuộn xem | E33 | vuốt dọc | — | Cuộn qua R2 tới R7; R1 ghim; E34 hiện khi nội dung đã cuộn lên dưới header | TBD (draft) |
 | Kéo để làm mới | E30 | kéo xuống ở đầu trang | Không đang tải | Tải lại mọi khối, giữ bộ lọc; nội dung cũ vẫn hiện, chỉ có E30 | TBD (draft) |
 | Đóng popup lỗi | E29 | tap "Đóng" | Popup đang mở | Popup tắt; khối chưa có dữ liệu hiện E28, khối đã có dữ liệu giữ nội dung cũ | TBD (draft) |
@@ -198,7 +199,7 @@ Màn không có thao tác ghi dữ liệu của F005 nên không có trạng th�
 | Element | Rule | Feedback | Trigger |
 |---------|------|----------|---------|
 | E13 | Chép link xong luôn báo, kể cả khi Android 13+ hiện khung xác nhận của hệ thống | "Link copied — ready to share!" | submit |
-| E03, E09, E14, E18, E21, E25 | Đích chưa có màn | "Sắp ra mắt" | submit |
+| E09, E14, E18, E21, E25 | Đích chưa có màn | "Sắp ra mắt" | submit |
 | E29 | Khối tải lỗi | "Không tải được dữ liệu. Vui lòng thử lại." | server response |
 | E26 | Không có Kudos nào, kể cả do bộ lọc | "Hiện tại chưa có Kudos nào." | server response |
 | E28 | Đã đóng popup khi chưa có dữ liệu | "Kéo xuống để tải lại" | change |
@@ -249,7 +250,8 @@ Mọi lối vào mở tab Kudos ở đầu trang và giữ bộ lọc đang ch�
 |--------|---------|-----------|-------------|--------|--------|
 | Bấm tab SAA 2025 hoặc Profile hoặc Awards | E32 | — | Tab tương ứng của vỏ (SCR002_Home, SCR003_Profile, SCR004_Awards) | chuyển tab | TBD (draft) |
 | Back hệ thống | — | Dropdown E06 không mở | SCR002_Home | chuyển tab | TBD (draft) |
-| Bấm ô gửi Kudos, người gửi, người nhận, thẻ, "Xem chi tiết", ô tìm Sunner, "Mở quà", "View all Kudos" | E03, E09, E14, E18, E21, E25 | — | (stays on screen) | toast "Sắp ra mắt" | TBD (draft) |
+| Bấm ô gửi Kudos | E03 | — | SCR008_WriteKudo | redirect (sub-screen của tab Kudos); gửi xong hoặc thoát thì về lại tab Kudos đúng vị trí cũ | TBD (draft) |
+| Bấm người gửi, người nhận, thẻ, "Xem chi tiết", ô tìm Sunner, "Mở quà", "View all Kudos" | E09, E14, E18, E21, E25 | — | (stays on screen) | toast "Sắp ra mắt" | TBD (draft) |
 | Bấm tìm kiếm hoặc chuông ở header | E01 | — | (stays on screen) | toast "Sắp ra mắt" | TBD (draft) |
 | Phiên bị từ chối | — | Máy chủ trả 401 và phiên bị từ chối | SCR001_Login sau khi bấm OK trên hộp thoại của F001 | modal rồi chuyển màn | TBD (draft) |
 

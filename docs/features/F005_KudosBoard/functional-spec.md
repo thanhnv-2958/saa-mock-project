@@ -115,7 +115,7 @@ fcode: F005
 
 ### Màn Kudos (2xx)
 
-- **FR-201** Đầu màn có banner "Hệ thống ghi nhận và cảm ơn" với logo KUDOS và ô "Hôm nay, bạn muốn gửi kudos đến ai?" (hiện "Sắp ra mắt" khi bấm); màn không có nút nổi.
+- **FR-201** Đầu màn có banner "Hệ thống ghi nhận và cảm ơn" với logo KUDOS và ô "Hôm nay, bạn muốn gửi kudos đến ai?" (bấm thì mở màn Viết Kudo của F007_KudosCompose); màn không có nút nổi.
 - **FR-202** Lần mở tab đầu tiên trong phiên tải dữ liệu, hiện spinner trong lúc tải, cho kéo để làm mới; đăng xuất, bấm OK ở hộp thoại phiên hết hạn hoặc khởi động lại app thì xoá dữ liệu, bộ lọc, trang carousel và danh sách All Kudos.
 - **FR-203** Highlight, Spotlight, chỉ số cá nhân kèm quà, 3 Kudos mới nhất và danh sách lọc tải độc lập; khối lỗi báo lỗi trong vùng của mình, mọi khối lỗi chung một popup "Đóng"/"Thử lại", Thử lại chỉ tải lại khối đang lỗi, sau "Đóng" vùng khối đó hiện "Kéo xuống để tải lại".
 - **FR-204** Khi không có Kudos nào (kể cả do bộ lọc), Highlight và 3 Kudos mới nhất hiện "Hiện tại chưa có Kudos nào." trong vùng của mình; đây không phải lỗi.
@@ -198,7 +198,7 @@ fcode: F005
 ### Interaction (4xx)
 
 - **FR-401** Đổi ngôn ngữ thì mọi chữ trên màn (nhãn, toast, tên quà) đổi ngay không tải lại; thiếu bản dịch thì lùi về VN. Riêng tiêu đề khối "HIGHLIGHT KUDOS", "SPOTLIGHT BOARD", "ALL KUDOS", "All Kudos" (thanh trên màn All Kudos), "Kudo" (thanh trên màn chi tiết Kudo), nút "View all Kudos" và nhãn nút lọc "Hashtag" luôn tiếng Anh ở cả ba ngôn ngữ; tên, tên ẩn danh, mã phòng ban, chip danh hiệu và hashtag giữ nguyên văn. Chữ mới của màn chi tiết Kudo (câu không tìm thấy, "Người gửi ẩn danh", nhãn đọc ảnh và nút đóng trình xem) có đủ VN/EN/JA.
-- **FR-402** Bấm người gửi, người nhận, ô gửi Kudos, ô tìm Sunner hoặc "Mở quà" chỉ hiện "Sắp ra mắt" và không rời màn (màn All Kudos xem FR-278); bấm thân thẻ hoặc "Xem chi tiết" mở màn chi tiết Kudo (FR-105).
+- **FR-402** Bấm người gửi, người nhận, ô tìm Sunner hoặc "Mở quà" chỉ hiện "Sắp ra mắt" và không rời màn (màn All Kudos xem FR-278); bấm thân thẻ hoặc "Xem chi tiết" mở màn chi tiết Kudo (FR-105).
 
 ### Security (6xx)
 
@@ -539,7 +539,7 @@ Màn theo thiết kế MoMorph [iOS] Sun*Kudos (fO0Kt19sZZ) và dropdown hashtag
 
 ### US008_TryUnbuiltAction — Error: bấm liên tiếp
 
-**Given** toast "Sắp ra mắt" đang hiện, **When** Sunner bấm tiếp ô gửi Kudos, **Then** không xếp thêm toast chồng lên nhau.
+**Given** toast "Sắp ra mắt" đang hiện, **When** Sunner bấm tiếp ô tìm Sunner của Spotlight, **Then** không xếp thêm toast chồng lên nhau (ô gửi Kudos không còn là đích "Sắp ra mắt": nó mở màn Viết Kudo, F007).
 
 ### US009_BrowseAllKudos — Happy Path
 
