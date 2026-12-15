@@ -140,7 +140,7 @@ Build debug không chạy kiểm tra này.
 
 ## 4. Kiểm tra sau khi đăng nhập thật
 
-1. Mở app, bấm "LOGIN With Google", chọn một tài khoản Google (phải nằm trong **Test users** nếu consent screen đang *Testing*) → app sang Home (đếm ngược, địa điểm, danh sách giải thưởng); bấm tab Profile để thấy email. Dữ liệu Home có sau `supabase db reset` (nạp `seed.sql`); chưa nạp thì Home hiện popup lỗi tải.
+1. Mở app, bấm "LOGIN With Google", chọn một tài khoản Google (phải nằm trong **Test users** nếu consent screen đang *Testing*) → app sang Home (đếm ngược, địa điểm, danh sách giải thưởng); bấm tab Profile để thấy email. Dữ liệu Home có sau `supabase db reset` (nạp `seed.sql`); chưa nạp thì Home hiện popup lỗi tải. Muốn thử màn Viết Kudo thì xem mục dữ liệu local của `backend/README.md`: `seed_write_kudo.sql` (nạp cùng `supabase db reset`) thêm 10 Sunner mẫu, và `backend/supabase/snippets/link-signed-in-accounts-to-sunners.sql` (chỉ chạy local) biến tài khoản Google vừa đăng nhập thành Sunner để danh sách người nhận dùng được.
 2. Thử một tài khoản Google thứ hai (đã thêm vào Test users): đăng nhập được, không có lỗi nào liên quan đến domain.
 3. Ở tab Profile, bấm Logout và xác nhận → về Login; mở lại app vẫn thấy Login.
 

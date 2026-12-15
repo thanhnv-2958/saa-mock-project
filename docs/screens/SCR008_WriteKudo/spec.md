@@ -11,15 +11,15 @@ lang: vi
 **Screen**: SCR008_WriteKudo: Viết Kudo — Figma "[iOS] Sun*Kudos_Gửi lời chúc Kudos" 6885:9883 (MoMorph PV7jBVZU1N, fileKey 9ypp4enmFmdK3YAFJLIu6C; 23 hạng mục spec không có mô tả nên chỉ lấy cấu trúc, ảnh chụp ở `momorph/write-kudo-6885-9883.png`); hành vi lấy từ web "Viết Kudo" (ihQ26W78P2) và clarifications.md. Khung biến thể lỗi (5c7PkAibyD) và khung danh sách người nhận (QIMJNgFb8K) không có hạng mục spec nên chưa đối chiếu
 **Feature**: F007_KudosCompose
 **Type**: composite
-**Route**: không có nav route (app không dùng thư viện điều hướng); là màn con của tab Kudos trong vỏ đã đăng nhập, bật bằng một cờ trạng thái của vỏ (mã ROUTE### TBD (draft))
+**Route**: không có nav route (app không dùng thư viện điều hướng); là màn con của tab Kudos trong vỏ đã đăng nhập (mở được từ tab Kudos hoặc nút nổi ở Home), bật bằng một cờ trạng thái của vỏ (mã ROUTE### TBD (draft))
 **Generated**: 2026-12-13
 
 ## 1. Overview
 
-**Purpose:** Sunner đã đăng nhập dùng màn này để soạn và gửi một Kudos cho đồng nghiệp: chọn người nhận, đặt danh hiệu, viết nội dung, chọn hashtag, đính ảnh và tuỳ chọn gửi ẩn danh; mở từ ô "Hôm nay, bạn muốn gửi kudos đến ai?" của tab Kudos.
+**Purpose:** Sunner đã đăng nhập dùng màn này để soạn và gửi một Kudos cho đồng nghiệp: chọn người nhận, đặt danh hiệu, viết nội dung, chọn hashtag, đính ảnh và tuỳ chọn gửi ẩn danh; mở từ ô "Hôm nay, bạn muốn gửi kudos đến ai?" của tab Kudos (E03 của SCR005_Kudos) hoặc từ phần bút của nút nổi trên Home (E21 của SCR002_Home).
 **Actors:** Sunner
-**Entry Conditions:** Đã đăng nhập, đang ở tab Kudos và bấm ô gửi Kudos. Mỗi lần mở đều bắt đầu với form trống.
-**Exit Conditions:** Gửi thành công thì về tab Kudos kèm toast thành công; bấm "Huỷ", nút back hoặc Back hệ thống thì về tab Kudos và bỏ hết dữ liệu; bấm tab khác thì sang tab đó; bấm "Tiêu chuẩn cộng đồng" thì sang màn tĩnh và quay lại được với dữ liệu nguyên vẹn; phiên bị từ chối thì hộp thoại phiên hết hạn của F001 hiện và về Login sau khi bấm OK.
+**Entry Conditions:** Đã đăng nhập, và hoặc đang ở tab Kudos và bấm ô gửi Kudos, hoặc đang ở Home và bấm phần bút của nút nổi. Mỗi lần mở đều bắt đầu với form trống.
+**Exit Conditions:** Gửi thành công thì về tab Kudos kèm toast thành công (kể cả khi mở từ Home, để thấy Kudo mới); bấm "Huỷ", nút back hoặc Back hệ thống thì về nơi đã mở form (tab Kudos, hoặc Home nếu mở từ nút nổi) và bỏ hết dữ liệu; bấm tab khác thì sang tab đó; bấm "Tiêu chuẩn cộng đồng" thì sang màn tĩnh và quay lại được với dữ liệu nguyên vẹn; phiên bị từ chối thì hộp thoại phiên hết hạn của F001 hiện và về Login sau khi bấm OK.
 
 Quyền sở hữu: F007_KudosCompose sở hữu nội dung màn (thẻ form, bảng chọn người nhận và hashtag, hàng ảnh, trạng thái gửi). Cờ màn con, hành vi back, thanh tab dưới, chỗ hiện toast chung và hộp thoại phiên hết hạn thuộc F001_SunnerAuthentication; chuỗi VN/EN/JA thuộc F002_DisplayLanguage; kiểu spinner thuộc F003_HomeEventOverview; ô gửi Kudos ở lối vào thuộc F005_KudosBoard.
 
@@ -70,7 +70,7 @@ Phần cuộn chỉ là R2; R1 đứng yên. Thiết kế liệt kê theo thứ 
 
 | ID | Element | Type | Required | Default | Visibility | Action | Source | Format | Empty Behavior | Cross-ref |
 |----|---------|------|----------|---------|------------|--------|--------|--------|-----------------|-----------|
-| E01 | Nút back ở thanh trên | button | — | Enabled (không làm gì khi đang gửi) | Always | Thoát về tab Kudos, bỏ form | static | — | — | N/A |
+| E01 | Nút back ở thanh trên | button | — | Enabled (không làm gì khi đang gửi) | Always | Thoát về nơi đã mở form (tab Kudos, hoặc Home nếu mở từ nút nổi), bỏ form | static | — | — | N/A |
 | E02 | Tiêu đề thanh trên "New Kudo" (luôn tiếng Anh ở cả ba ngôn ngữ) | display field | — | Hiện | Always | — | static | — | — | N/A |
 | E03 | Nền hình key-visual | image | — | Hiện | Always | — | static | trang trí | — | N/A |
 | E04 | Tiêu đề thẻ "Gửi lời cám ơn và ghi nhận đến đồng đội" | display field | — | Hiện | Always | — | static | đậm, giữa | — | N/A |
@@ -90,7 +90,7 @@ Phần cuộn chỉ là R2; R1 đứng yên. Thiết kế liệt kê theo thứ 
 | E18 | Hộp chọn "Gửi lời cám ơn và ghi nhận ẩn danh" | checkbox | — | Tắt | Always | Bật hoặc tắt chế độ ẩn danh | store state | — | — | binding: `send_kudos.p_is_anonymous` |
 | E19 | Nickname ẩn danh: nhãn "Nickname ẩn danh" với dấu * đỏ và ô nhập | text input | yes (khi bật E18) | Trống | Conditional | Nhập; vượt 50 ký tự thì báo lỗi | store state | raw | placeholder text | binding: `send_kudos.p_anonymous_name` |
 | E20 | Thông báo lỗi dưới trường (viền đỏ kèm một dòng chữ): trống, toàn khoảng trắng hoặc vượt giới hạn độ dài | message | — | Ẩn | Conditional | — | computed | một dòng, chữ đỏ | hidden | N/A |
-| E21 | Nút "Huỷ" (viền, biểu tượng x) | button | — | Enabled; tắt khi đang gửi | Always | Thoát về tab Kudos, bỏ form | static | — | — | N/A |
+| E21 | Nút "Huỷ" (viền, biểu tượng x) | button | — | Enabled; tắt khi đang gửi | Always | Thoát về nơi đã mở form (tab Kudos, hoặc Home nếu mở từ nút nổi), bỏ form | static | — | — | N/A |
 | E22 | Nút "Gửi đi" (nền nhấn, biểu tượng gửi; spinner khi đang gửi) | button | — | Disabled | Always | Gửi Kudos (cần form hợp lệ) | computed | — | — | N/A |
 | E23 | Toast ("Sắp ra mắt", lỗi gửi, thành công, báo ảnh lỗi) | message | — | Ẩn | Conditional | — | static | raw | hidden | N/A |
 | E24 | Thanh tab dưới (SAA 2025, Awards, Kudos, Profile; Kudos đang chọn) | region label | — | Hiện | Always | Chuyển tab; bấm lại Kudos thì về tab Kudos | static | — | — | N/A |
@@ -154,13 +154,13 @@ Dùng lại chuỗi có sẵn: "Sắp ra mắt" của toast E23; lỗi tải dan
 | Bỏ ảnh | E16 | tap dấu x của ô ảnh | — | Ô ảnh biến mất; nếu đã đủ 5 trước đó thì E17 hiện lại | TBD (draft) |
 | Bật hoặc tắt ẩn danh | E18 | tap | — | Bật thì hiện E19; tắt thì E19 ẩn (chữ đã gõ được giữ nhưng không gửi) | TBD (draft) |
 | Gửi Kudos | E22 | tap | Form hợp lệ, không đang gửi | Bỏ focus và ẩn bàn phím trước (để bàn phím không bật lại đè toast khi form mở khoá sau lỗi); E22 hiện spinner, các trường khoá; thành công thì về tab Kudos; lỗi thì toast và form giữ nguyên | `WriteKudoRoute#onSend` |
-| Huỷ | E21, E01, Back hệ thống | tap hoặc Back | Không đang gửi (đang gửi thì E21 tắt, E01 và Back không làm gì) | Thoát về tab Kudos đúng vị trí cũ, bỏ dữ liệu, không hỏi | TBD (draft) |
+| Huỷ | E21, E01, Back hệ thống | tap hoặc Back | Không đang gửi (đang gửi thì E21 tắt, E01 và Back không làm gì) | Thoát về nơi đã mở form đúng vị trí cũ (tab Kudos, hoặc Home nếu mở từ nút nổi), bỏ dữ liệu, không hỏi | TBD (draft) |
 | Back hệ thống khi bàn phím đang hiện | Back hệ thống | Back | Bàn phím đang hiện | Lần Back đầu chỉ đóng bàn phím (bàn phím nhận Back trước, hành vi chuẩn của Android), vẫn ở màn; Back kế tiếp mới thoát. Nút back E01 và Huỷ E21 không bị bàn phím chặn: bấm là thoát ngay, không cần ẩn bàn phím trước. Nếu bảng người nhận E06 đang mở thì lần Back đầu đóng cả bàn phím lẫn bảng (E06 là popup không nhận Back), Back kế tiếp mới thoát; bảng hashtag E15 đang mở (không có bàn phím) thì Back, nút back và Huỷ đều đóng bảng trước, lần sau mới thoát | `WriteKudoRoute#CloseRecipientPickerWithItsKeyboard` |
 | Đổi tab | E24 | tap | Không đang gửi | Sang tab đã bấm (tab Kudos thì về tab Kudos); form bị bỏ | TBD (draft) |
 
 ### Happy Path
 
-1. Sunner bấm ô gửi Kudos ở tab Kudos; màn mở với R1, R3 và thẻ R2 trống, E22 tắt.
+1. Sunner bấm ô gửi Kudos ở tab Kudos (hoặc phần bút của nút nổi ở Home); màn mở với R1, R3 và thẻ R2 trống, E22 tắt.
 2. Sunner bấm E05, gõ vài chữ, chọn một đồng nghiệp ở E06; tên hiện trong E05.
 3. Sunner nhập E07 và E11.
 4. Sunner bấm E14, chọn một hashtag ở E15; chip hiện ở E13. Có thể chọn thêm đến 5.
@@ -237,13 +237,14 @@ Thời điểm hiện lỗi dưới trường (sau khi chạm rồi rời, kể 
 | From | Trigger there | Condition | Source |
 |------|----------------|-----------|--------|
 | SCR005_Kudos | Bấm ô gửi Kudos "Hôm nay, bạn muốn gửi kudos đến ai?" (E03 của màn Kudos, thay "Sắp ra mắt") | Đã đăng nhập | TBD (draft) |
+| SCR002_Home | Bấm phần bút của nút nổi (E21 của màn Home, thay "Sắp ra mắt"); thanh tab dưới chọn Kudos | Đã đăng nhập | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellRoute.kt`, `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellViewModel.kt#onOpenWriteKudo` |
 | SCR009_CommunityStandards | Bấm back hoặc Back hệ thống | Màn Tiêu chuẩn cộng đồng đang mở từ form này | TBD (draft) |
 
 ### Exits
 
 | Action | Element | Condition | Destination | Result | Source |
 |--------|---------|-----------|-------------|--------|--------|
-| Huỷ, back, Back hệ thống | E21, E01 | Không đang gửi | SCR005_Kudos | redirect về tab Kudos đúng vị trí cũ, bỏ form | TBD (draft) |
+| Huỷ, back, Back hệ thống | E21, E01 | Không đang gửi | SCR005_Kudos, hoặc SCR002_Home nếu form mở từ nút nổi của Home | redirect về nơi đã mở form đúng vị trí cũ, bỏ form | `android/app/src/main/java/com/thanhdnv/saa/ui/shell/SignedInShellViewModel.kt#onBack` |
 | Gửi thành công | E22 | Máy chủ trả mã Kudos (ảnh xong hoặc lỗi từng phần) | SCR005_Kudos | toast then redirect, các khối tab Kudos tải lại | TBD (draft) |
 | Mở Tiêu chuẩn cộng đồng | E10 | — | SCR009_CommunityStandards | redirect (form giữ nguyên ở phía sau) | TBD (draft) |
 | Bấm tab Kudos | E24 | Không đang gửi | SCR005_Kudos | redirect về tab Kudos, bỏ form | TBD (draft) |

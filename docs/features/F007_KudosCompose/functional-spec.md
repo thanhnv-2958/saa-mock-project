@@ -30,7 +30,7 @@ lang: vi
 
 | ID | Capability | What the user can do | User Stories | Requirements | Business Rules | Screens |
 |----|------------|------------------------|-----------------|---------------|-------------------|---------|
-| CAP-01 | Soạn và gửi một Kudos | Mở màn Viết Kudo từ tab Kudos, chọn người nhận, nhập danh hiệu và nội dung, chọn hashtag, bật ẩn danh nếu muốn, thấy "Gửi đi" bật khi đủ điều kiện, gửi và thấy kết quả (thành công về tab Kudos, lỗi thì giữ form để gửi lại), hoặc huỷ để bỏ hết | US017, US018, US020, US021, US022, US024 | FR-012, FR-013, FR-014, FR-015, FR-116, FR-117, FR-310, FR-311, FR-312, FR-313, FR-314, FR-315, FR-316, FR-318, FR-319, FR-320, FR-413, FR-415, FR-416, FR-417, FR-419, FR-420, FR-421, FR-605, FR-606, FR-609 | BR-019, BR-020, BR-021, BR-022, BR-023, BR-024, BR-025, BR-026, BR-029, BR-030, DEC-014, DEC-015, DEC-016, DEC-017, SM-005 | SCR008_WriteKudo (màn con của SCR005_Kudos) |
+| CAP-01 | Soạn và gửi một Kudos | Mở màn Viết Kudo từ tab Kudos hoặc từ nút nổi ở Home, chọn người nhận, nhập danh hiệu và nội dung, chọn hashtag, bật ẩn danh nếu muốn, thấy "Gửi đi" bật khi đủ điều kiện, gửi và thấy kết quả (thành công về tab Kudos, lỗi thì giữ form để gửi lại), hoặc huỷ để bỏ hết | US017, US018, US020, US021, US022, US024 | FR-012, FR-013, FR-014, FR-015, FR-116, FR-117, FR-310, FR-311, FR-312, FR-313, FR-314, FR-315, FR-316, FR-318, FR-319, FR-320, FR-413, FR-415, FR-416, FR-417, FR-419, FR-420, FR-421, FR-605, FR-606, FR-609 | BR-019, BR-020, BR-021, BR-022, BR-023, BR-024, BR-025, BR-026, BR-029, BR-030, DEC-014, DEC-015, DEC-016, DEC-017, SM-005 | SCR008_WriteKudo (màn con của SCR005_Kudos) |
 | CAP-02 | Đính kèm ảnh vào Kudos | Chọn tối đa 5 ảnh bằng bộ chọn ảnh của hệ thống, xem ảnh thu nhỏ, bỏ từng ảnh, và thấy ảnh được tải lên sau khi Kudos gửi xong; ảnh lỗi từng phần được báo bằng toast | US019 | FR-016, FR-317, FR-414, FR-418, FR-607, FR-608 | BR-027, BR-028, DEC-018, DEC-019 | — |
 | CAP-03 | Xem Tiêu chuẩn cộng đồng | Mở màn tĩnh từ nút "Tiêu chuẩn cộng đồng", đọc tiêu chuẩn cộng đồng và tiêu chuẩn bảo mật, quay lại form còn nguyên dữ liệu | US023 | FR-118, FR-350, FR-351, FR-352 | — | SCR009_CommunityStandards |
 
@@ -58,6 +58,7 @@ lang: vi
 | D016 | Hai Sunner trùng tên trong danh sách người nhận | **Đã chốt** (clarifications.md, Session 2026-12-13 (spec gaps, Stage 1.5 Step 3)): mỗi dòng hiện tên kèm mã phòng ban để phân biệt (FR-312) | Mã phòng ban đã có trong dữ liệu Sunner | no |
 | D017 | Gửi xong thì tải lại khối nào của tab Kudos | Mọi khối đã mở của tab (cùng thao tác kéo để làm mới sẵn có), nên Highlight, ALL KUDOS và chỉ số cá nhân đều cập nhật (FR-415) [INFERRED] | clarifications.md nêu ba khối làm ví dụ; tải lại cả tab đơn giản nhất | no |
 | D018 | Nút thêm hashtag khi đã đủ 5 | Ẩn, cùng cách với nút thêm ảnh (FR-316, DEC-016) [INFERRED] | Thiết kế và spec chỉ nói rõ cho ảnh | no |
+| D019 | Mở form từ Home (sửa lỗi 2026-12-15) | **Đã chốt**: phần bút của nút nổi trên Home mở màn Viết Kudo (thay "Sắp ra mắt"); Back, nút back và "Huỷ" từ form mở ở Home về Home; gửi xong thì chuyển sang tab Kudos để thấy Kudos mới, như khi mở từ tab Kudos (bổ sung cho D004, FR-116, FR-117) | Nút bút là lối vào thiết kế sẵn cho việc gửi Kudos | no |
 
 ## 4. Requirements
 
@@ -71,8 +72,8 @@ lang: vi
 
 ### Navigation (1xx)
 
-- **FR-116** Ô "Hôm nay, bạn muốn gửi kudos đến ai?" của tab Kudos mở màn Viết Kudo thay cho "Sắp ra mắt"; đây là màn con của tab Kudos: thanh tab dưới vẫn chọn Kudos, header của vỏ không hiện và được thay bằng thanh trên có nút back và "New Kudo".
-- **FR-117** Nút back, Back hệ thống và nút "Huỷ" thoát ngay về tab Kudos đúng vị trí cũ, bỏ mọi dữ liệu đã nhập, không hỏi xác nhận; bấm lại tab Kudos về tab Kudos, bấm tab khác thì sang tab đó và bỏ form. Khi bàn phím đang hiện, lần Back hệ thống đầu chỉ đóng bàn phím (hành vi chuẩn của Android), lần kế tiếp mới thoát; nếu bảng người nhận đang mở thì lần Back đầu đóng cả bàn phím lẫn bảng; nút back và "Huỷ" không bị bàn phím chặn; riêng khi một bảng chọn (người nhận, hashtag) đang mở thì lần Back hoặc bấm nút đầu tiên đóng bảng trước.
+- **FR-116** Ô "Hôm nay, bạn muốn gửi kudos đến ai?" của tab Kudos (E03) hoặc phần bút của nút nổi trên Home (E21 của SCR002_Home) mở màn Viết Kudo thay cho "Sắp ra mắt"; đây là màn con của tab Kudos: thanh tab dưới vẫn chọn Kudos, header của vỏ không hiện và được thay bằng thanh trên có nút back và "New Kudo".
+- **FR-117** Nút back, Back hệ thống và nút "Huỷ" thoát ngay về nơi đã mở form (tab Kudos đúng vị trí cũ, hoặc Home nếu mở từ nút nổi), bỏ mọi dữ liệu đã nhập, không hỏi xác nhận; bấm lại tab Kudos về tab Kudos, bấm tab khác thì sang tab đó và bỏ form. Khi bàn phím đang hiện, lần Back hệ thống đầu chỉ đóng bàn phím (hành vi chuẩn của Android), lần kế tiếp mới thoát; nếu bảng người nhận đang mở thì lần Back đầu đóng cả bàn phím lẫn bảng; nút back và "Huỷ" không bị bàn phím chặn; riêng khi một bảng chọn (người nhận, hashtag) đang mở thì lần Back hoặc bấm nút đầu tiên đóng bảng trước.
 - **FR-118** Nút chữ "Tiêu chuẩn cộng đồng" trên thanh công cụ mở màn Tiêu chuẩn cộng đồng; nút back hoặc Back hệ thống ở đó về lại form còn nguyên dữ liệu đã nhập.
 
 ### Viết Kudo (3xx)
@@ -146,7 +147,7 @@ lang: vi
 
 ### User Journey
 
-1. Sunner ở tab Kudos bấm ô "Hôm nay, bạn muốn gửi kudos đến ai?"; màn Viết Kudo mở với form trống, thanh tab dưới vẫn chọn Kudos.
+1. Sunner ở tab Kudos bấm ô "Hôm nay, bạn muốn gửi kudos đến ai?" (hoặc ở Home bấm phần bút của nút nổi); màn Viết Kudo mở với form trống, thanh tab dưới vẫn chọn Kudos.
 2. Sunner bấm ô Người nhận, gõ vài chữ để lọc, chọn một đồng nghiệp; tên hiện trong ô.
 3. Sunner nhập danh hiệu và nội dung; nếu muốn đọc quy định thì bấm "Tiêu chuẩn cộng đồng", đọc rồi back về form còn nguyên chữ.
 4. Sunner bấm "+ Hashtag", chọn từ một đến năm hashtag; bấm "+ Image", chọn ảnh từ bộ chọn ảnh của hệ thống và có thể bỏ bớt.
@@ -331,8 +332,8 @@ lang: vi
 - **FR-014** → Danh sách người nhận không có chính mình, mỗi dòng có tên và mã phòng ban, không có cột email và người chưa đăng nhập không đọc được; tài khoản đã đăng nhập nhưng không khớp Sunner nào đọc ra danh sách rỗng.
 - **FR-015** → Danh sách hashtag của form giống danh sách hashtag của bộ lọc ở tab Kudos; không có chỗ tạo hashtag mới.
 - **FR-016** → Ảnh đã gửi nằm ở đường dẫn mã Kudos, vị trí và đuôi jpg, và hiện ở màn chi tiết (sắp theo vị trí; ảnh lỗi để lại khoảng trống vị trí, không ảnh hưởng thứ tự).
-- **FR-116** → Bấm ô gửi Kudos ở tab Kudos mở màn Viết Kudo với thanh tab dưới vẫn chọn Kudos, không còn header của vỏ, có nút back và "New Kudo".
-- **FR-117** → Huỷ, nút back, Back hệ thống đều về tab Kudos đúng vị trí cũ và mở lại thì form trống; bấm lại tab Kudos hoặc tab khác cũng bỏ form. Với bàn phím đang hiện, Back hệ thống lần đầu chỉ đóng bàn phím (kèm bảng người nhận nếu đang mở), lần hai mới thoát.
+- **FR-116** → Bấm ô gửi Kudos ở tab Kudos, hoặc phần bút của nút nổi ở Home, mở màn Viết Kudo với thanh tab dưới vẫn chọn Kudos, không còn header của vỏ, có nút back và "New Kudo".
+- **FR-117** → Huỷ, nút back, Back hệ thống đều về nơi đã mở form (tab Kudos đúng vị trí cũ, hoặc Home nếu mở từ nút nổi) và mở lại thì form trống; bấm lại tab Kudos hoặc tab khác cũng bỏ form. Với bàn phím đang hiện, Back hệ thống lần đầu chỉ đóng bàn phím (kèm bảng người nhận nếu đang mở), lần hai mới thoát.
 - **FR-118** → Bấm "Tiêu chuẩn cộng đồng" rồi back: mọi trường vẫn như cũ.
 - **FR-310** → Màn khớp Figma 6885:9883 ở thanh trên, nền và thanh tab dưới.
 - **FR-311** → Thứ tự các trường đúng thiết kế; Nickname chỉ có khi ẩn danh bật.

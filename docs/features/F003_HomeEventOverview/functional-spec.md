@@ -65,7 +65,7 @@ Các điểm D001 đến D007 của bản nháp trước đã được chốt tr
 - **FR-208** Khối Sun* Kudos luôn hiện: nhãn "Phong trào ghi nhận", tiêu đề "Sun* Kudos", banner KUDOS, "ĐIỂM MỚI CỦA SAA 2025", đoạn mô tả (giữ nguyên văn thiết kế) và nút Chi tiết.
 - **FR-209** Header hiện logo SAA, ô chọn ngôn ngữ (F002), nút tìm kiếm và chuông thông báo, ghim ở trên cùng màn và không cuộn theo nội dung (xem FR-217); chấm đỏ của chuông ẩn.
 - **FR-210** Home chừa một vùng cho khối Awards do F004 cung cấp, nằm giữa đoạn chủ đề và khối Kudos.
-- **FR-211** Nút nổi gồm hai phần (bút và biểu tượng Kudos) chỉ có trên Home, luôn nằm đè lên nội dung khi cuộn; Profile tạm, Awards và Kudos không có nút nổi; phần biểu tượng Kudos (S) mở màn Kudos (FR-405), phần bút vẫn ra "Sắp ra mắt" (FR-401).
+- **FR-211** Nút nổi gồm hai phần (bút và biểu tượng Kudos) chỉ có trên Home, luôn nằm đè lên nội dung khi cuộn; Profile tạm, Awards và Kudos không có nút nổi; phần biểu tượng Kudos (S) mở màn Kudos (FR-405), phần bút mở màn Viết Kudo (F007 FR-116; trước đây ra "Sắp ra mắt").
 - **FR-212** Thanh tab dưới cố định, gồm bốn tab: SAA 2025, Awards, Kudos, Profile.
 - **FR-213** Dữ liệu event và Awards của Home được tải một lần khi vào lớp vỏ đã đăng nhập, sau đó chỉ tải lại khi kéo để làm mới hoặc bấm Thử lại; chuyển sang Profile, Awards hoặc Kudos rồi về Home giữ nguyên dữ liệu cùng vị trí cuộn của Home; quay lại app từ nền không tải lại.
 - **FR-214** Khi máy chủ trả về lỗi phiên hết hạn trong lúc tải, app chuyển sang hộp thoại phiên hết hạn của F001 và không hiện popup lỗi tải.
@@ -74,7 +74,7 @@ Các điểm D001 đến D007 của bản nháp trước đã được chốt tr
 - **FR-217** Header của Home ghim ở trên cùng, không cuộn theo nội dung *(đổi so với bản đã ship: trước đây cuộn cùng nội dung; header của Awards cũng ghim, do F004 khai báo khung màn; Profile không đổi)*. Ở đầu trang header trong suốt đúng thiết kế; khi nội dung đã cuộn lên dưới header thì có lớp nền bán trong suốt màu nền ứng dụng hiện phía sau, liền với lớp phủ thanh trạng thái hiện có, để logo, ô chọn ngôn ngữ, tìm kiếm, chuông vẫn đọc được. Chỉ báo kéo để làm mới ở đầu trang vẫn thấy được và kéo được ngay dưới header ghim. Header nhận mọi chạm trong vùng của nó: một cú kéo hay cuộn phải bắt đầu bên dưới header, còn chạm vào icon trên header không lọt xuống trang cuộn bên dưới. Lệch thiết kế này đã được chấp nhận.
 
 ### Interaction (4xx)
-- **FR-401** Bấm bất kỳ đích chưa có (phần bút của nút nổi, tìm kiếm, chuông) thì hiện thông báo "Sắp ra mắt" và ở lại Home. ABOUT AWARD, tab Awards, tab Kudos, ABOUT KUDOS, "Chi tiết" của khối Kudos và phần S của nút nổi không còn thuộc nhóm này (xem FR-404, FR-105, FR-405); nút "Chi tiết" của thẻ giải thuộc F004.
+- **FR-401** Bấm bất kỳ đích chưa có (tìm kiếm, chuông) thì hiện thông báo "Sắp ra mắt" và ở lại Home. ABOUT AWARD, tab Awards, tab Kudos, ABOUT KUDOS, "Chi tiết" của khối Kudos và hai phần của nút nổi (bút mở màn Viết Kudo theo F007 FR-116, S mở tab Kudos) không còn thuộc nhóm này (xem FR-404, FR-105, FR-405); nút "Chi tiết" của thẻ giải thuộc F004.
 - **FR-402** Bấm lặp lại khi thông báo "Sắp ra mắt" đang hiện thì không xếp chồng thêm thông báo; đổi ngôn ngữ trong lúc thông báo đang hiện thì thông báo giữ nguyên chữ cũ.
 - **FR-403** Kéo xuống trên Home thì tải lại cả khối event lẫn khối Awards của Home; trong lúc tải, nội dung đang hiển thị giữ nguyên.
 - **FR-404** Bấm ABOUT AWARD mở màn Awards ở tab Awards với giải đầu tiên được chọn và cuộn lên đầu, thay cho thông báo "Sắp ra mắt" trước đây; Sunner rời Home và không thấy snackbar.
@@ -122,7 +122,7 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 2. Trong lúc thông tin sự kiện đang tải, spinner thay cho ba ô đếm ngược và ba dòng thông tin; tải xong thì hiện ba ô đếm ngược, Thời gian, Địa điểm và ghi chú tường thuật.
 3. Nếu tải lỗi, popup hiện ra với "Đóng" và "Thử lại". Bấm Thử lại để tải lại phần đã lỗi; bấm Đóng thì khối chưa có dữ liệu để trống kèm gợi ý "Kéo xuống để tải lại" (nếu đang làm mới mà lỗi thì dữ liệu cũ vẫn hiển thị), Sunner kéo xuống để thử lại.
 4. Sunner cuộn xuống đọc đoạn chủ đề và khối Kudos.
-5. Sunner bấm một đích chưa có (ví dụ phần bút của nút nổi) và thấy thông báo "Sắp ra mắt", vẫn ở Home.
+5. Sunner bấm một đích chưa có (ví dụ nút tìm kiếm) và thấy thông báo "Sắp ra mắt", vẫn ở Home.
 6. Sunner bấm ABOUT AWARD và sang màn Awards ở giải đầu tiên, đầu trang; bấm Back hoặc tab "SAA 2025" để về Home, dữ liệu và vị trí cuộn của Home vẫn như cũ.
 7. Sunner bấm phần S của nút nổi (hoặc ABOUT KUDOS, hoặc "Chi tiết" của khối Kudos) và sang màn Kudos ở đầu trang, bộ lọc Kudos (nếu đã chọn) giữ nguyên; bấm Back hoặc tab "SAA 2025" để về Home, dữ liệu và vị trí cuộn của Home vẫn như cũ.
 8. Sunner bấm tab Profile để sang Profile tạm; bấm tab "SAA 2025" hoặc Back ở đó để quay về Home, dữ liệu và vị trí cuộn vẫn như cũ.
@@ -259,7 +259,7 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 **Given** máy không có mạng, **When** Home mở ra, **Then** đoạn chủ đề và khối Kudos vẫn hiện bình thường, chỉ phần event hiện popup lỗi.
 
 ### US005 — Happy Path
-**Given** Sunner đang ở Home, **When** Sunner bấm phần bút của nút nổi, **Then** thông báo "Sắp ra mắt" hiện lên và Sunner ở lại Home.
+**Given** Sunner đang ở Home, **When** Sunner bấm phần bút của nút nổi, **Then** màn Viết Kudo mở với form trống; bấm Back, nút back hoặc "Huỷ" thì Sunner về Home, còn gửi xong thì sang tab Kudos.
 
 ### US005 — Error: Bấm liên tiếp
 **Given** thông báo "Sắp ra mắt" đang hiện, **When** Sunner bấm thêm một đích chưa có, **Then** vẫn chỉ có một thông báo trên màn hình, không xếp chồng.
@@ -354,14 +354,14 @@ Home thay thế Home tạm của F001; mã SCR002_Home được dùng lại khi 
 - **FR-208** → Khối Kudos hiện đủ năm thành phần: nhãn, tiêu đề, banner, "ĐIỂM MỚI CỦA SAA 2025" cùng đoạn mô tả, nút Chi tiết.
 - **FR-209** → Header có logo, ô ngôn ngữ, tìm kiếm, chuông; ghim ở trên cùng khi cuộn; không có chấm đỏ.
 - **FR-210** → Khối Awards của F004 nằm giữa đoạn chủ đề và khối Kudos.
-- **FR-211** → Nút nổi vẫn thấy khi cuộn tới đầu và cuối trang Home; phần S mở màn Kudos, phần bút vẫn ra "Sắp ra mắt"; không có trên Profile tạm, Awards và Kudos.
+- **FR-211** → Nút nổi vẫn thấy khi cuộn tới đầu và cuối trang Home; phần S mở màn Kudos, phần bút mở màn Viết Kudo; không có trên Profile tạm, Awards và Kudos.
 - **FR-212** → Thanh tab dưới cố định và đủ bốn tab.
 - **FR-213** → Chuyển Home sang Profile, Awards hoặc Kudos rồi về thì dữ liệu và vị trí cuộn của Home giữ nguyên, không tải lại; quay lại app từ nền không tải lại.
 - **FR-214** → Khi máy chủ báo phiên hết hạn lúc tải thì hiện hộp thoại phiên hết hạn và không có popup lỗi.
 - **FR-215** → Chưa có dữ liệu: sau khi Đóng popup, ba ô hiện "--", dòng thông tin trống và có gợi ý "Kéo xuống để tải lại"; đang có dữ liệu cũ: sau khi Đóng vẫn thấy dữ liệu cũ, không "--", không gợi ý; lỗi mới thì popup hiện lại.
 - **FR-216** → Mở Awards, làm Awards lỗi hoặc kéo để làm mới trên Awards không làm đổi dữ liệu, trạng thái lỗi hay popup của Home; Home cũng không làm đổi dữ liệu của Awards.
 - **FR-217** → Cuộn Home: header đứng yên ở trên cùng, trong suốt ở đầu trang, có lớp nền mờ khi đã cuộn; chỉ báo kéo để làm mới thấy được dưới header; kéo hay cuộn bắt đầu bên dưới header (header nhận mọi chạm trong vùng của nó); Profile không đổi.
-- **FR-401** → Từng đích chưa có (phần bút của nút nổi, tìm kiếm, chuông) đều cho ra "Sắp ra mắt" và không rời Home; ABOUT KUDOS, Chi tiết của Kudos, phần S của nút nổi và tab Kudos không còn ra "Sắp ra mắt".
+- **FR-401** → Từng đích chưa có (tìm kiếm, chuông) đều cho ra "Sắp ra mắt" và không rời Home; ABOUT KUDOS, Chi tiết của Kudos, cả hai phần của nút nổi và tab Kudos không còn ra "Sắp ra mắt".
 - **FR-402** → Bấm nhanh nhiều lần chỉ thấy một thông báo; đổi ngôn ngữ khi đang hiện thì chữ thông báo không đổi.
 - **FR-403** → Kéo xuống trên Home tải lại cả khối event lẫn khối Awards của Home, nội dung đang hiển thị giữ nguyên trong lúc tải.
 - **FR-404** → Bấm ABOUT AWARD mở Awards ở giải đầu tiên, đầu trang, không có snackbar; làm lại sau khi đã chọn giải khác trên Awards thì vẫn về giải đầu tiên; Home giữ nguyên dữ liệu và vị trí cuộn khi quay về.
