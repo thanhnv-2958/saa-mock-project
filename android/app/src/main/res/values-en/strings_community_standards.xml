@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR009_CommunityStandards, EN. Key names mirror values/strings_community_standards.xml (frozen: plans/261213-1058-write-kudo-screen/
+     integration-contract.md section 2). Drafted from the VN text (the design has VN only): every string here is an agent draft,
+     pending native review (D015). The bullet and the 1-10 numbers are drawn by the layout. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="community_standards_title">General Standards</string>
+    <string name="community_standards_heading">Community Standards</string>
+    <string name="community_standards_intro">The Community Standards exist to keep a respectful, safe and positive environment for everyone taking part in the Sun* Kudos movement of recognition and thanks.</string>
+    <string name="community_standards_spam_notice">Content found to meet any of the criteria below is labeled Spam and hidden by the system.</string>
+    <string name="community_standards_rule_1">Using vulgar or abusive language, or content that insults or defames others.</string>
+    <string name="community_standards_rule_2">Bringing up political or religious topics, or gender discrimination.</string>
+    <string name="community_standards_rule_3">Containing specific figures (revenue, contracts, KPIs, customers, project codes, account numbers…).</string>
+    <string name="community_standards_rule_4">Naming partners, customers or outside organizations.</string>
+    <string name="community_standards_rule_5">Containing personal information (email, phone number, address, family details).</string>
+    <string name="community_standards_rule_6">Sending 3+ messages with similar content in a short time.</string>
+    <string name="community_standards_rule_7">Kudos that are too short (under 30 characters) and lack context (“Thanks a lot”, “Thanks”, “Good job!”).</string>
+    <string name="community_standards_rule_8">Sending to too many people or groups in a short time (&lt;3s per message).</string>
+    <!-- "..." is the literal spam example (three typed dots), not an ellipsis: the glyph would change the rule. -->
+    <string name="community_standards_rule_9" tools:ignore="TypographyEllipsis">Spam text (only characters such as \".\", \",\", \"...\", or characters with no content).</string>
+    <string name="community_standards_rule_10">An unusual spike in “hearts” (compared with average user behavior).</string>
+    <string name="community_standards_security_heading">Security Standards</string>
+    <string name="community_standards_security_lead">Sunners are committed to protecting information. Every member is responsible for keeping what is shared on the system confidential.</string>
+    <string name="community_standards_security_info">Information security: All information Sunners share is kept confidential on the system.</string>
+    <string name="community_standards_security_scope">Sharing scope: All personnel and project information in the system is confidential. Sunners, please share only within Sun*.</string>
+    <string name="community_standards_contact">Support contact: For any questions, Sunners, please contact the SAA organizer representative: Slack duong.thi.thuy.an for support.</string>
+</resources>

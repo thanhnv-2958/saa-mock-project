@@ -8,6 +8,8 @@ import io.github.jan.supabase.auth.SessionManager
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.logging.LogLevel
 import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.storage.Storage
+import io.github.jan.supabase.storage.resumable.MemoryResumableCache
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 
@@ -15,7 +17,7 @@ object SupabaseClientFactory {
     private const val TAG = "SupabaseClientFactory"
 
     /**
-     * Builds the app's Supabase client with Auth and Postgrest. One client, so PostgREST calls carry the user's token.
+     * Builds the app's Supabase client with Auth, Postgrest and Storage. One client, so PostgREST and Storage calls carry the user's token.
      *
      * @param sessionManager where the session lives; the app passes the deferred-delete, encrypted stack.
      * @param enableLifecycleCallbacks pauses token refresh in the background. Needs the Android process
@@ -42,6 +44,11 @@ object SupabaseClientFactory {
                 this.enableLifecycleCallbacks = enableLifecycleCallbacks
             }
             install(Postgrest)
+            install(Storage) { // appended last: Auth and Postgrest keep their init order
+                // Resumable uploads are never used here. The default cache is a SharedPreferences-backed Settings that
+                // needs an Android context at first use (NPE in JVM tests) and would add a plaintext prefs file.
+                resumable { cache = MemoryResumableCache() }
+            }
         }
     }
 }

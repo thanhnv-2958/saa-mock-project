@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR008_WriteKudo. VN = default locale: the texts of [iOS] Sun*Kudos_Gửi lời chúc Kudos (6885:9883) verbatim; web "Viết Kudo"
+     (ihQ26W78P2) for the content placeholder; every other string is an agent draft (VN draft: pending review, D012).
+     Key names are a frozen contract (plans/261213-1058-write-kudo-screen/integration-contract.md section 2): never rename or remove.
+     EN / JA live in values-en / values-ja (phase 06). Reused from other files, no new key: home_coming_soon_snackbar, a11y_all_kudos_back,
+     a11y_home_loading. -->
+<resources>
+    <!-- The top-bar title stays English in every language, like "All Kudos" and "Kudo". -->
+    <string name="write_kudo_title" translatable="false">New Kudo</string>
+    <string name="write_kudo_card_title">Gửi lời cám ơn và ghi nhận đến đồng đội</string>
+
+    <string name="write_kudo_recipient_label">Người nhận</string>
+    <!-- VN draft: pending review (the design only shows a chosen name) -->
+    <string name="write_kudo_recipient_placeholder">Chọn người nhận</string>
+    <!-- VN draft: pending review -->
+    <string name="write_kudo_recipient_empty">Không tìm thấy Sunner nào.</string>
+
+    <string name="write_kudo_award_label">Danh hiệu</string>
+    <string name="write_kudo_award_placeholder">Dành tặng một danh hiệu cho…</string>
+    <string name="write_kudo_award_hint">Ví dụ: Người truyền động lực cho tôi.\nDanh hiệu sẽ hiển thị làm tiêu đề Kudos của bạn.</string>
+
+    <string name="write_kudo_content_placeholder">Hãy gửi gắm lời cám ơn và ghi nhận đến đồng đội tại đây nhé!</string>
+    <string name="write_kudo_mention_hint">Bạn có thể “@ + tên” để nhắc tới đồng nghiệp khác</string>
+    <string name="write_kudo_community_standards">Tiêu chuẩn cộng đồng</string>
+
+    <!-- Hashtag and Image stay English like the filter button of the Kudos tab. The text after "(" is drawn grey. -->
+    <string name="write_kudo_hashtag_label">Hashtag</string>
+    <string name="write_kudo_hashtag_add">Hashtag (Tối đa 5)</string>
+    <string name="write_kudo_image_label">Image</string>
+    <string name="write_kudo_image_add">Image (Tối đa 5)</string>
+
+    <string name="write_kudo_anonymous_label">Gửi lời cám ơn và ghi nhận ẩn danh</string>
+    <string name="write_kudo_nickname_label">Nickname ẩn danh</string>
+
+    <string name="write_kudo_cancel">Huỷ</string>
+    <string name="write_kudo_send">Gửi đi</string>
+
+    <!-- Field errors (E20). VN draft: pending review -->
+    <string name="write_kudo_error_recipient">Vui lòng chọn người nhận.</string>
+    <string name="write_kudo_error_award">Vui lòng nhập danh hiệu.</string>
+    <string name="write_kudo_error_content">Vui lòng nhập nội dung.</string>
+    <string name="write_kudo_error_hashtag">Vui lòng chọn ít nhất 1 hashtag.</string>
+    <string name="write_kudo_error_nickname">Vui lòng nhập nickname ẩn danh.</string>
+    <string name="write_kudo_error_award_too_long">Danh hiệu tối đa 100 ký tự.</string>
+    <string name="write_kudo_error_content_too_long">Nội dung tối đa 1000 ký tự.</string>
+    <string name="write_kudo_error_nickname_too_long">Nickname tối đa 50 ký tự.</string>
+
+    <!-- Toasts (E23), shown by the shell. VN draft: pending review. %1$d = number of images that failed. -->
+    <string name="write_kudo_sent">Đã gửi Kudos thành công!</string>
+    <string name="write_kudo_send_failed">Không gửi được Kudos. Vui lòng thử lại.</string>
+    <plurals name="write_kudo_images_failed">
+        <item quantity="other">Kudos đã gửi, nhưng %1$d ảnh không tải lên được.</item>
+    </plurals>
+
+    <!-- Accessibility labels. %1$s = hashtag name without "#", %2$d = 1-based image position. -->
+    <string name="a11y_write_kudo_remove_hashtag">Bỏ hashtag %1$s</string>
+    <string name="a11y_write_kudo_remove_image">Bỏ ảnh %1$d</string>
+    <string name="a11y_write_kudo_format_bold">Đậm</string>
+    <string name="a11y_write_kudo_format_italic">Nghiêng</string>
+    <string name="a11y_write_kudo_format_strike">Gạch ngang</string>
+    <string name="a11y_write_kudo_format_numbered">Danh sách số</string>
+    <string name="a11y_write_kudo_format_link">Liên kết</string>
+    <string name="a11y_write_kudo_format_quote">Trích dẫn</string>
+</resources>

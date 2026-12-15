@@ -28,6 +28,7 @@ import com.thanhdnv.saa.auth.AuthSessionState
 import com.thanhdnv.saa.awards.AwardsViewModel
 import com.thanhdnv.saa.home.HomeViewModel
 import com.thanhdnv.saa.kudos.KudosViewModel
+import com.thanhdnv.saa.kudos.write.WriteKudoViewModel
 import com.thanhdnv.saa.language.AppLanguage
 import com.thanhdnv.saa.language.ProvideAppLocale
 import com.thanhdnv.saa.ui.navigation.FakeSessionAuthRepository
@@ -83,7 +84,7 @@ class SignedInShellKudosEntryTest {
         val viewModels = ShellTabViewModels(
             home = HomeViewModel(auth, shell.events, shell.awards),
             awards = AwardsViewModel(auth, shell.awardsScreen),
-            kudos = KudosViewModel(auth, shell.kudos, shell.kudosHearts),
+            kudos = KudosViewModel(auth, shell.kudos, shell.kudosHearts), writeKudo = WriteKudoViewModel(auth, shell.kudosCompose),
         )
         compose.setContent {
             ProvideAppLocale(AppLanguage.VN) {
@@ -94,7 +95,7 @@ class SignedInShellKudosEntryTest {
                             scrolls = rememberShellScrollStates(),
                             errorPopupAllowed = true, logoutEnabled = true, onLogoutClick = {},
                             onOpenAwards = { openAwards.incrementAndGet() },
-                            kudosNav = ShellKudosNav(false, null, { openKudos.incrementAndGet() }, {}, {}, {}),
+                            kudosNav = ShellKudosNav(false, null, { openKudos.incrementAndGet() }, {}, {}, {}, false, false, {}, {}, {}),
                             onComingSoon = { comingSoonCalls.incrementAndGet() },
                             showToast = {},
                             header = {},

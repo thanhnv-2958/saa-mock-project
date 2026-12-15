@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR008_WriteKudo, JA. Key names mirror values/strings_write_kudo.xml (frozen: plans/261213-1058-write-kudo-screen/integration-contract.md
+     section 2); texts are the JA column of docs/screens/SCR008_WriteKudo/spec.md section 3. Every string here is an agent draft:
+     pending native review (D015). "New Kudo" (write_kudo_title), "Hashtag" and "Image" stay English in every language. -->
+<resources>
+    <string name="write_kudo_card_title">チームメイトへの感謝と称賛を送りましょう</string>
+
+    <string name="write_kudo_recipient_label">宛先</string>
+    <string name="write_kudo_recipient_placeholder">宛先を選択</string>
+    <string name="write_kudo_recipient_empty">該当するSunnerが見つかりません。</string>
+
+    <string name="write_kudo_award_label">称号</string>
+    <string name="write_kudo_award_placeholder">称号を贈る…</string>
+    <string name="write_kudo_award_hint">例：私にやる気をくれる人。\n称号はKudosの見出しとして表示されます。</string>
+
+    <string name="write_kudo_content_placeholder">ここにチームメイトへの感謝と称賛を書きましょう！</string>
+    <string name="write_kudo_mention_hint">「@ + 名前」で他の同僚をメンションできます</string>
+    <string name="write_kudo_community_standards">コミュニティ基準</string>
+
+    <!-- Same text as VN on purpose -->
+    <string name="write_kudo_hashtag_label">Hashtag</string>
+    <string name="write_kudo_hashtag_add">Hashtag（最大5）</string>
+    <!-- Same text as VN on purpose -->
+    <string name="write_kudo_image_label">Image</string>
+    <string name="write_kudo_image_add">Image（最大5）</string>
+
+    <string name="write_kudo_anonymous_label">匿名で感謝と称賛を送る</string>
+    <string name="write_kudo_nickname_label">匿名ニックネーム</string>
+
+    <string name="write_kudo_cancel">キャンセル</string>
+    <string name="write_kudo_send">送信</string>
+
+    <string name="write_kudo_error_recipient">宛先を選択してください。</string>
+    <string name="write_kudo_error_award">称号を入力してください。</string>
+    <string name="write_kudo_error_content">メッセージを入力してください。</string>
+    <string name="write_kudo_error_hashtag">ハッシュタグを1つ以上選択してください。</string>
+    <string name="write_kudo_error_nickname">匿名ニックネームを入力してください。</string>
+    <string name="write_kudo_error_award_too_long">称号は100文字以内で入力してください。</string>
+    <string name="write_kudo_error_content_too_long">メッセージは1000文字以内で入力してください。</string>
+    <string name="write_kudo_error_nickname_too_long">ニックネームは50文字以内で入力してください。</string>
+
+    <!-- %1$d = number of images that failed -->
+    <string name="write_kudo_sent">Kudosを送信しました！</string>
+    <string name="write_kudo_send_failed">Kudosを送信できませんでした。もう一度お試しください。</string>
+    <plurals name="write_kudo_images_failed">
+        <item quantity="other">Kudosは送信されましたが、%1$d枚の画像をアップロードできませんでした。</item>
+    </plurals>
+
+    <!-- %1$s = hashtag name without "#", %1$d (image) = 1-based position -->
+    <string name="a11y_write_kudo_remove_hashtag">ハッシュタグ %1$s を削除</string>
+    <string name="a11y_write_kudo_remove_image">画像 %1$d を削除</string>
+    <string name="a11y_write_kudo_format_bold">太字</string>
+    <string name="a11y_write_kudo_format_italic">斜体</string>
+    <string name="a11y_write_kudo_format_strike">取り消し線</string>
+    <string name="a11y_write_kudo_format_numbered">番号付きリスト</string>
+    <string name="a11y_write_kudo_format_link">リンク</string>
+    <string name="a11y_write_kudo_format_quote">引用</string>
+</resources>

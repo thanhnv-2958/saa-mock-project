@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Remove-image badge, nodes I6885:9982;122:5610 / 5611 (8x8 red disc #D4271D, white x). Hand-drawn stand-in: the MoMorph export of the mm_media_IC node is not available for this V1-imported frame, glyph follows the design PNG. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="8dp"
+    android:height="8dp"
+    android:viewportWidth="8"
+    android:viewportHeight="8">
+    <path
+        android:fillColor="#D4271D"
+        android:pathData="M4,4m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="0.9"
+        android:pathData="M2.6,2.6L5.4,5.4M5.4,2.6L2.6,5.4" />
+</vector>

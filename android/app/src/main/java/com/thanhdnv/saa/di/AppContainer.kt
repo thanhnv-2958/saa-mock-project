@@ -31,11 +31,15 @@ import com.thanhdnv.saa.kudos.image.CoilKudosImageCache
 import com.thanhdnv.saa.kudos.image.KudosImageCache
 import com.thanhdnv.saa.kudos.image.buildKudosImageLoader
 import com.thanhdnv.saa.kudos.image.launchKudosImageCacheSignOutReset
+import com.thanhdnv.saa.kudos.write.AndroidKudosImageEncoder
+import com.thanhdnv.saa.kudos.write.KudosComposeRepository
+import com.thanhdnv.saa.kudos.write.SupabaseKudosComposeRepository
 import com.thanhdnv.saa.language.DataStoreLanguageRepository
 import com.thanhdnv.saa.language.LanguageRepository
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.storage.storage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -94,6 +98,15 @@ class AppContainer(context: Context) {
 
     /** The app's only write path (own `kudos_hearts` rows), on the same signed-in client as every read. */
     val kudosHeartRepository: KudosHeartRepository by lazy { SupabaseKudosHeartRepository(supabaseClient.postgrest) }
+
+    /** Write Kudo (F007): recipients, hashtags, `send_kudos`, and the JPEG upload to the private `kudos-images` bucket. */
+    val kudosComposeRepository: KudosComposeRepository by lazy {
+        SupabaseKudosComposeRepository(
+            supabaseClient.postgrest,
+            supabaseClient.storage,
+            AndroidKudosImageEncoder(appContext.contentResolver),
+        )
+    }
 }
 
 /** App-wide settings store; must be a single top-level instance per file. A corrupt file resets to defaults. */

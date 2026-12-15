@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR009_CommunityStandards, JA. Key names mirror values/strings_community_standards.xml (frozen: plans/261213-1058-write-kudo-screen/
+     integration-contract.md section 2). Drafted from the VN text (the design has VN only): every string here is an agent draft,
+     pending native review (D015). The bullet and the 1-10 numbers are drawn by the layout. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="community_standards_title">共通基準</string>
+    <string name="community_standards_heading">コミュニティ基準</string>
+    <string name="community_standards_intro">コミュニティ基準（Community Standards）は、Sun* Kudosの感謝と称賛の活動に参加するすべてのメンバーにとって、礼儀正しく、安全で、前向きな環境を守るために定められています。</string>
+    <string name="community_standards_spam_notice">以下の違反基準のいずれかに該当する内容はスパムとしてラベル付けされ、システムによって自動的に非表示になります。</string>
+    <string name="community_standards_rule_1">下品な言葉や罵倒、他者を侮辱・中傷する内容を使うこと。</string>
+    <string name="community_standards_rule_2">政治、宗教、性差別に関する話題に触れること。</string>
+    <string name="community_standards_rule_3">具体的な数値（売上、契約、KPI、顧客、プロジェクトコード、口座番号など）を含むこと。</string>
+    <string name="community_standards_rule_4">パートナー、顧客、外部組織の名前を挙げること。</string>
+    <string name="community_standards_rule_5">個人情報（メールアドレス、電話番号、住所、家族の情報）を含むこと。</string>
+    <string name="community_standards_rule_6">短時間に似た内容のメッセージを3件以上繰り返し送ること。</string>
+    <string name="community_standards_rule_7">Kudosの内容が短すぎ（30文字未満）、文脈がないこと（「ありがとうございます」「感謝」「Good job!」）。</string>
+    <string name="community_standards_rule_8">短時間に多数の相手やグループへ送ること（1通あたり3秒未満）。</string>
+    <!-- "..." is the literal spam example (three typed dots), not an ellipsis: the glyph would change the rule. -->
+    <string name="community_standards_rule_9" tools:ignore="TypographyEllipsis">スパム的な文字列（「.」「,」「...」などの記号だけ、または内容のない文字）。</string>
+    <string name="community_standards_rule_10">「ハート」の数が（平均的なユーザー行動に比べて）異常に急増すること。</string>
+    <string name="community_standards_security_heading">セキュリティ基準</string>
+    <string name="community_standards_security_lead">Sunnerは情報を守ることを約束します。すべてのメンバーには、システム上で共有する内容を秘密に保つ責任があります。</string>
+    <string name="community_standards_security_info">情報セキュリティ：Sunnerが共有するすべての情報は、システム上で秘密に保たれます。</string>
+    <string name="community_standards_security_scope">共有範囲：システム内の人事・プロジェクト情報はすべて機密です。Sunnerは、Sun*社内でのみ共有してください。</string>
+    <string name="community_standards_contact">サポート窓口：ご不明な点は、SAA運営担当のSlack duong.thi.thuy.anまでご連絡ください。</string>
+</resources>
