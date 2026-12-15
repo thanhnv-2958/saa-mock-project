@@ -81,7 +81,7 @@
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
       // Order matters: Home/Awards content first, then the Kudos screen (F005) content, then the Kudo detail additions
       // (anonymous Kudos, image rows) that update rows seed_kudos.sql inserted.
-      "sql_paths": ["./seed.sql", "./seed_kudos.sql", "./seed_kudos_detail.sql"]
+      "sql_paths": ["./seed.sql", "./seed_kudos.sql", "./seed_kudos_detail.sql", "./seed_write_kudo.sql"]
     },
 
     "network_restrictions": {

@@ -23,8 +23,9 @@ reaches Home, so an authorization layer is needed before the app holds real data
 ```bash
 supabase start                       # start the stack; prints local URLs and keys
 supabase status                      # show local URLs and keys again
-supabase db reset                    # recreate the DB, re-apply supabase/migrations, load seed.sql, seed_kudos.sql and
-                                     # seed_kudos_detail.sql, then upload the Kudo seed images into bucket kudos-images
+supabase db reset                    # recreate the DB, re-apply supabase/migrations, load seed.sql, seed_kudos.sql,
+                                     # seed_kudos_detail.sql and seed_write_kudo.sql, then upload the Kudo seed images
+                                     # into bucket kudos-images
 supabase seed buckets                # re-upload the seed images only (DB rows untouched); see "Kudo images" below
 supabase migration up                # apply only new migrations to a DB that is already seeded (keeps its rows)
 supabase test db                     # 514 pgTAP tests in supabase/tests/database (see Tests below)
@@ -147,6 +148,11 @@ Migration `20261214015313_add_send_kudos_and_kudos_image_upload.sql`. Additive o
 | `kudos_images_objects_insert_own_kudos` (policy on `storage.objects`) | `INSERT` for `authenticated`: bucket `kudos-images`, name `<id>/<1..5>.jpg`, `is_kudos_sender(<id>)`. No UPDATE or DELETE policy, so an upload never overwrites. Orphan objects (upload ok, record step failed or timed out) are accepted in v1 |
 
 `EXECUTE` on the three functions is revoked from `public` and `anon` and granted to `authenticated`. The identity rule trusts the JWT `email` claim, so the hosted project must keep the email auth provider and anonymous sign-ins OFF and Google as the only provider: see the pre-release checklist in `docs/system/permissions.md` § 3. Tests: `kudos_send_rpc.test.sql` (47), `kudos_recipient_options.test.sql` (16), `kudos_image_upload_policy.test.sql` (65).
+
+Local data for trying the form on a device:
+- `seed_write_kudo.sql` (loaded last by `supabase db reset`) adds 10 more `@example.invalid` sunners with no kudos, so the recipient picker has people to search; Spotlight, the board and the stats do not change.
+- The picker and `send_kudos` answer sunners only, and a Google account you sign in with is not one. After signing in once on the device, run `docker exec -i supabase_db_backend psql -U postgres < backend/supabase/snippets/link-signed-in-accounts-to-sunners.sql` (from the repo root): it makes every non-anonymous local account without a sunner a sunner (`CEVC1`, name from the Google profile). Safe to rerun; a reset drops the link with the account, so sign in and run it again. Local stack only.
+- `supabase test db` expects a freshly reset DB: a linked real account fails `kudos_base_tables` test 61 (seed emails are `@example.invalid` only), and hearts given while trying the app change the heart counts the seed tests read. Run `supabase db reset` before the tests.
 
 ## Kudo images (bucket `kudos-images`)
 
