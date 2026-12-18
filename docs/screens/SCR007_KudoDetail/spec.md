@@ -80,7 +80,7 @@ Phần cuộn chỉ là R2; R1 đứng yên. Thiết kế liệt kê theo thứ 
 | E07 | Người nhận: chữ cái đầu, tên, mã phòng ban, sao, chip danh hiệu | display field | — | Dữ liệu của Kudos | Conditional | Bấm hiện "Sắp ra mắt" | API field | như E04 | hidden | binding: `kudos_feed.receiver_name`, `receiver_department`, `receiver_title_badge`, `receiver_kudos_received` |
 | E08 | Thời gian | display field | — | Dữ liệu của Kudos | Conditional | — | API field | "HH:mm - MM/DD/YYYY" giờ máy | hidden | binding: `kudos_feed.created_at` |
 | E09 | Tiêu đề Kudo (giữa, đậm, chữ hoa) | display field | — | Dữ liệu của Kudos | Conditional | — | API field | raw | hidden (không tiêu đề) | binding: `kudos_feed.title` |
-| E10 | Nội dung đầy đủ (không cắt dòng) | display field | — | Dữ liệu của Kudos | Conditional | — | API field | raw, nhiều dòng | hidden | binding: `kudos_feed.content` |
+| E10 | Nội dung đầy đủ (không cắt dòng) | display field | — | Dữ liệu của Kudos | Conditional | Bấm liên kết (chỉ địa chỉ http hoặc https) mở địa chỉ ở trình duyệt ngoài; nhắc tên không bấm được (chưa có màn Hồ sơ) | API field | Markdown dựng thành chữ có định dạng: đậm, nghiêng, gạch ngang, danh sách số theo số đã gõ, trích dẫn thụt lề kèm thanh nhấn trái, liên kết gạch chân màu nhấn, nhắc tên "@Tên" màu nhấn; không lộ ký tự đánh dấu; nhiều dòng; Kudos cũ chữ thuần hiện y như trước (F007) | hidden | binding: `kudos_feed.content` |
 | E11 | Dải ảnh, 0..5 ô theo thứ tự `position` | list | — | Ảnh của Kudos | Conditional | — | API field | các ô cùng cỡ cạnh nhau | hidden (0 ảnh, không chừa khoảng trống) | binding: `kudos_images.storage_path`, `position` |
 | E12 | Ô ảnh (một ảnh; xám khi đang tải hoặc lỗi) | button | — | Enabled | Conditional | Mở trình xem E21 ở ảnh đó | API field | ảnh tải qua Storage; ô xám khi chưa có | ô xám | binding: Storage `kudos-images` |
 | E13 | Hàng hashtag, mọi hashtag, không cắt dòng | list | — | Hashtag của Kudos | Conditional | Bấm hashtag hiện "Sắp ra mắt", không lọc | API field | "#tên", màu đỏ của thiết kế | hidden (không hashtag) | binding: `kudos_feed.hashtags` |
@@ -125,6 +125,7 @@ Dùng lại chuỗi có sẵn: nhãn đọc nút back E01 là `a11y_all_kudos_ba
 | Đóng trình xem ảnh | E22, vùng ngoài ảnh, Back hệ thống | tap hoặc Back | Trình xem đang mở | Trình xem đóng; về thẻ đúng vị trí cuộn; Back không rời màn | TBD (draft) |
 | Chuyển ảnh trong trình xem | E21 | vuốt ngang | Kudos có hơn 1 ảnh (D042) | Sang ảnh kề của cùng Kudos; ở ảnh đầu hoặc cuối thì dừng; không phóng to; xoay máy thì mở lại đúng ảnh đang xem | TBD (draft) |
 | Thả hoặc bỏ tim | E14 | tap | Kudos không phải của mình | Số tim và màu tim đổi sau khi máy chủ trả lời (F006); cùng Kudos ở tab Kudos và All Kudos đổi theo ngay | TBD (draft) |
+| Mở liên kết trong nội dung | E10 | tap vào chữ liên kết | Liên kết có địa chỉ http hoặc https | Mở địa chỉ ở trình duyệt ngoài, app ở lại màn; địa chỉ khác (javascript, intent, tel...) hiện như chữ thường và không bấm được; không có trình duyệt hoặc hệ thống từ chối địa chỉ thì không làm gì, không lỗi | `KudosRichTextMapper.kt#openKudosLink` |
 | Chép link | E15 | tap | Thẻ đang hiện | Link vào clipboard; hiện E23 "Link copied — ready to share!" | TBD (draft) |
 | Bấm nút chưa có màn | E04, E05, E07, E13 | tap người gửi, người nhận, hashtag | — | Hiện E23 "Sắp ra mắt"; ở lại màn; hashtag không lọc; bấm liên tiếp không xếp chồng | TBD (draft) |
 
@@ -252,7 +253,7 @@ Bấm người gửi, người nhận hoặc hashtag trên thẻ không mở mà
 | ARIA roles/labels | [EXPECTED] | Nút back E01 có nhãn đọc dùng chuỗi back có sẵn ("Quay lại"); biểu tượng ẩn danh E05 đọc "Người gửi ẩn danh"; mỗi ô ảnh E12 đọc "Ảnh n trên m của Kudos" và là nút; trình xem E21 đọc "Ảnh n trên m, xem toàn màn hình", nút đóng E22 đọc "Đóng ảnh"; nút tim đọc trạng thái như thẻ danh sách (đã tim, chưa tim, Kudos của bạn không thể thả tim); Copy Link kèm tên người nhận; sao đọc "1 sao", "2 sao", "3 sao"; ảnh chữ cái đầu, mũi tên và nền key-visual là trang trí |
 | Keyboard navigation | [EXPECTED] | Phần tử bấm được tới bằng thanh điều hướng của TalkBack; thứ tự từ trên xuống: back, tiêu đề, người gửi, người nhận, thời gian, tiêu đề Kudo, nội dung, các ảnh, hashtag, tim, Copy Link |
 | Focus management | [EXPECTED] | Khi trình xem ảnh mở, tiêu điểm vào nút đóng hoặc ảnh và không lọt ra các phần tử phía sau; khi đóng, tiêu điểm trở về ô ảnh đã bấm; popup lỗi giữ tiêu điểm tới khi đóng |
-| Screen reader compatibility | [EXPECTED] | Spinner E16 có mô tả "đang tải"; câu không tìm thấy E17 đọc như văn bản thường |
+| Screen reader compatibility | [EXPECTED] | Spinner E16 có mô tả "đang tải"; câu không tìm thấy E17 đọc như văn bản thường; nội dung E10 có định dạng được đọc kèm ngắt dòng: mỗi đoạn danh sách hoặc trích dẫn ở một dòng riêng, không lộ ký tự đánh dấu |
 | Error announcement | [EXPECTED] | Popup lỗi E19 và toast E23 được đọc khi xuất hiện; ô ảnh lỗi chỉ đọc nhãn ảnh, không thêm thông báo |
 
 ## 10. Responsive Behavior

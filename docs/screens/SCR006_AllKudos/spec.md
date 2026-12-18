@@ -72,7 +72,7 @@ Phần cuộn chỉ là R3; R1 và R2 nằm ngoài danh sách nên đứng yên.
 | E04 | Khối tiêu đề: dòng nhỏ "Sun* Annual Awards 2025" và "ALL KUDOS" (luôn tiếng Anh ở cả ba ngôn ngữ) | display field | — | Hiện | Always | — | static | — | — | N/A |
 | E05 | Danh sách thẻ Kudos, mới nhất trước (hoà theo id), mỗi lần 10 thẻ | list | — | Trang đầu | Conditional | Cuộn gần cuối thì tải 10 thẻ kế | API field | thẻ cùng kiểu thẻ ở tab Kudos | hiện E15 | binding: `kudos_feed` |
 | E06 | Thẻ: người gửi, người nhận (chữ cái đầu, tên, mã phòng ban, sao, chip danh hiệu) | display field | — | Dữ liệu của Kudos | Conditional | Bấm hiện "Sắp ra mắt" | API field | tên cắt gọn một dòng; 0 sao thì ẩn sao; không có danh hiệu thì ẩn chip | hidden | binding: `kudos_feed.sender_name`, `receiver_name`, `sender_department`, `receiver_department`, `sender_title_badge`, `receiver_title_badge`, `*_kudos_received` |
-| E07 | Thẻ: thời gian, tiêu đề, nội dung | display field | — | Dữ liệu của Kudos | Conditional | Bấm thẻ hiện "Sắp ra mắt" | API field | thời gian "HH:mm - MM/DD/YYYY" giờ máy | hidden | binding: `kudos_feed.created_at`, `title`, `content` |
+| E07 | Thẻ: thời gian, tiêu đề, nội dung | display field | — | Dữ liệu của Kudos | Conditional | Bấm thẻ hiện "Sắp ra mắt" | API field | thời gian "HH:mm - MM/DD/YYYY" giờ máy; nội dung cắt gọn 3 dòng và dựng định dạng như E10 của SCR005_Kudos (cùng thẻ, F007): liên kết chỉ được tô màu, không bấm được riêng; nhắc tên màu nhấn, không bấm được; Kudos cũ chữ thuần hiện y như trước | hidden | binding: `kudos_feed.created_at`, `title`, `content` |
 | E08 | Thẻ: hàng hashtag (chip) | list | — | Hashtag của Kudos | Conditional | Bấm hashtag hiện "Sắp ra mắt", không lọc | API field | "#tên" | hidden (không hashtag) | binding: `kudos_feed.hashtags` |
 | E09 | Thẻ: số tim và nút tim (F006 sở hữu hành vi) | button | — | Số người đã tim | Conditional | Thả hoặc bỏ tim; đổi ngay ở tab Kudos | API field | số nguyên | 0 | binding: `kudos_feed.hearts_count`, `hearted_by_me` |
 | E10 | Thẻ: Copy Link | button | — | Enabled | Conditional | Chép link, hiện toast E19 | computed | — | — | N/A |
@@ -213,7 +213,7 @@ Nút nổi "S", ABOUT KUDOS và "Chi tiết" (Home, Awards) mở tab Kudos, khô
 | ARIA roles/labels | [EXPECTED] | Nút back và Copy Link có nhãn đọc được (Copy Link kèm tên người nhận); sao đọc "1 sao", "2 sao", "3 sao"; ảnh chữ cái đầu và nền key-visual là trang trí; nhãn nút back dùng chuỗi back có sẵn của app (D027) |
 | Keyboard navigation | [EXPECTED] | Phần tử bấm được tới bằng thanh điều hướng của TalkBack; thứ tự từ trên xuống: back, tiêu đề, các thẻ |
 | Focus management | [EXPECTED] | Popup lỗi giữ tiêu điểm tới khi đóng; sau khi tải thêm trang kế, tiêu điểm đang ở thẻ nào vẫn ở thẻ đó |
-| Screen reader compatibility | [EXPECTED] | Spinner trang đầu và spinner cuối có mô tả "đang tải" |
+| Screen reader compatibility | [EXPECTED] | Spinner trang đầu và spinner cuối có mô tả "đang tải"; nội dung thẻ có định dạng đọc từng đoạn ở một dòng riêng |
 | Error announcement | [EXPECTED] | Popup lỗi và toast (kể cả toast lỗi trang kế) được đọc khi xuất hiện |
 
 ## 10. Responsive Behavior
