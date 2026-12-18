@@ -9,9 +9,10 @@ import androidx.compose.ui.graphics.Color
 /** Sample data of the Write Kudo previews: the texts of the Figma frame 6885:9883, the names of the Kudos tab frame for the pickers. */
 internal val PreviewNoActions = WriteKudoActions(
     onBack = {}, onRecipientFieldTap = {}, onRecipientTextChange = {}, onRecipientPicked = {}, onRecipientPickerDismiss = {},
-    onTitleChange = {}, onContentChange = {}, onNicknameChange = {}, onFieldBlur = {}, onFormatTap = {}, onCommunityStandards = {},
+    onTitleChange = {}, onContentChange = {}, onNicknameChange = {}, onFieldBlur = {}, onCommunityStandards = {},
     onAddHashtagTap = {}, onHashtagPicked = {}, onHashtagPickerDismiss = {}, onRemoveHashtag = {}, onAddImageTap = {},
     onRemoveImage = {}, onAnonymousChange = {}, onCancel = {}, onSend = {},
+    onFormatToggle = {}, onLinkUrlChange = {}, onLinkConfirm = {}, onLinkDismiss = {}, onMentionPicked = {},
 )
 
 /** The slot draws nothing: the grey tiles of photos that are loading or failed. */
@@ -36,7 +37,7 @@ private val FigmaHashtags = listOf("BE OPTIMISTIC", "WASSHOI", "BE A TEAM").mapI
 internal val PreviewEmptyForm = WriteKudoScreenUi(
     recipientText = "", recipientPicker = null, title = "", content = "", hashtags = emptyList(), hashtagPicker = null,
     canAddHashtag = true, imageUris = emptyList(), canAddImage = true, isAnonymous = false, nickname = "", errors = emptyMap(),
-    sendButton = WriteKudoSendButtonUi.Disabled, locked = false,
+    sendButton = WriteKudoSendButtonUi.Disabled, locked = false, activeFormats = emptySet(), linkDialog = null, mentionPopup = null,
 )
 
 /** The Figma sample: chosen recipient, 3 hashtags, 5 photos, anonymous on with "Doraemon". */
@@ -78,3 +79,17 @@ internal val PreviewTooLongErrors = PreviewFilledForm.copy(
 )
 
 internal val PreviewSending = PreviewFilledForm.copy(sendButton = WriteKudoSendButtonUi.Sending, locked = true)
+
+/** Rich text (F007): Bold + Italic active in the toolbar, the Figma sample text. */
+internal val PreviewBoldItalicActive = PreviewFilledForm.copy(activeFormats = setOf(WriteKudoFormatUi.Bold, WriteKudoFormatUi.Italic))
+
+/** Content over the raw limit: the red box and the RawTooLong line (BR-031). */
+internal val PreviewRawTooLong = PreviewFilledForm.copy(
+    errors = mapOf(WriteKudoFieldUi.Content to WriteKudoFieldErrorUi.RawTooLong),
+    sendButton = WriteKudoSendButtonUi.Disabled,
+)
+
+/** Link dialog: just opened (no error, "Chèn" off), an invalid address typed, a valid one. example.com is the reserved sample domain. */
+internal val PreviewLinkDialogEmpty = WriteKudoLinkDialogUi(url = "", showError = false, canInsert = false)
+internal val PreviewLinkDialogInvalid = WriteKudoLinkDialogUi(url = "example.com", showError = true, canInsert = false)
+internal val PreviewLinkDialogValid = WriteKudoLinkDialogUi(url = "https://example.com", showError = false, canInsert = true)

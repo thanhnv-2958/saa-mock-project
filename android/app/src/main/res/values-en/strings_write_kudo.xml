@@ -38,6 +38,14 @@
     <string name="write_kudo_error_award_too_long">The title can be up to 100 characters.</string>
     <string name="write_kudo_error_content_too_long">The message can be up to 1000 characters.</string>
     <string name="write_kudo_error_nickname_too_long">The nickname can be up to 50 characters.</string>
+    <!-- Rich text (F007 BR-031, DEC-021..DEC-023; phase 08). Agent draft: pending native review (D015). -->
+    <string name="write_kudo_error_content_raw_too_long">Your message has too much formatting or a link that is too long.</string>
+
+    <!-- Link dialog opened by the Link tile of the toolbar -->
+    <string name="write_kudo_link_dialog_title">Insert link</string>
+    <string name="write_kudo_link_url_hint">Link address</string>
+    <string name="write_kudo_link_insert">Insert</string>
+    <string name="write_kudo_error_link_url">The address must start with http:// or https://.</string>
 
     <!-- %1$d = number of images that failed -->
     <string name="write_kudo_sent">Kudos sent!</string>
@@ -56,4 +64,7 @@
     <string name="a11y_write_kudo_format_numbered">Numbered list</string>
     <string name="a11y_write_kudo_format_link">Link</string>
     <string name="a11y_write_kudo_format_quote">Quote</string>
+    <!-- State of a toolbar tile, read after its label (phase 08, agent draft: pending native review, D015) -->
+    <string name="a11y_write_kudo_format_on">On</string>
+    <string name="a11y_write_kudo_format_off">Off</string>
 </resources>
