@@ -11,6 +11,7 @@ import com.thanhdnv.saa.language.AppLanguage
 import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.TAB_AWARDS
 import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.TAB_KUDOS
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +27,9 @@ class SignedInShellWriteKudoStandardsTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val shell = SignedInShellTestHarness(compose)
+
+    @Before
+    fun showOverTheLockScreen() = compose.showOverTheLockScreen()
 
     private fun openStandards() {
         shell.field("writeKudoCommunityStandards").performScrollTo().performClick()

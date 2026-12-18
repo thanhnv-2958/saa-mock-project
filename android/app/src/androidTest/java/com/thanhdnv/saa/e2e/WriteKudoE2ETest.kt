@@ -1,6 +1,7 @@
 package com.thanhdnv.saa.e2e
 
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.thanhdnv.saa.R
 import com.thanhdnv.saa.e2e.support.AllKudosScreenDriver
@@ -8,6 +9,7 @@ import com.thanhdnv.saa.e2e.support.E2EConfig
 import com.thanhdnv.saa.e2e.support.KudoDetailScreenDriver
 import com.thanhdnv.saa.e2e.support.KudosScreenDriver
 import com.thanhdnv.saa.e2e.support.SaaAppDriver
+import com.thanhdnv.saa.e2e.support.WriteKudoRichTextDriver
 import com.thanhdnv.saa.e2e.support.WriteKudoScreenDriver
 import com.thanhdnv.saa.e2e.support.WriteKudoScreenDriver.Companion.CONTENT_FIELD
 import com.thanhdnv.saa.e2e.support.WriteKudoScreenDriver.Companion.TITLE_FIELD
@@ -41,6 +43,7 @@ class WriteKudoE2ETest {
     private val allKudos by lazy { AllKudosScreenDriver(app.compose, screens) }
     private val detail by lazy { KudoDetailScreenDriver(app.compose, screens) }
     private val write by lazy { WriteKudoScreenDriver(app.compose, screens, app.device) }
+    private val rich by lazy { WriteKudoRichTextDriver(app.compose, app.device) }
     private val account = E2EConfig.googleAccount
     private val runId = WriteKudoScreenDriver.runId()
 
@@ -101,6 +104,7 @@ class WriteKudoE2ETest {
         write.tapSendField()
         assertTrue("New Kudo form not shown", write.awaitForm())
         write.typeTitle(cancelTitle())
+        write.hideKeyboard() // the IME sliding up moves the bottom bar under the tap: settle it first, as before "Gửi đi"
         write.tapCancel()
         assertTrue("Huỷ did not leave the form", write.awaitFormGone())
         assertTrue("not on the Kudos tab after Huỷ", screens.awaitText(screens.text(R.string.kudos_view_all)))
@@ -122,6 +126,48 @@ class WriteKudoE2ETest {
         assertTrue("the form is still shown on Awards", pollUntil(E2EConfig.SCREEN_TIMEOUT_MS) { !write.isFormShown() })
     }
 
+    /** Rich text (FR-325, FR-610, FR-353..FR-355): bold, a one-token mention, a link; no raw marker on the card or detail. */
+    @Test
+    fun sendRichText_boldMentionLink_cardAndDetailShowNoMarkers_linkOpensBrowser() {
+        startSignedIn()
+        kudos.tapKudosTab()
+        assertTrue("Highlight page 1/5 not shown", screens.awaitText("1/5"))
+
+        write.tapSendField()
+        assertTrue("New Kudo form not shown", write.awaitForm())
+        write.pickRecipient(RECIPIENT_FILTER, RECIPIENT_NAME)
+        write.typeTitle(richTitle())
+        write.pickFirstHashtag()
+        rich.typeInContent(LEAD)
+        rich.selectContent(TextRange(0, BOLD.length))
+        rich.tapFormat("bold")
+        rich.selectContent(TextRange(LEAD.length))
+        check(rich.mentionRecipient(QUERY, RECIPIENT_NAME)) { "the \"@\" list does not offer the recipient: ${rich.mentionState()}" }
+        rich.backspace() // the auto-inserted trailing space goes first; the name stays whole
+        assertTrue("1st Backspace: the space is not gone, or the name changed: '${rich.contentText()}'", rich.contentText().endsWith("@$RECIPIENT_NAME"))
+        rich.backspace() // then the whole mention token (atomic, FR-325): no partial name left
+        assertEquals("2nd Backspace: the mention token is not removed whole", LEAD.trim(), rich.contentText().trim())
+        check(rich.mentionRecipient(QUERY, RECIPIENT_NAME)) { "the \"@\" list does not offer the recipient again: ${rich.mentionState()}" }
+        assertTrue("the Link dialog did not insert the address", rich.insertLinkAtCaret(URL))
+
+        write.hideKeyboard() // the link dialog hands the focus back to the editor: an IME up over "Gửi đi" would take the tap
+        write.tapSend()
+        assertTrue("form still open after Gửi đi", write.awaitFormGone())
+        assertTrue("sent Kudos title not on the tab after the refresh", screens.awaitText(richTitle()))
+        assertTrue("success toast still over the card", write.awaitToastGone())
+        detail.revealAllKudosCardDetail(NEWEST)
+        check(rich.awaitMessage(URL, LEAD.trim()) && rich.awaitMessage(URL, "@$RECIPIENT_NAME")) { "compact card: ${rich.messagesWith(URL)}" }
+        assertTrue("compact card shows raw Markdown", rich.noRawMarkers(URL))
+
+        rich.tapLink(URL) // DEC-020: a tap on a compact card's link opens the detail
+        assertTrue("the link on the compact card did not open the detail", detail.awaitDetail())
+        assertTrue("detail shows raw Markdown or lacks the mention", rich.noRawMarkers(URL) && rich.messageShows(URL, "@$RECIPIENT_NAME"))
+        rich.tapLink(URL)
+        assertTrue("the link did not open the browser, or the detail did not return", rich.linkOpensExternalBrowser() && detail.isDetailShown())
+        detail.tapDetailBack()
+        assertTrue("top-bar back did not leave the Kudo detail", detail.awaitDetailGone())
+    }
+
     /** Fresh sign-in in Vietnamese: the app keeps its language across tests, so each test sets its own. */
     private fun startSignedIn() {
         runBlocking { app.saveLanguage(AppLanguage.VN) }
@@ -133,11 +179,18 @@ class WriteKudoE2ETest {
 
     private fun cancelTitle() = "E2E-$runId-cancel"
 
+    private fun richTitle() = "E2E-$runId-rich"
+
     private companion object {
         /** Filter for the one seeded sunner the E2E account is not linked to (the fixture links the account to another). */
         const val RECIPIENT_FILTER = "Chức"
         const val RECIPIENT_NAME = "Nguyễn Bá Chức"
         const val CONTENT = "Cảm ơn bạn rất nhiều vì đã hỗ trợ nhóm"
+
+        const val LEAD = "Cảm ơn bạn "
+        const val BOLD = "Cảm ơn"
+        const val QUERY = "Ch"
+        const val URL = "https://example.com"
 
         /** The newest card of the ALL KUDOS section (the sent Kudos, once the list refreshes). */
         const val NEWEST = 0

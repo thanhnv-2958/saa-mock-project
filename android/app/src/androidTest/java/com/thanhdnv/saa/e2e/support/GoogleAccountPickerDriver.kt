@@ -52,6 +52,6 @@ class GoogleAccountPickerDriver(private val device: UiDevice) {
         const val GMS = "com.google.android.gms"
         val EMAIL_TEXTS = By.pkg(GMS).textContains("@")
         val CONSENT_BUTTON = By.pkg(GMS).clickable(true)
-            .text(Pattern.compile("(?i)continue|tiếp tục|agree|đồng ý|allow|cho phép"))
+            .text(Pattern.compile("(?is)(continue|tiếp tục|agree|đồng ý|allow|cho phép)(\\s.*)?")) // whole text, starting with the word: never "Don't allow"
     }
 }
