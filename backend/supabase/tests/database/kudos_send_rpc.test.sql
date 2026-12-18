@@ -3,12 +3,15 @@
 -- comes from the top-level JWT email (any case, never user_metadata); every refusal leaves no kudos / kudos_hashtags
 -- row; a resend of the same p_id by the same sender returns it and writes nothing, by another sender fails. Also the
 -- two length CHECKs on kudos (the table layer under the function) and kudos_feed masking an anonymous Kudos sent here.
+-- Content is a Markdown string (BR-031): the function and kudos_content_max_length bound its raw char_length at 4000
+-- (migration *_raise_kudos_content_raw_max_length.sql, recreating send_kudos); the contract block below is the
+-- regression guard that the recreated function kept its definer, search_path, grants and single signature.
 -- Every call goes through rows_json / throws_ok / lives_ok, so a missing function fails assertions, not the file.
 -- Needs the seed rows: run `supabase db reset && supabase test db` from backend/.
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(47);
+select plan(50);
 
 -- Rows of a query as one jsonb array, or {"error": ...} when it fails.
 create function pg_temp.rows_json(query text) returns jsonb language plpgsql as $f$
@@ -30,6 +33,12 @@ create function pg_temp.send_sql(p_id uuid, p_receiver uuid, p_title text, p_con
   p_anon boolean default false, p_name text default null) returns text language sql as $f$
   select format('select public.send_kudos(%L::uuid, %L::uuid, %L::text, %L::text, %L::uuid[], %L::boolean, %L::text) as id',
                 p_id, p_receiver, p_title, p_content, p_tags, p_anon, p_name) $f$;
+-- A 1001-character raw Markdown content (every marker of the subset and a mention): over the old 1000 bound, and the
+-- server must store it as is (it never parses Markdown, RISK-06).
+create function pg_temp.markdown_1001() returns text language sql as $f$
+  select m || repeat('ằ', 1001 - char_length(m))
+    from (select '1. **Cảm ơn** *em* ~~đã~~ [hỗ trợ](https://example.invalid/a?b=1) @[Dương thúy An]('
+                 || md5('kudos-seed:sunner:an')::uuid || E')\n> ' as m) s $f$;
 -- request.jwt.claims for an account with this top-level email (NULL = no email claim) and optional user_metadata email.
 create function pg_temp.claims(p_email text, p_meta_email text default null, p_anonymous boolean default null) returns text
   language sql as $f$
@@ -55,20 +64,27 @@ select is(pg_temp.rows_json($$ select a.grantee from pg_proc p cross join latera
                                 where p.oid = 'public.send_kudos(uuid,uuid,text,text,uuid[],boolean,text)'::regprocedure
                                   and a.privilege_type = 'EXECUTE' and a.grantee = 0 $$),
   '[]'::jsonb, 'PUBLIC holds no EXECUTE on send_kudos');
+select is(pg_temp.rows_json($$ select count(*)::int as n from pg_proc
+                                where proname = 'send_kudos' and pronamespace = 'public'::regnamespace $$),
+  '[{"n": 1}]'::jsonb, 'exactly one send_kudos overload (recreating it left no second signature behind)');
 
--- ── Table layer (FR-013, SC-004): the two new CHECKs refuse even the owner; NULL titles of old rows stay legal ──
+-- ── Table layer (FR-013, SC-004): the two CHECKs refuse even the owner; NULL titles of old rows stay legal ──
 select is(pg_temp.rows_json($$ select conname from pg_constraint where conrelid = 'public.kudos'::regclass and contype = 'c'
                                   and conname in ('kudos_title_max_length', 'kudos_content_max_length') order by conname $$),
   '[{"conname": "kudos_content_max_length"}, {"conname": "kudos_title_max_length"}]'::jsonb,
   'kudos has the CHECKs kudos_title_max_length and kudos_content_max_length');
 select throws_ok(format($$ insert into public.kudos (sender_id, receiver_id, title, content) values (%L, %L, %L, %L) $$,
-                        pg_temp.sunner('linh'), pg_temp.sunner('quy'), v.title, v.content), '23514', null, v.label)
-  from (values (repeat('Ằ', 101), 'Cảm ơn', 'a direct insert with a 101-character title is refused (23514)'),
-               ('Cảm ơn', repeat('ằ', 1001), 'a direct insert with a 1001-character content is refused (23514)')) v (title, content, label);
+                        pg_temp.sunner('linh'), pg_temp.sunner('quy'), v.title, v.content), '23514',
+                 format('new row for relation "kudos" violates check constraint "%s"', v.constraint_name), v.label)
+  from (values (repeat('Ằ', 101), 'Cảm ơn', 'kudos_title_max_length',
+                'a direct insert with a 101-character title is refused by kudos_title_max_length'),
+               ('Cảm ơn', repeat('ằ', 4001), 'kudos_content_max_length',
+                'a direct insert with a 4001-character raw content is refused by kudos_content_max_length'))
+       v (title, content, constraint_name, label);
 select lives_ok(format($$ insert into public.kudos (sender_id, receiver_id, title, content)
                           values (%L, %L, null, 'Cảm ơn'), (%L, %L, %L, %L) $$, pg_temp.sunner('linh'), pg_temp.sunner('quy'),
-                       pg_temp.sunner('linh'), pg_temp.sunner('quy'), repeat('Ằ', 100), repeat('ằ', 1000)),
-  'a NULL title, a 100-character title and a 1000-character content are accepted (counted in characters)');
+                       pg_temp.sunner('linh'), pg_temp.sunner('quy'), repeat('Ằ', 100), repeat('ằ', 4000)),
+  'a NULL title, a 100-character title and a 4000-character raw content are accepted (counted in characters)');
 
 -- ── anon: no EXECUTE (SC-001) ──
 set local role anon;
@@ -96,10 +112,14 @@ select throws_ok(pg_temp.send_sql(pg_temp.kid(103), pg_temp.sunner('linh'), 'C�
 select is(pg_temp.rows_json(pg_temp.send_sql(pg_temp.kid(1), pg_temp.sunner('quy'), '  Cảm ơn  ', '  Cảm ơn em đã hỗ trợ  ',
                                              pg_temp.tags(1, 2, 1))),
   jsonb_build_array(jsonb_build_object('id', pg_temp.kid(1))), 'send_kudos returns the p_id it was given');
--- Boundaries (SC-004): 100 / 1000 / 50 characters after trimming are accepted; 7 ids with 5 distinct are accepted.
-select lives_ok(pg_temp.send_sql(pg_temp.kid(2), pg_temp.sunner('quy'), '  ' || repeat('Ằ', 100) || '  ', repeat('ằ', 1000),
+-- Boundaries (SC-004): 100 / 4000 raw / 50 characters after trimming are accepted; 7 ids with 5 distinct are accepted.
+select lives_ok(pg_temp.send_sql(pg_temp.kid(2), pg_temp.sunner('quy'), '  ' || repeat('Ằ', 100) || '  ', repeat('ằ', 4000),
                                  pg_temp.tags(1), true, ' ' || repeat('Ẩ', 50) || ' '),
-  'an anonymous Kudos with a 100-character title, 1000-character content and 50-character name is accepted');
+  'an anonymous Kudos with a 100-character title, 4000-character raw content and 50-character name is accepted');
+select is(pg_temp.rows_json(pg_temp.send_sql(pg_temp.kid(5), pg_temp.sunner('quy'), 'Cảm ơn', pg_temp.markdown_1001(),
+                                             pg_temp.tags(1))),
+  jsonb_build_array(jsonb_build_object('id', pg_temp.kid(5))),
+  'a 1001-character raw Markdown content (over the old 1000 bound) is accepted');
 select lives_ok(pg_temp.send_sql(pg_temp.kid(3), pg_temp.sunner('quy'), 'Cảm ơn', 'Cảm ơn', pg_temp.tags(1, 2, 3, 4, 5, 5, 1)),
   'seven hashtag ids with five distinct are accepted (counted after de-duplication)');
 select lives_ok(pg_temp.send_sql(pg_temp.kid(4), pg_temp.sunner('quy'), 'Cảm ơn', 'Cảm ơn', pg_temp.tags(2), false, 'Bí ẩn'),
@@ -122,7 +142,7 @@ select throws_ok(pg_temp.send_sql(pg_temp.kid(v.n), coalesce(v.receiver, pg_temp
     (119, null, repeat('Ằ', 101), 'Cảm ơn', pg_temp.tags(1), false, null, 'P0001', 'invalid_kudos', 'a 101-character title is refused'),
     (120, null, 'Cảm ơn', null, pg_temp.tags(1), false, null, 'P0001', 'invalid_kudos', 'a NULL content is refused'),
     (121, null, 'Cảm ơn', E'  \n ', pg_temp.tags(1), false, null, 'P0001', 'invalid_kudos', 'a blank content is refused'),
-    (122, null, 'Cảm ơn', repeat('ằ', 1001), pg_temp.tags(1), false, null, 'P0001', 'invalid_kudos', 'a 1001-character content is refused'),
+    (122, null, 'Cảm ơn', repeat('ằ', 4001), pg_temp.tags(1), false, null, 'P0001', 'invalid_kudos', 'a 4001-character raw content is refused'),
     (123, null, 'Cảm ơn', 'Cảm ơn', pg_temp.tags(1), true, null, 'P0001', 'invalid_kudos', 'anonymous without a name is refused'),
     (124, null, 'Cảm ơn', 'Cảm ơn', pg_temp.tags(1), true, '   ', 'P0001', 'invalid_kudos', 'anonymous with a blank name is refused'),
     (125, null, 'Cảm ơn', 'Cảm ơn', pg_temp.tags(1), true, repeat('Ẩ', 51), 'P0001', 'invalid_kudos', 'a 51-character anonymous name is refused'),
@@ -157,8 +177,11 @@ select is(pg_temp.rows_json(format($$ select sender_id, receiver_id, title, cont
   'one row: sender from the JWT, trimmed text, two hashtags (duplicate once); the resend and the foreign call changed nothing');
 select is(pg_temp.rows_json(format($$ select char_length(title) as t, char_length(content) as c, is_anonymous, anonymous_name
                                         from public.kudos where id = %L $$, pg_temp.kid(2))),
-  jsonb_build_array(jsonb_build_object('t', 100, 'c', 1000, 'is_anonymous', true, 'anonymous_name', repeat('Ẩ', 50))),
-  'boundary Kudos stored with a 100-character title, 1000-character content and the trimmed 50-character name');
+  jsonb_build_array(jsonb_build_object('t', 100, 'c', 4000, 'is_anonymous', true, 'anonymous_name', repeat('Ẩ', 50))),
+  'boundary Kudos stored with a 100-character title, 4000-character content and the trimmed 50-character name');
+select is(pg_temp.rows_json(format($$ select content from public.kudos where id = %L $$, pg_temp.kid(5))),
+  jsonb_build_array(jsonb_build_object('content', pg_temp.markdown_1001())),
+  'the 1001-character Markdown content is stored character for character (the server does not parse Markdown)');
 select is(pg_temp.rows_json(format($$ select count(*)::int as n from public.kudos_hashtags where kudos_id = %L $$, pg_temp.kid(3))),
   '[{"n": 5}]'::jsonb, 'five kudos_hashtags rows for the seven ids with five distinct');
 select is(pg_temp.rows_json(format($$ select is_anonymous, anonymous_name from public.kudos where id = %L $$, pg_temp.kid(4))),
