@@ -28,7 +28,7 @@ supabase db reset                    # recreate the DB, re-apply supabase/migrat
                                      # into bucket kudos-images
 supabase seed buckets                # re-upload the seed images only (DB rows untouched); see "Kudo images" below
 supabase migration up                # apply only new migrations to a DB that is already seeded (keeps its rows)
-supabase test db                     # 514 pgTAP tests in supabase/tests/database (see Tests below)
+supabase test db                     # 517 pgTAP tests in supabase/tests/database (see Tests below)
 supabase stop                        # stop the stack (data is kept)
 ```
 
@@ -136,18 +136,31 @@ Read views (`20261209201000_create_kudos_read_views.sql`). They run with their o
 
 ## Write Kudo (F007)
 
-Migration `20261214015313_add_send_kudos_and_kudos_image_upload.sql`. Additive only: no table, column or seed change, so an older app build keeps working; the app build that sends kudos needs the migration first. No down migration (manual down steps are in the file header). Needs human sign-off before any non-local deploy.
+Migration `20261214015313_add_send_kudos_and_kudos_image_upload.sql`. Additive only: no table, column or seed change, so an older app build keeps working; the app build that sends kudos needs the migration first. No down migration (manual down steps are in the file header). Needs human sign-off before any non-local deploy. A second migration, `20261216064225_raise_kudos_content_raw_max_length.sql` (rich text and @mention), raises the content bound: see "Kudo rich text" below.
 
 | Object | Rule |
 |---|---|
-| `kudos_title_max_length`, `kudos_content_max_length` (CHECKs on `kudos`) | `title` null or at most 100 characters, `content` at most 1000. The seed fits (longest title 13, content 194); a shared DB with a longer row stops the migration, nothing is truncated |
+| `kudos_title_max_length`, `kudos_content_max_length` (CHECKs on `kudos`) | `title` null or at most 100 characters, `content` at most 4000 raw characters (1000 until `20261216064225`, see "Kudo rich text"). The seed fits (longest title 13, content 194); a shared DB with a longer row stops the migration, nothing is truncated |
 | `kudos_recipient_options` (view, owner rights) | `id`, `full_name`, `department_code` of every sunner except the caller. Returns rows only when the caller is itself a sunner: a Google account that matches no sunner reads `[]`. No `email`, no `user_id`. `SELECT` for `authenticated` only (it is auto-updatable, so the grant is what blocks writes). It does not check `is_anonymous` |
-| `send_kudos(p_id, p_receiver_id, p_title, p_content, p_hashtag_ids, p_is_anonymous, p_anonymous_name)` returns the kudos id | `SECURITY DEFINER`, `search_path = ''`. Sender = the sunner whose `lower(email)` equals the top-level JWT `email` claim; never `user_metadata`, never a parameter. An anonymous-sign-in JWT (`is_anonymous` true) has no sender even with a sunner's email. Re-checks length, 1..5 distinct hashtags, receiver is not the caller. Idempotent on `p_id` for the same sender; another sender's id is refused. Errors are `P0001` with a fixed message: `sender_not_found`, `invalid_kudos`, `kudos_id_unavailable` |
+| `send_kudos(p_id, p_receiver_id, p_title, p_content, p_hashtag_ids, p_is_anonymous, p_anonymous_name)` returns the kudos id | `SECURITY DEFINER`, `search_path = ''`. Sender = the sunner whose `lower(email)` equals the top-level JWT `email` claim; never `user_metadata`, never a parameter. An anonymous-sign-in JWT (`is_anonymous` true) has no sender even with a sunner's email. Re-checks length (content: raw 4000 after `btrim`), 1..5 distinct hashtags, receiver is not the caller. Idempotent on `p_id` for the same sender; another sender's id is refused. Errors are `P0001` with a fixed message: `sender_not_found`, `invalid_kudos`, `kudos_id_unavailable` |
 | `is_kudos_sender(p_folder)` | True only when the folder is the id of a kudos the caller sent; false for non-uuid text, unknown ids, other senders and anonymous-sign-in JWTs |
 | `record_kudos_images(p_kudos_id, p_storage_paths)` | Takes full paths, each `<kudos_id>/<1..5>.jpg`, unique, with an existing `kudos-images` object; the position is read from the file name. Caller must pass `is_kudos_sender`. Any miss raises `P0001 invalid_image_path` and writes nothing |
 | `kudos_images_objects_insert_own_kudos` (policy on `storage.objects`) | `INSERT` for `authenticated`: bucket `kudos-images`, name `<id>/<1..5>.jpg`, `is_kudos_sender(<id>)`. No UPDATE or DELETE policy, so an upload never overwrites. Orphan objects (upload ok, record step failed or timed out) are accepted in v1 |
 
-`EXECUTE` on the three functions is revoked from `public` and `anon` and granted to `authenticated`. The identity rule trusts the JWT `email` claim, so the hosted project must keep the email auth provider and anonymous sign-ins OFF and Google as the only provider: see the pre-release checklist in `docs/system/permissions.md` § 3. Tests: `kudos_send_rpc.test.sql` (47), `kudos_recipient_options.test.sql` (16), `kudos_image_upload_policy.test.sql` (65).
+`EXECUTE` on the three functions is revoked from `public` and `anon` and granted to `authenticated`. The identity rule trusts the JWT `email` claim, so the hosted project must keep the email auth provider and anonymous sign-ins OFF and Google as the only provider: see the pre-release checklist in `docs/system/permissions.md` § 3. Tests: `kudos_send_rpc.test.sql` (50), `kudos_recipient_options.test.sql` (16), `kudos_image_upload_policy.test.sql` (65).
+
+### Kudo rich text (F007)
+
+Migration `20261216064225_raise_kudos_content_raw_max_length.sql`. `kudos.content` now holds a Markdown subset (`**bold**`, `*italic*`, `~~strike~~`, `1. ` list, `[text](url)`, `> ` quote, mention `@[Full Name](sunner-uuid)`), so the stored string is longer than the text a reader sees. No table, column, view, grant or seed change.
+
+| Object | Rule |
+|---|---|
+| `kudos_content_max_length` (CHECK on `kudos`) | Dropped and re-added in one `ALTER TABLE`: `char_length(content) <= 4000` (was 1000). Every existing row passed 1000, so it passes 4000. The validation scan holds an `ACCESS EXCLUSIVE` lock on `kudos` while it runs: fine at seed size. `title` and `anonymous_name` bounds do not change |
+| `send_kudos` | Recreated with `CREATE OR REPLACE`, identical to `20261214015313` except the content bound `<= 1000` -> `<= 4000` (still counted after `btrim`). Same 7 parameters, return type, `SECURITY DEFINER`, `search_path = ''`, anonymous-JWT guard, fixed `P0001` messages. EXECUTE revoke/grant is re-asserted in the file |
+
+The server treats `content` as an opaque string: it parses no Markdown and checks neither the visible length nor mentions. The 1000-character limit counts the text a reader sees (markers, list and quote prefixes and link addresses excluded, a mention counts as its name) and is enforced by the app only (`validateWriteKudo`); the database bounds the raw string.
+
+Deploy order: a wider bound refuses nothing that was accepted, so the migration can ship before the app build that sends Markdown; that build needs it first (a raw content over 1000 would fail with `invalid_kudos`). Needs human sign-off before any non-local deploy (the maintainer signed off the change on 2026-12-16). No down migration is shipped; it can be reversed only while no row is longer than 1000 characters (steps in the file header).
 
 Local data for trying the form on a device:
 - `seed_write_kudo.sql` (loaded last by `supabase db reset`) adds 10 more `@example.invalid` sunners with no kudos, so the recipient picker has people to search; Spotlight, the board and the stats do not change.
@@ -180,7 +193,7 @@ Local data for trying the form on a device:
 
 ## Tests
 
-`supabase test db` runs 514 pgTAP tests. They read the seed rows, so run `supabase db reset` first on a fresh stack.
+`supabase test db` runs 517 pgTAP tests. They read the seed rows, so run `supabase db reset` first on a fresh stack.
 
 - Home and Awards (108): `event_rls.test.sql` (23), `awards_rls.test.sql` (36) and `award_prizes_rls.test.sql` (33)
   check the columns, FK, policies, grants, blocked writes, the single `event` row, the seed content (quantities,
@@ -209,9 +222,9 @@ Local data for trying the form on a device:
   the sender, that filtering by the real sender finds nothing, and that the other four views have no sender column.
   The frozen column lists in `kudos_views_privacy.test.sql` and `kudos_base_tables.test.sql`, and the row-by-row
   comparison in `kudos_views_feed_and_stats.test.sql`, include the new columns and the masking.
-- Write Kudo (128): `kudos_send_rpc.test.sql` (47) checks `send_kudos`: sender from the JWT email (case-insensitive, never `user_metadata`),
+- Write Kudo (131): `kudos_send_rpc.test.sql` (50) checks `send_kudos`: sender from the JWT email (case-insensitive, never `user_metadata`),
   refusal of non-sunner and anonymous-sign-in JWTs, input limits, hashtag de-duplication, atomicity, idempotency per sender, the
-  length CHECKs and the `kudos_feed` masking of an anonymous kudos. `kudos_recipient_options.test.sql` (16) checks the view's exact
+  length CHECKs (raw content 4000 accepted, 4001 refused, a 1001-character Markdown content stored as is), the single `send_kudos` overload and the `kudos_feed` masking of an anonymous kudos. `kudos_recipient_options.test.sql` (16) checks the view's exact
   columns, grants, that the caller is left out, and `[]` for an account matching no sunner. `kudos_image_upload_policy.test.sql` (65) checks
   the Storage INSERT policy (own kudos only, name pattern, no UPDATE/DELETE), `is_kudos_sender`, `record_kudos_images` and the
   function grants.

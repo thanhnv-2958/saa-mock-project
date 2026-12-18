@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -16,15 +17,17 @@ import com.thanhdnv.saa.R
 import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.TAB_AWARDS
 import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.TAB_KUDOS
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Write Kudo as a sub-screen of the Kudos tab (F007 A1, A4, A5, A9, A10; FR-116..FR-118, FR-315, FR-320; SC-011 UI part):
+ * Write Kudo as a sub-screen of the Kudos tab (F007 A1, A4, A5, A9, A10, A14; FR-116..FR-118, FR-315, FR-320; SC-011 UI part):
  * the send field opens an empty form without the shell header; "Gửi đi" follows validity; a field's error shows once it
- * was left; a toolbar button is "Sắp ra mắt"; Huỷ, the top-bar back, system Back and every tab leave it and a reopen is
- * empty, the tab where it was. Sending, failing, rotating and the session are in [SignedInShellWriteKudoSendTest].
+ * was left; a toolbar button toggles its format (no "Sắp ra mắt" any more); Huỷ, the top-bar back, system Back and every tab
+ * leave it and a reopen is empty, the tab where it was. Sending, failing, rotating and the session are in
+ * [SignedInShellWriteKudoSendTest]; formatting, links and "@" mentions in [SignedInShellWriteKudoRichTextTest].
  */
 @RunWith(AndroidJUnit4::class)
 class SignedInShellWriteKudoTest {
@@ -32,6 +35,9 @@ class SignedInShellWriteKudoTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val shell = SignedInShellTestHarness(compose)
+
+    @Before
+    fun showOverTheLockScreen() = compose.showOverTheLockScreen()
 
     private companion object {
         const val NUDGE_PX = 300f
@@ -49,7 +55,7 @@ class SignedInShellWriteKudoTest {
         compose.onNode(hasText("New Kudo")).assertExists()
         shell.field(SEND_BUTTON).assertIsNotEnabled()
         assertEquals("", shell.typed(TITLE_FIELD))
-        assertEquals("", shell.typed("writeKudoContentField"))
+        assertEquals("", shell.typed(CONTENT_FIELD))
         assertEquals(0, shell.count(hasTestTag("writeKudoFieldError:Title")))
         assertEquals("E03 must not show the toast any more", 0, shell.count(hasText(comingSoon())))
     }
@@ -72,7 +78,7 @@ class SignedInShellWriteKudoTest {
         shell.openWriteKudo()
 
         shell.field(TITLE_FIELD).performScrollTo().performClick()
-        shell.field("writeKudoContentField").performScrollTo().performClick() // focus moves: the title was left
+        shell.field(CONTENT_FIELD).performScrollTo().performClick() // focus moves: the title was left
 
         shell.waitForNode(hasTestTag("writeKudoFieldError:Title"))
         assertEquals(0, shell.count(hasTestTag("writeKudoFieldError:Content")))
@@ -87,7 +93,7 @@ class SignedInShellWriteKudoTest {
 
         shell.field("writeKudoAnonymous").performScrollTo().performClick()
         shell.field("writeKudoNicknameField").performScrollTo().performClick()
-        shell.field("writeKudoContentField").performScrollTo().performClick() // focus moves: the empty nickname was left
+        shell.field(CONTENT_FIELD).performScrollTo().performClick() // focus moves: the empty nickname was left
 
         shell.waitForNode(hasTestTag("writeKudoFieldError:Nickname"))
         compose.onNode(hasTestTag("writeKudoFieldError:Nickname") and hasText(shell.text(R.string.write_kudo_error_nickname)))
@@ -97,15 +103,17 @@ class SignedInShellWriteKudoTest {
     }
 
     @Test
-    fun aToolbarButtonShowsComingSoonAndChangesNothing() {
+    fun aToolbarButtonTogglesItsFormatInsteadOfSayingComingSoon() {
         shell.launch()
         shell.openWriteKudo()
-        shell.type("writeKudoContentField", "Cảm ơn")
+        shell.type(CONTENT_FIELD, "Cảm ơn")
 
         shell.field("writeKudoFormat:bold").performScrollTo().performClick()
 
-        shell.waitFor { shell.count(hasText(comingSoon())) == 1 }
-        assertEquals("Cảm ơn", shell.typed("writeKudoContentField"))
+        shell.field("writeKudoFormat:bold").assertIsOn()
+        compose.waitForIdle()
+        assertEquals("FR-315 no longer says Sắp ra mắt", 0, shell.count(hasText(comingSoon())))
+        assertEquals("Cảm ơn", shell.typed(CONTENT_FIELD))
         shell.assertSubScreenChrome()
     }
 
@@ -168,7 +176,7 @@ class SignedInShellWriteKudoTest {
         DialogSystemInput.pressBack() // the keyboard takes this Back; the dropdown must not stay behind without it
 
         shell.waitFor { !shell.imeVisible() }
-        shell.waitFor { shell.count(hasTestTag("writeKudoRecipientOption:r1")) == 0 }
+        shell.waitFor { shell.count(hasTestTag("writeKudoRecipientOption:$RECIPIENT_1")) == 0 }
         compose.onNode(writeKudoForm).assertExists()
 
         DialogSystemInput.pressBack() // the dropdown is visibly closed: this one leaves
@@ -185,8 +193,8 @@ class SignedInShellWriteKudoTest {
 
         shell.field("writeKudoRecipientField").performScrollTo().performClick()
 
-        shell.waitForNode(hasTestTag("writeKudoRecipientOption:r1"))
+        shell.waitForNode(hasTestTag("writeKudoRecipientOption:$RECIPIENT_1"))
         SystemClock.sleep(SETTLE_MS) // a keyboard that blinks while focus moves would close the dropdown within this time
-        assertEquals(1, shell.count(hasTestTag("writeKudoRecipientOption:r1")))
+        assertEquals(1, shell.count(hasTestTag("writeKudoRecipientOption:$RECIPIENT_1")))
     }
 }

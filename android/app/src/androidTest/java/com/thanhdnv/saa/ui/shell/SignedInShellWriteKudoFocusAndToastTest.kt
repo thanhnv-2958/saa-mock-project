@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.thanhdnv.saa.R
 import com.thanhdnv.saa.content.LoadResult
 import org.junit.Assert.assertFalse
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +25,9 @@ class SignedInShellWriteKudoFocusAndToastTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val shell = SignedInShellTestHarness(compose)
+
+    @Before
+    fun showOverTheLockScreen() = compose.showOverTheLockScreen()
 
     @Test
     fun aTapNearTheBottomOfTheContentBoxFocusesTheField() {

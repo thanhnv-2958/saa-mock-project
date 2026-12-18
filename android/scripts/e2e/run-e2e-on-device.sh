@@ -44,7 +44,7 @@ pinned_tests() {
     AwardsE2ETest) echo 3 ;;
     KudosE2ETest) echo 4 ;;
     KudoDetailE2ETest) echo 2 ;; # F005 phase 08: Kudo detail from the tab and All Kudos, images, viewer, back
-    WriteKudoE2ETest) echo 2 ;; # F007 phase 08: send with a photo and the cancel path; writes, so it runs last
+    WriteKudoE2ETest) echo 3 ;; # F007 phase 08: send with a photo and the cancel path; phase 09: rich text send; writes, so it runs last
     ColdStartSessionJourney) echo 2 ;; # journey steps: a cold start with a stored session (C-1)
     *) die "no pinned test count for $1" ;;
   esac

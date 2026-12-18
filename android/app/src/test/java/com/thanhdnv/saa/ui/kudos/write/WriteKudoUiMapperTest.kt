@@ -32,7 +32,7 @@ class WriteKudoUiMapperTest {
         recipient = nhat, title = "Người truyền động lực", content = "Cảm ơn bạn", hashtags = listOf(tags[0]),
     )
 
-    private fun map(form: WriteKudoFormState) = WriteKudoUiMapper.toUi(form)
+    private fun map(form: WriteKudoFormState) = WriteKudoUiMapper.toUi(form, activeFormats = emptySet())
 
     @Test
     fun `an empty form is drawn empty, closed, unlocked, with no error and Gui di disabled`() {

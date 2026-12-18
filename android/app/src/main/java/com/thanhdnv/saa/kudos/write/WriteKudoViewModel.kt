@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
  * resend after an unseen success drops edits made since (RISK-01, accepted in D011). A 401 asks the session check: a
  * confirmed rejection returns silently to editing for the F001 dialog, else it is an ordinary failure. `SignedOut`
  * cancels everything and starts an empty form; `Rejected` keeps the form behind the dialog. Typing in the recipient
- * picker only filters: the chosen recipient stays until another one is picked.
+ * picker only filters: the chosen recipient stays until another one is picked. The "@" list and Link dialog: [WriteKudoEditorAssist].
  */
 class WriteKudoViewModel(
     private val authRepository: AuthRepository,
@@ -35,6 +35,7 @@ class WriteKudoViewModel(
 ) : ViewModel() {
     private val sender = WriteKudoSender(authRepository, composeRepository)
     private val _state = MutableStateFlow(WriteKudoFormState())
+    private val assist = WriteKudoEditorAssist(_state, ::loadRecipients)
     val state: StateFlow<WriteKudoFormState> = _state.asStateFlow()
 
     // One-shot: each event reaches one collector once; buffered while no route collects.
@@ -56,13 +57,8 @@ class WriteKudoViewModel(
 
     fun onRecipientFieldTap() {
         if (isSending) return
-        edit { copy(recipientPickerOpen = true, hashtagPickerOpen = false) }
-        loadOptions(
-            current = { it.recipients },
-            withOptions = { copy(recipients = it) },
-            closePicker = { copy(recipientPickerOpen = false, recipientQuery = "") },
-            fetch = sender::recipients,
-        )
+        edit { copy(recipientPickerOpen = true, hashtagPickerOpen = false, mentionQuery = null) }
+        loadRecipients()
     }
 
     fun onRecipientQueryChange(query: String) = edit { copy(recipientQuery = query) }
@@ -74,19 +70,24 @@ class WriteKudoViewModel(
     }
 
     fun onTitleChange(value: String) = edit { copy(title = value) }
-    fun onContentChange(value: String) = edit { copy(content = value) }
+    fun onContentChange(value: String) = edit { copy(content = value, contentUnreadable = false) }
+    fun onContentUnreadable() = edit { copy(contentUnreadable = true) }
     fun onNicknameChange(value: String) = edit { copy(nickname = value) }
     fun onAnonymousChange(on: Boolean) = edit { copy(isAnonymous = on) }
 
     /** Focus left Title, Content or Nickname: its errors may show from now on (FR-320). */
     fun onFieldBlur(field: WriteKudoField) = edit { copy(touched = touched + field) }
 
-    /** Any of the six toolbar buttons (FR-315). */
-    fun onFormatTap() { if (!isSending) eventChannel.trySend(WriteKudoEvent.ComingSoon) }
+    fun onMentionQueryChange(query: String?) = assist.onMentionQueryChange(query)
+    fun onMentionPicked(id: String) = assist.onMentionPicked(id)
+    fun onLinkTap() = assist.onLinkTap()
+    fun onLinkUrlChange(url: String) = assist.onLinkUrlChange(url)
+    fun onLinkConfirm() = assist.onLinkConfirm()
+    fun onLinkDismiss() = assist.onLinkDismiss()
 
     fun onAddHashtagTap() {
         if (isSending || _state.value.hashtags.size >= KUDOS_HASHTAGS_MAX) return
-        edit { copy(hashtagPickerOpen = true, recipientPickerOpen = false) }
+        edit { copy(hashtagPickerOpen = true, recipientPickerOpen = false, mentionQuery = null) }
         loadOptions(
             current = { it.hashtagOptions },
             withOptions = { copy(hashtagOptions = it) },
@@ -110,11 +111,12 @@ class WriteKudoViewModel(
         if (index !in imageUris.indices) this else copy(imageUris = imageUris.filterIndexed { i, _ -> i != index })
     }
 
-    /** One atomic Editing -> SendingKudo step: a second tap finds SendingKudo and returns (BR-026). */
+    /** One atomic Editing -> SendingKudo step: a second tap finds SendingKudo and returns (BR-026). Unreadable content: SendFailed (W6). */
     fun onSend() {
         val toSend = _state.getAndUpdate {
-            if (it.canStartSend()) it.copy(phase = WriteKudoPhase.SendingKudo, recipientPickerOpen = false, hashtagPickerOpen = false) else it
+            if (it.canStartSend()) it.copy(phase = WriteKudoPhase.SendingKudo, recipientPickerOpen = false, hashtagPickerOpen = false, mentionQuery = null) else it
         }
+        if (toSend.phase == WriteKudoPhase.Editing && toSend.contentUnreadable) eventChannel.trySend(WriteKudoEvent.SendFailed)
         if (!toSend.canStartSend()) return
         sendJob = viewModelScope.launch {
             val outcome = sender.send(toSend) { _state.update { it.copy(phase = WriteKudoPhase.UploadingImages) } }
@@ -137,11 +139,18 @@ class WriteKudoViewModel(
         if (!isSending) resetForm()
     }
 
-    /** Runs [change] on the form unless it is sending: every input goes through here. */
-    private fun edit(change: WriteKudoFormState.() -> WriteKudoFormState) =
-        _state.update { if (it.phase == WriteKudoPhase.Editing) it.change() else it }
+    private fun edit(change: WriteKudoFormState.() -> WriteKudoFormState) = _state.editWhileEditing(change)
 
-    private fun WriteKudoFormState.canStartSend() = phase == WriteKudoPhase.Editing && validateWriteKudo(this).canSend
+    private fun WriteKudoFormState.canStartSend() = phase == WriteKudoPhase.Editing && !contentUnreadable && validateWriteKudo(this).canSend
+
+    /** The one recipient load, shared by the Người nhận picker and the "@" list; a failure closes both. */
+    private fun loadRecipients(): Unit = loadOptions(
+        current = { it.recipients },
+        withOptions = { copy(recipients = it) },
+        closePicker = { withRecipientLoadFailed() },
+        fetch = sender::recipients,
+        failedEvent = assist::recipientsFailedEvent,
+    )
 
     /** First open: Idle -> Loading -> Loaded. A failure goes back to Idle and closes the picker, so the next open retries. */
     private fun <T> loadOptions(
@@ -149,6 +158,7 @@ class WriteKudoViewModel(
         withOptions: WriteKudoFormState.(OptionsState<T>) -> WriteKudoFormState,
         closePicker: WriteKudoFormState.() -> WriteKudoFormState,
         fetch: suspend () -> WriteKudoRemote<List<T>>,
+        failedEvent: (WriteKudoFormState) -> WriteKudoEvent? = { WriteKudoEvent.OptionsLoadFailed },
     ) {
         if (current(_state.value) !is OptionsState.Idle) return
         _state.update { it.withOptions(OptionsState.Loading) }
@@ -158,8 +168,8 @@ class WriteKudoViewModel(
             if (result is WriteKudoRemote.Ok) {
                 _state.update { it.withOptions(OptionsState.Loaded(result.value)) }
             } else {
-                _state.update { it.withOptions(OptionsState.Idle).closePicker() }
-                if (result is WriteKudoRemote.Failed) eventChannel.trySend(WriteKudoEvent.OptionsLoadFailed)
+                val before = _state.getAndUpdate { it.withOptions(OptionsState.Idle).closePicker() }
+                if (result is WriteKudoRemote.Failed) failedEvent(before)?.let(eventChannel::trySend)
             }
         }
     }

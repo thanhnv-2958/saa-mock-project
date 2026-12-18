@@ -61,6 +61,51 @@ class WriteKudoValidatorTest {
         assertEquals(WriteKudoFieldError.TooLong, errorsOf(valid().copy(content = "a".repeat(1001)))[WriteKudoField.Content])
     }
 
+    private val id = "11111111-2222-3333-4444-555555555555"
+
+    private fun contentError(markdown: String) = errorsOf(valid().copy(content = markdown))[WriteKudoField.Content]
+
+    @Test
+    fun `content counts visible characters, not markers, link addresses or ids`() {
+        assertEquals(null, contentError("**" + "a".repeat(1000) + "**"))
+        assertEquals(WriteKudoFieldError.TooLong, contentError("**" + "a".repeat(1001) + "**"))
+        val longLink = "[" + "a".repeat(1000) + "](https://example.com/" + "p".repeat(500) + ")"
+        assertEquals(null, contentError(longLink))
+        assertEquals(WriteKudoFieldError.TooLong, contentError(longLink.replace("[a", "[aa")))
+    }
+
+    @Test
+    fun `a mention counts its name only`() {
+        assertEquals(null, contentError("@[Đức]($id) " + "a".repeat(996)))
+        assertEquals(WriteKudoFieldError.TooLong, contentError("@[Đức]($id) " + "a".repeat(997)))
+    }
+
+    @Test
+    fun `markdown over 4000 characters is RawTooLong while the visible text fits`() {
+        val marked = "*a*".repeat(500) // 500 visible, 1500 raw
+        assertEquals(null, contentError(marked))
+        val rawAtLimit = "[a](https://e.co/" + "x".repeat(3982) + ")" // 4000 raw, 1 visible
+        assertEquals(4000, rawAtLimit.length)
+        assertEquals(null, contentError(rawAtLimit))
+        val over = rawAtLimit + " b"
+        assertEquals(WriteKudoFieldError.RawTooLong, contentError(over))
+        assertFalse(validateWriteKudo(valid().copy(content = over)).canSend)
+    }
+
+    @Test
+    fun `too long visible text wins over raw too long`() {
+        assertEquals(WriteKudoFieldError.TooLong, contentError("*a*".repeat(1001) + "x".repeat(2000)))
+    }
+
+    @Test
+    fun `empty list and quote items are required while typed stars stay visible text`() {
+        // The editor never serializes a marker pair around nothing; "****" typed by hand is literal text (codec tolerance).
+        assertEquals(null, contentError("****"))
+        assertEquals(WriteKudoFieldError.Required, contentError("> "))
+        assertEquals(WriteKudoFieldError.Required, contentError("> \n1. "))
+        assertEquals(null, contentError("old plain text with * and _ left as typed"))
+    }
+
     @Test
     fun `length counts the trimmed text`() {
         assertTrue(validateWriteKudo(valid().copy(title = "  " + "a".repeat(100) + "  ")).canSend)

@@ -1,10 +1,12 @@
 package com.thanhdnv.saa.kudos.write
 
+import com.thanhdnv.saa.kudos.richtext.KudosRichTextRules
 import java.util.UUID
 
 enum class WriteKudoField { Recipient, Title, Content, Hashtags, Nickname }
 
-enum class WriteKudoFieldError { Required, TooLong }
+/** [RawTooLong]: Content only - visible text fits but the Markdown (markers, link addresses, ids) exceeds the stored bound (BR-031). */
+enum class WriteKudoFieldError { Required, TooLong, RawTooLong }
 
 /** SM-005. `Sent` is not a phase: it is the [WriteKudoEvent.Sent] event followed by an immediate reset. */
 enum class WriteKudoPhase { Editing, SendingKudo, UploadingImages }
@@ -21,7 +23,9 @@ sealed interface OptionsState<out T> {
 /**
  * Everything the Write Kudo form holds. No Android types: image URIs are strings. [kudosId] is generated with the form
  * and kept across failed sends, so a resend is the same Kudos for the server (BR-030). [touched] names the fields whose
- * errors may show (FR-320); the validator itself judges every field.
+ * errors may show (FR-320); the validator itself judges every field. [mentionListFailed]: the Sunner list failed for the open
+ * "@" session, so its popup shows the error instead of rows (until the query ends or a fresh "@" retries). [contentUnreadable]: the editor's last edit could not
+ * be turned into Markdown (a bug), so [content] is older than the screen and is never sent until the editor reads again.
  */
 data class WriteKudoFormState(
     val kudosId: String = UUID.randomUUID().toString(),
@@ -39,12 +43,41 @@ data class WriteKudoFormState(
     val phase: WriteKudoPhase = WriteKudoPhase.Editing,
     val recipients: OptionsState<RecipientOption> = OptionsState.Idle,
     val hashtagOptions: OptionsState<HashtagOption> = OptionsState.Idle,
+    val linkDialog: LinkDialogState? = null,
+    val mentionQuery: String? = null,
+    val mentionListFailed: Boolean = false,
+    val contentUnreadable: Boolean = false,
 )
+
+/** The Link dialog (DEC-022): an empty address disables "Chèn" without an error; the error shows once a wrong one is typed. */
+data class LinkDialogState(val url: String = "") {
+    val canInsert: Boolean get() = KudosRichTextRules.isAllowedLinkUrl(url)
+    val showError: Boolean get() = url.isNotBlank() && !canInsert
+}
+
+/** What the "@" popup shows (SM-006); no value means hidden. */
+sealed interface MentionSuggestions {
+    data object Loading : MentionSuggestions
+
+    /** The list failed for this "@" session: one error row, no rows (SM-006). */
+    data object Failed : MentionSuggestions
+
+    data class Rows(val items: List<RecipientOption>) : MentionSuggestions
+}
+
+/** SM-006 on the shared recipient list: closed when no "@query" is open or nothing matches the query; the error row while the list failed. */
+fun WriteKudoFormState.mentionSuggestions(): MentionSuggestions? {
+    val query = mentionQuery ?: return null
+    if (mentionListFailed) return MentionSuggestions.Failed
+    return when (val list = recipients) {
+        is OptionsState.Loaded -> filterRecipients(list.items, query).takeIf { it.isNotEmpty() }?.let(MentionSuggestions::Rows)
+        else -> MentionSuggestions.Loading
+    }
+}
 
 /** One-shot effects for the route. [Sent] arrives after the form was reset. */
 sealed interface WriteKudoEvent {
-    data object ComingSoon : WriteKudoEvent
-
+    /** A Người nhận or hashtag list failed: the toast shows over a hidden keyboard. */
     data object OptionsLoadFailed : WriteKudoEvent
 
     data object SendFailed : WriteKudoEvent

@@ -30,12 +30,21 @@ internal val PreviewCardNoExtras = PreviewCard.copy(
     heart = KudosHeartUi(count = 12, hearted = false, pending = false, enabled = true),
 )
 
+/** F007 formatted message (bold, italic, mention, link, quote, numbered list): the sample is invented, the design has no data for it. */
+internal val PreviewFormattedCard = PreviewCard.copy(
+    id = "k6",
+    title = null,
+    content = "Cảm ơn **Huỳnh Xuân** rất *nhiều* @[Đỗ Hoàng Hiệp](11111111-2222-3333-4444-555555555555)\n" +
+        "> Luôn nỗ lực hơn nữa\n1. Tận tâm\n2. Cẩn mẫn\nXem [báo cáo](https://example.com)",
+)
+
 internal val PreviewCards = listOf(
     PreviewCard,
     PreviewCardNoExtras,
     PreviewCard.copy(id = "k3", heart = KudosHeartUi(count = 7, hearted = false, pending = true, enabled = true)),
     PreviewCard.copy(id = "k4", heart = KudosHeartUi(count = 3, hearted = true, pending = false, enabled = false)),
     PreviewCard.copy(id = "k5"),
+    PreviewFormattedCard,
 )
 
 /*

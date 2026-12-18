@@ -297,12 +297,15 @@ internal class WriteKudoViewModelTest : WriteKudoViewModelTestBase() {
     }
 
     @Test
-    fun `a format button is one coming-soon event`() = runTest(dispatcher) {
+    fun `reset clears an open link dialog and mention query`() = runTest(dispatcher) {
         val vm = newViewModel()
-        val events = collectEvents(vm)
-        vm.onFormatTap()
+        vm.onLinkTap()
+        vm.onLinkUrlChange("https://a.vn")
+        vm.onMentionQueryChange("ng")
         settle()
-        assertEquals(listOf<WriteKudoEvent>(WriteKudoEvent.ComingSoon), events)
+        vm.reset()
+        assertEquals(null, vm.state.value.linkDialog)
+        assertEquals(null, vm.state.value.mentionQuery)
     }
 
     @Test

@@ -77,7 +77,10 @@ internal fun WriteKudoLabel(
     }
 }
 
-/** One-line error under a field; draws nothing when [field] has no error. Tag `writeKudoFieldError:<field>`. */
+/**
+ * One-line error under a field; draws nothing when [field] has no error. Content's RawTooLong (BR-031) has its own line.
+ * Tag `writeKudoFieldError:<field>`.
+ */
 @Composable
 internal fun WriteKudoFieldError(
     field: WriteKudoFieldUi,
@@ -90,8 +93,11 @@ internal fun WriteKudoFieldError(
         WriteKudoFieldUi.Hashtags -> R.string.write_kudo_error_hashtag
         WriteKudoFieldUi.Title ->
             if (error == WriteKudoFieldErrorUi.TooLong) R.string.write_kudo_error_award_too_long else R.string.write_kudo_error_award
-        WriteKudoFieldUi.Content ->
-            if (error == WriteKudoFieldErrorUi.TooLong) R.string.write_kudo_error_content_too_long else R.string.write_kudo_error_content
+        WriteKudoFieldUi.Content -> when (error) {
+            WriteKudoFieldErrorUi.Required -> R.string.write_kudo_error_content
+            WriteKudoFieldErrorUi.TooLong -> R.string.write_kudo_error_content_too_long
+            WriteKudoFieldErrorUi.RawTooLong -> R.string.write_kudo_error_content_raw_too_long
+        }
         WriteKudoFieldUi.Nickname ->
             if (error == WriteKudoFieldErrorUi.TooLong) R.string.write_kudo_error_nickname_too_long else R.string.write_kudo_error_nickname
     }

@@ -92,7 +92,7 @@ Phần cuộn là một cột dọc duy nhất chứa R2 tới R7; R1 ghim phía
 | E07 | Carousel Highlight (tối đa 5 thẻ, thẻ giữa nổi) | list | — | Thẻ đầu | Conditional | Vuốt ngang | API field | 5 thẻ theo số tim giảm dần | hidden (hiện E26) | binding: `kudos_feed` |
 | E08 | Chỉ báo trang "n/m" và nút trước, sau | button | — | "1/m", nút trước vô hiệu | Conditional | Chuyển thẻ trước, sau | computed | "n/m" theo số thẻ thật | hidden | N/A |
 | E09 | Thẻ Kudos: người gửi, người nhận (chữ cái đầu, tên, mã phòng ban, sao, chip danh hiệu), mũi tên gửi (lặp ở E07 và E24) | display field | — | Dữ liệu của Kudos | Conditional | Bấm hiện "Sắp ra mắt" | API field | tên cắt gọn một dòng; mã phòng ban và chip danh hiệu giữ nguyên văn, không dịch; 0 sao thì ẩn sao; không có danh hiệu thì ẩn chip | hidden | binding: `kudos_feed.sender_name`, `receiver_name`, `sender_department`, `receiver_department`, `sender_title_badge`, `receiver_title_badge`, `*_kudos_received` |
-| E10 | Thẻ Kudos: thời gian, tiêu đề, nội dung | display field | — | Dữ liệu của Kudos | Conditional | — | API field | thời gian "HH:mm - MM/DD/YYYY" giờ máy; nội dung cắt gọn | hidden | binding: `kudos_feed.created_at`, `title`, `content` |
+| E10 | Thẻ Kudos: thời gian, tiêu đề, nội dung | display field | — | Dữ liệu của Kudos | Conditional | — | API field | thời gian "HH:mm - MM/DD/YYYY" giờ máy; nội dung cắt gọn 3 dòng, dựng định dạng từ Markdown (đậm, nghiêng, gạch ngang, danh sách số theo số đã gõ, trích dẫn thụt lề kèm thanh nhấn trái, liên kết gạch chân và nhắc tên màu nhấn; không lộ ký tự đánh dấu); liên kết trên thẻ chỉ được tô màu, không bấm được riêng (bấm vào nội dung vẫn mở chi tiết); nhắc tên không bấm được; Kudos cũ chữ thuần hiện y như trước (F007, bộ dựng `KudosMessageBox` do F005 sở hữu) | hidden | binding: `kudos_feed.created_at`, `title`, `content` |
 | E11 | Thẻ Kudos: hàng hashtag (chip) | list | — | Hashtag của Kudos | Conditional | Bấm một hashtag để lọc theo hashtag đó | API field | "#tên" | hidden (không hashtag) | binding: `kudos_feed.hashtags` |
 | E12 | Thẻ Kudos: số tim và nút tim (F006 sở hữu hành vi) | button | — | Số người đã tim | Conditional | Thả hoặc bỏ tim (F006) | API field | số nguyên | 0 | binding: `kudos_feed.hearts_count`, `hearted_by_me` |
 | E13 | Thẻ Kudos: Copy Link | button | — | Enabled | Conditional | Chép link, hiện toast E31 | computed | — | — | N/A |
@@ -262,7 +262,7 @@ Mọi lối vào mở tab Kudos ở đầu trang và giữ bộ lọc đang ch�
 | ARIA roles/labels | [EXPECTED] | Nút lọc, nút trước, sau và Copy Link có nhãn đọc được (ví dụ "Copy Link" kèm tên người nhận); sao đọc "1 sao", "2 sao", "3 sao"; ảnh chữ cái đầu là trang trí |
 | Keyboard navigation | [EXPECTED] | Phần tử bấm được có thể tới bằng thanh điều hướng của TalkBack; thứ tự từ trên xuống theo bố cục |
 | Focus management | [EXPECTED] | Dropdown lọc mở thì tiêu điểm vào danh sách, đóng thì trả về nút lọc; popup lỗi giữ tiêu điểm tới khi đóng |
-| Screen reader compatibility | [EXPECTED] | Chỉ báo "n/m" đọc "trang n trên m"; mục dropdown đang chọn đọc là đã chọn; bảng Spotlight có mô tả nội dung thay cho từng tên |
+| Screen reader compatibility | [EXPECTED] | Nội dung thẻ có định dạng được đọc như chữ thường, mỗi đoạn danh sách hoặc trích dẫn đọc ở một dòng riêng (không đọc dính "một2. hai"); Chỉ báo "n/m" đọc "trang n trên m"; mục dropdown đang chọn đọc là đã chọn; bảng Spotlight có mô tả nội dung thay cho từng tên |
 | Error announcement | [EXPECTED] | Popup lỗi và toast được đọc khi xuất hiện |
 
 ## 10. Responsive Behavior

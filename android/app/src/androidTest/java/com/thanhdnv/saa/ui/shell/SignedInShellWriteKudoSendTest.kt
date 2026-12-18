@@ -19,6 +19,7 @@ import com.thanhdnv.saa.ui.shell.SignedInShellTestHarness.Companion.TAB_AWARDS
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,6 +36,9 @@ class SignedInShellWriteKudoSendTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val shell = SignedInShellTestHarness(compose)
+
+    @Before
+    fun showOverTheLockScreen() = compose.showOverTheLockScreen()
 
     @Test
     fun aSentKudosClosesTheFormShowsTheSuccessToastAndRefreshesKudosOnce() {

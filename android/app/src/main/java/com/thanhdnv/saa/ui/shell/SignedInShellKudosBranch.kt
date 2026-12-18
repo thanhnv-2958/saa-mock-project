@@ -37,7 +37,6 @@ internal fun SignedInShellKudosBranch(
         kudosNav.writeKudoOpen -> WriteKudoRoute(
             viewModel = viewModels.writeKudo,
             showToast = showToast,
-            onComingSoon = onComingSoon,
             onBack = kudosNav.onBack,
             onCommunityStandards = kudosNav.onOpenCommunityStandards,
             onSent = kudosNav.onWriteKudoSent,

@@ -38,6 +38,14 @@
     <string name="write_kudo_error_award_too_long">称号は100文字以内で入力してください。</string>
     <string name="write_kudo_error_content_too_long">メッセージは1000文字以内で入力してください。</string>
     <string name="write_kudo_error_nickname_too_long">ニックネームは50文字以内で入力してください。</string>
+    <!-- Rich text (F007 BR-031, DEC-021..DEC-023; phase 08). Agent draft: pending native review (D015). -->
+    <string name="write_kudo_error_content_raw_too_long">書式が多すぎるか、リンクが長すぎます。</string>
+
+    <!-- Link dialog opened by the Link tile of the toolbar -->
+    <string name="write_kudo_link_dialog_title">リンクを挿入</string>
+    <string name="write_kudo_link_url_hint">リンクのURL</string>
+    <string name="write_kudo_link_insert">挿入</string>
+    <string name="write_kudo_error_link_url">URLは http:// または https:// で始めてください。</string>
 
     <!-- %1$d = number of images that failed -->
     <string name="write_kudo_sent">Kudosを送信しました！</string>
@@ -55,4 +63,7 @@
     <string name="a11y_write_kudo_format_numbered">番号付きリスト</string>
     <string name="a11y_write_kudo_format_link">リンク</string>
     <string name="a11y_write_kudo_format_quote">引用</string>
+    <!-- State of a toolbar tile, read after its label (phase 08, agent draft: pending native review, D015) -->
+    <string name="a11y_write_kudo_format_on">オン</string>
+    <string name="a11y_write_kudo_format_off">オフ</string>
 </resources>

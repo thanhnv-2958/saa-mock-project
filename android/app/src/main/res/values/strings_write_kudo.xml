@@ -2,8 +2,8 @@
 <!-- SCR008_WriteKudo. VN = default locale: the texts of [iOS] Sun*Kudos_Gửi lời chúc Kudos (6885:9883) verbatim; web "Viết Kudo"
      (ihQ26W78P2) for the content placeholder; every other string is an agent draft (VN draft: pending review, D012).
      Key names are a frozen contract (plans/261213-1058-write-kudo-screen/integration-contract.md section 2): never rename or remove.
-     EN / JA live in values-en / values-ja (phase 06). Reused from other files, no new key: home_coming_soon_snackbar, a11y_all_kudos_back,
-     a11y_home_loading. -->
+     EN / JA live in values-en / values-ja (phase 06). Reused from other files, no new key: a11y_all_kudos_back, a11y_home_loading
+     (home_coming_soon_snackbar is no longer used here: the six toolbar tiles are real toggles since F007 rich text). -->
 <resources>
     <!-- The top-bar title stays English in every language, like "All Kudos" and "Kudo". -->
     <string name="write_kudo_title" translatable="false">New Kudo</string>
@@ -44,6 +44,14 @@
     <string name="write_kudo_error_award_too_long">Danh hiệu tối đa 100 ký tự.</string>
     <string name="write_kudo_error_content_too_long">Nội dung tối đa 1000 ký tự.</string>
     <string name="write_kudo_error_nickname_too_long">Nickname tối đa 50 ký tự.</string>
+    <!-- Rich text (F007 DEC-021..023). VN draft: pending review. EN / JA (values-en / values-ja) are agent drafts too: pending native review (D015). -->
+    <string name="write_kudo_error_content_raw_too_long">Nội dung có quá nhiều định dạng hoặc liên kết quá dài.</string>
+
+    <!-- Link dialog opened by the Link tile of the toolbar -->
+    <string name="write_kudo_link_dialog_title">Chèn liên kết</string>
+    <string name="write_kudo_link_url_hint">Địa chỉ liên kết</string>
+    <string name="write_kudo_link_insert">Chèn</string>
+    <string name="write_kudo_error_link_url">Địa chỉ phải bắt đầu bằng http:// hoặc https://.</string>
 
     <!-- Toasts (E23), shown by the shell. VN draft: pending review. %1$d = number of images that failed. -->
     <string name="write_kudo_sent">Đã gửi Kudos thành công!</string>
@@ -61,4 +69,7 @@
     <string name="a11y_write_kudo_format_numbered">Danh sách số</string>
     <string name="a11y_write_kudo_format_link">Liên kết</string>
     <string name="a11y_write_kudo_format_quote">Trích dẫn</string>
+    <!-- State of a toolbar tile, read after its label -->
+    <string name="a11y_write_kudo_format_on">Đang bật</string>
+    <string name="a11y_write_kudo_format_off">Đang tắt</string>
 </resources>

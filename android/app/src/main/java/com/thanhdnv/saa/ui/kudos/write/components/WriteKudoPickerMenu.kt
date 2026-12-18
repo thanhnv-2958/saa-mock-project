@@ -24,8 +24,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -40,7 +42,7 @@ private val RowMinHeight = 48.dp
 private val LoadingHeight = 72.dp
 
 /**
- * The dropdown of a picker (recipients E06, hashtags E15): the look of the Kudos filter menu (deep container, 8 radius, outline,
+ * The dropdown of a picker (recipients E06, hashtags E15, and the "@" list's error row): the look of the Kudos filter menu (deep container, 8 radius, outline,
  * 6 padding, at most 252 high and scrolling) directly under its anchor, [anchorHeight] high, 4 below it. The caller places the call
  * inside the anchor box. [focusable] false keeps the keyboard on the field that filters the list (the recipient picker); the hashtag
  * picker is focusable so Back closes it first. [row] draws one row with [WriteKudoPickerRow].
@@ -101,6 +103,20 @@ internal fun <T> WriteKudoPickerMenuContent(
                         strokeWidth = 2.dp,
                     )
                 }
+            }
+            WriteKudoPickerUi.Error -> {
+                // The "@" list failed: one row, announced when it appears and not clickable (the same text as the failed-load toast).
+                Text(
+                    text = stringResource(R.string.home_load_error_message),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = RowMinHeight)
+                        .testTag("writeKudoMentionError")
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                        .padding(horizontal = 4.dp, vertical = 14.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurfaceVariant,
+                )
             }
             is WriteKudoPickerUi.Ready ->
                 if (picker.rows.isEmpty() && emptyText != null) {

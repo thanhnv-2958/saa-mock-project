@@ -32,13 +32,14 @@ import androidx.compose.ui.unit.sp
 /**
  * "mms_B.4_Nội dung lời cảm ơn" (node I6885:9092;89:2956, 250x121, 8 apart, centred): time (10/11.1 Medium grey), the title
  * (10/11.1 Bold, centred, hidden when null), the message in a 40%-gold box (0.46 gold border, 5.55 radius, 4 padding, 10/14,
- * three lines at most), and the hashtags (10/11.1 red, two lines at most). The block keeps its 121 so cards without a title or
+ * three lines at most; formatted by [KudosMessageText]), and the hashtags (10/11.1 red, two lines at most). The block keeps its 121 so cards without a title or
  * hashtags are as tall as the others and the carousel does not change height between pages.
  *
  * Each hashtag is a link inside one wrapping text (as the design's single text), so a tap files [onHashtagTap]. At 10 the
  * chips are far below 48 high: making them bigger would change the card, so the touch size follows the design.
  *
  * [expanded] (Kudo detail, node 6885:10157, 311 wide): the full message and every hashtag, no line limit and no 121 minimum.
+ * Links in the message are tappable there only (external browser, http/https); on the compact card a tap anywhere opens the detail.
  * Time and title sit in 12 high boxes (nodes 6885:10155 / 6885:10156), the message box border is 0.5. [belowMessage] is the image strip,
  * drawn between the message box and the hashtags; it is a 48 high touch target whose tiles are 8 from its top and bottom edge, so it
  * stands in for both 8 gaps the design has around the strip (null = no images: one plain 8 gap to the hashtags).
@@ -55,7 +56,7 @@ internal fun KudosCardContent(
         Column(modifier.fillMaxWidth().heightIn(min = 121.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
             KudosTime(card)
             KudosTitle(card, maxLines = 1)
-            KudosMessageBox(card, maxLines = 3, borderWidth = 0.463.dp)
+            KudosMessageBox(card, maxLines = 3, borderWidth = 0.463.dp, linksClickable = false)
             if (card.hashtags.isNotEmpty()) HashtagLine(card.hashtags, onHashtagTap, maxLines = 2)
         }
         return
@@ -64,7 +65,7 @@ internal fun KudosCardContent(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             KudosTime(card, Modifier.heightIn(min = ExpandedLineBox))
             KudosTitle(card, maxLines = Int.MAX_VALUE, Modifier.heightIn(min = ExpandedLineBox))
-            KudosMessageBox(card, maxLines = Int.MAX_VALUE, borderWidth = 0.5.dp)
+            KudosMessageBox(card, maxLines = Int.MAX_VALUE, borderWidth = 0.5.dp, linksClickable = true)
         }
         if (belowMessage != null) belowMessage() else if (card.hashtags.isNotEmpty()) Spacer(Modifier.height(8.dp))
         if (card.hashtags.isNotEmpty()) HashtagLine(card.hashtags, onHashtagTap, maxLines = Int.MAX_VALUE)
@@ -100,7 +101,7 @@ private fun KudosTitle(card: KudosCardUi, maxLines: Int, modifier: Modifier = Mo
 }
 
 @Composable
-private fun KudosMessageBox(card: KudosCardUi, maxLines: Int, borderWidth: Dp) {
+private fun KudosMessageBox(card: KudosCardUi, maxLines: Int, borderWidth: Dp, linksClickable: Boolean) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(5.554.dp)
     Box(
@@ -111,14 +112,7 @@ private fun KudosMessageBox(card: KudosCardUi, maxLines: Int, borderWidth: Dp) {
             .border(borderWidth, colors.primary, shape)
             .padding(4.dp),
     ) {
-        Text(
-            text = card.content,
-            style = kudosText(10.sp, 14.sp),
-            color = colors.onPrimary,
-            textAlign = TextAlign.Justify,
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis,
-        )
+        KudosMessageText(card.content, linksClickable, maxLines)
     }
 }
 
